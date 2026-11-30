@@ -1547,8 +1547,108 @@ const WORKS = [
       ["triangle", 1596, 1232, "A triangle wound on the pegs, under the closing hood"],
       ["exploded", 1414, 2000, "Exploded view of the whole exhibit"],
     ] },
+  { t: "Re-Space In Between", s: "A Floor Plan of Walls That Do Not Exist", c: "Installation", also: ["Research"], y: "2026", code: "RSP", dir: "respace", cover: [960, 480], wall: [960, 1705],
+    d: "A camera on a mast follows visitors through a hall, and every five minutes a projector beside it draws a new floor plan on the wall: walls on the ground nobody used, doors where people crossed. A team project at the RCA that began with five studios and how each one is lived.",
+    intro: "A room number tells us where a studio is, not how it is lived. Our team of five came from different programmes at the Royal College of Art, and each of us studied the studio we work in: its layout, its tools, the way people move through it and the traces they leave behind. We collected these differences as spatial material, organised them into a shared Space Archive and asked how the traces of five studios could overlap into one shared space without becoming the same. The answer is an installation: a floor plan of walls that are not built. One mast holds a camera that follows visitors and a projector that redraws the plan every five minutes, putting walls on the least-used ground and doors where people crossed.",
+    meta: [
+      ["Category", "Installation, Research"], ["Year", "2026"], ["School", "Royal College of Art"],
+      ["Brief", "Reimagining RCA: Being Digital"], ["Team", "Zhiwen Liu, Molin Fan, Jiayi Li, Zhuoqi Li, Shuheng Wang"],
+      ["My role", "Most of the project, including the movement collection app and the installation"],
+      ["Built with", "USB webcam, mini PC, TouchDesigner and Python, Epson EH-TW740 projector, steel mast"],
+      ["Outputs", "Space Archive, interactive installation, process zine"],
+    ],
+    hero: ["respace/sheet", 1126, 2000, "An issue of the plan projected on the wall: four rooms, their doors, and the visitors’ recent paths as dotted lines.", "A glowing A2 sheet projected on a dark wall, headed FLOOR PLAN, with four numbered rooms, doors in the walls, dotted paths and a line at the foot that reads issued, 9 visitors, 31 crossings"],
+    chapters: [
+      { n: "01", title: "Five studios, five ways of working",
+        text: [
+          "Each programme works differently. Layout, tools, time and movement shape the day, so the same campus feels different depending on where you stand. We chose our own studios as research sites and looked at four things in each: the layout (furniture, tools and how the room is organised), its use (where people make, talk, wait and rest), time (how activity shifts across a day) and voices (what the studio means to the people in it).",
+          "The evidence came in three kinds: the spatial structure of each studio, from photos, sketches, sound and 3D scans; movement tracking, where people work, pause and talk and when they leave; and interviews about which spots matter, what people do there and how they see the other studios.",
+        ],
+        facts: [["Theme", "Being Digital: how digital tools can record, archive and reshape the way we sense and use campus space"], ["Looked at", "Layout, use, time, voices"]],
+        imgs: [
+          { f: [["respace/studio-bench", 1500, 2000, "A studio workshop: benches, a pillar drill and the windows.", "A workshop room with long benches, tools, a pillar drill and tall windows, no people"],
+                ["respace/studio-window", 1280, 1707, "A workbench by the window.", "A wooden workbench with a red frame and a black stool in front of a tall glazed wall"]] },
+          { w: 9, f: [["respace/studio-table", 1206, 894, "A shared table set up for a session.", "A long pale table with papers and pens in a meeting room with black chairs and a screen on the wall"]] },
+          1,
+        ] },
+      { n: "02", title: "Recording how studios are used",
+        text: [
+          "An app collects how people move through each studio. Participants use it to record, organise and archive samples into the Space Archive: the routes people take through the room, where they gather or stay, when activity starts and stops, and what they are doing (making, talking, waiting or resting).",
+          "The app draws each recording in two ways. One, after Bernard Tschumi’s Manhattan Transcripts, sets three rows side by side: what happens, the movement as a line, and the plan of the room, one frame for each walk or pause. The other, after Lawrence Halprin’s Motation, scores movement the way music is scored: each recording gets one staff laid along real clock time, the height of the line is the distance from where that person started, bars are time spent still and ticks are footsteps. The traces can also be seen together in 3D, over the plan of the studio.",
+          "Over a full working day, from 09:00 to 18:00, each studio was observed, combining the app’s movement data with hourly notes on site. Two maps read the results: who is where, and when; and how long people stay against how far they move. The aim was to find where and when different studios share space, and whether a place invites people to stay or to pass through.",
+        ],
+        facts: [["Recorded", "Place and time, action, duration, range"], ["Views", "Event · Movement · Space; Movement Score; 3D traces"]],
+        imgs: [
+          { f: [["respace/app-event", 2000, 682, "The app’s Event · Movement · Space sheet: eight frames from one studio, each an event, a movement and the plan.", "A white sheet with eight columns, each a black time label, a drawn movement line or dot, and a small plan of the room with the route in blue", 1]] },
+          { w: 9, f: [["respace/app-score", 2000, 1002, "The Movement Score: one staff for each recording, laid along clock time from 12:00 to 14:30.", "A white chart with six labelled rows, each a thin blue line that steps up and down along a time axis, with notes on how to read it", 1]] },
+          1,
+          { f: [["respace/app-traces", 1604, 1408, "Movement traces in 3D over the plan of a studio.", "Blue lines winding above and across a pale isometric plan of a room, in a light 3D frame", 1]] },
+          2,
+          { f: [["respace/map-time", 1454, 1402, "Who is where, and when: places in the studio against the hours of the day. Mapping by Jiayi Li.", "A grid chart with places such as entrance, corridor, workbench, shared table and sofa down the side and hours across the top, filled with small coloured figures walking, sitting, talking or resting", 1],
+                ["respace/map-stay", 1308, 1368, "Duration of stay against range of movement: passing, roaming, pausing and anchored. Mapping by Jiayi Li.", "A scatter chart in four quarters labelled passing, roaming, pausing and anchored, with small coloured figures and circles placed by how long people stayed and how far they moved", 1]] },
+        ] },
+      { n: "03", title: "The zine",
+        text: [
+          "The zine and its visual language work with the photographs, movement traces and sounds we collected. Through compression, layering and point-cloud particles, it recomposes five studios into one overlapping space and shows how they meet and connect.",
+          "It works like a guide: where the material came from, how we experimented with it, and how it became part of the installation. Responses from visitors to the installation feed back into it, so it is part of an ongoing cycle and not a record made only at the end.",
+        ],
+        facts: [["Zine", "Jiayi Li"]],
+        imgs: [
+          { f: [["respace/zine-3", 1624, 1090, "Two fold-outs of the zine: the space layer structure and the Re-Space In Between grid. Zine by Jiayi Li.", "Two long folded leaflets on white, one with a spiral of small photographs and a point-cloud view of stacked rooms, the other with a grid of lines and the words re-space, in, between", 1]] },
+          { f: [["respace/zine-1", 2000, 1335, "Space layer structure: using space overlap.", "An open fold-out leaflet on white with a spiral of small studio photographs, short lists of recordings and a stack of grey room layers", 1],
+                ["respace/zine-2", 2000, 1335, "Behaviour in the scenario: how do spaces meet between the studios.", "An open booklet on white with red route lines, small black and white studio photographs and a cover of thin grey lines and red triangles", 1]] },
+          1,
+        ] },
+      { n: "04", title: "A mast, a camera and a projector",
+        text: [
+          "The installation is a floor plan of walls that are not built. Everything stands on one mast: two steel box tubes 2.54 m tall on a base of six 2 mm steel plates, 500 × 500 mm. A USB webcam at the top, 2.50 m up and tilted 50° down, watches the floor; an Epson EH-TW740 projector lies flat lower down, its lens at 1.26 m, and throws an A2 plan onto the wall with its centre at 1.5 m. The brackets are laser-cut acrylic and 3D-printed parts, and a mini PC on the floor runs the program.",
+          "Visitors read the plan from about 0.4 m off the wall, then walk on through the hall, where the camera tracks each of them as a point.",
+        ],
+        facts: [["Mast", "Two steel box tubes, 2.54 m tall"], ["Base", "Six 2 mm steel plates, 500 × 500 mm"], ["Camera", "USB webcam at 2.50 m, 50° down"], ["Projector", "Epson EH-TW740, lens at 1.26 m"]],
+        imgs: [
+          { f: [["respace/mast", 1500, 2000, "The mast in the hall, the camera at the top and the projector halfway up; the plan glows on the wall at the right.", "A thin black mast on a small steel base in an empty hall with a polished floor and a balustrade, cables running to a laptop on the floor and a faint projected sheet on the white wall"],
+                ["respace/line-model", 1400, 1407, "The final device as a line model, throwing the plan onto the wall.", "Line drawing of the tall mast with a camera at the top and a projector halfway up, its beam spreading to a small floor plan on a wall", 1]] },
+          { f: [["respace/sketch", 1600, 1138, "Final effect sketch. Sketches by Zhuoqi Li.", "Pencil sketch of the mast with a camera on top and a projector beam reaching a framed plan on a wall", 1]] },
+          { w: 9, f: [["respace/plan-1", 1600, 1201, "Plan 1: visitors walking under the camera.", "Pencil sketch of two people walking past small floor plans with walls rising from them", 1],
+                      ["respace/plan-2", 1600, 1199, "Plan 2: routes read from above and drawn as plans.", "Pencil sketch of two people seen from above with looping route lines, a camera, and three small plans", 1]] },
+          1,
+        ] },
+      { n: "05", title: "A new plan every five minutes",
+        text: [
+          "The program runs one loop. It senses the hall, finding each visitor’s foot point, and records where people go while the plan on the wall stays frozen for 4 minutes 50 seconds. Then, after a 10-second transition, it issues a new plan: rooms grow from the five busiest spots, straight walls go on the least-used cells, and a door opens where two or more people crossed, at most two to a wall. The plan is drawn black on white as FLOOR PLAN No. 00N, warped to fit the A2 frame on the wall and sent to the projector, and visitors read it and walk past its walls.",
+          "Each sheet has a header with the name of the site; the walls and doors; visitors as dots with their recent paths as dotted lines; and an issue line with the time, the number of visitors and crossings, and the scale. On one afternoon in the entrance hall, the sheets counted 13 visitors at 16:07 and 53 by 16:37, and the rooms changed with them.",
+        ],
+        facts: [["Frozen", "4 min 50 s, then a 10 s transition"], ["Rooms", "Grow from the five busiest spots"], ["Doors", "Two or more crossings, at most two per wall"]],
+        imgs: [
+          { f: [["respace/live-wall", 1280, 720, "The plan over time: the camera view, the sheet on the wall and the issued sheets, sped up.", "A dark screen in three parts: a black and white overhead view of a hall with visitors boxed in red, the projected FLOOR PLAN sheet, and a row of small issued sheets", 0, 1]] },
+          { f: [["respace/issue-1", 1200, 1697, "No. 001, 16:07, 13 visitors.", "A black and white floor plan sheet with five rooms, headed FLOOR PLAN, Entrance Hall", 1],
+                ["respace/issue-3", 1200, 1697, "No. 003, 16:17, 30 visitors.", "A black and white floor plan sheet with five rooms and a dotted path, headed FLOOR PLAN, Entrance Hall", 1],
+                ["respace/issue-5", 1200, 1697, "No. 005, 16:27, 40 visitors.", "A black and white floor plan sheet with five rooms arranged differently, headed FLOOR PLAN, Entrance Hall", 1],
+                ["respace/issue-7", 1200, 1697, "No. 007, 16:37, 53 visitors.", "A black and white floor plan sheet with five rooms and a hall, headed FLOOR PLAN, Entrance Hall", 1]] },
+          1,
+          { w: 9, f: [["respace/beside", 1126, 2000, "The sheet beside the device.", "A small glowing floor plan projected on a dark wall, with the edge of the mast and projector bracket in the dark at the right"]] },
+        ] },
+      { n: "06", title: "One camera, one mini PC, one projector",
+        text: [
+          "Every frame, the camera image is taken at 320 × 180; each person in it is detected, their foot point is mapped onto the plan in metres, each person keeps one ID as they move, and the program records the time spent in each cell of the floor and every crossing. Every five minutes the rooms, walls and doors are worked out from that record, the A2 sheet is drawn and the output is warped to the wall, full screen.",
+          "It runs in TouchDesigner with Python on the mini PC, in 18 nodes: control (boot, tick and keys), the camera, the warped A2 output and the full-screen window.",
+        ],
+        facts: [["Every frame", "Capture, detect, map, track, record"], ["Every 5 minutes", "Rooms, walls, doors, draw, output"], ["Software", "TouchDesigner and Python, 18 nodes"]],
+        imgs: [
+          { f: [["respace/live-analysis", 1280, 720, "The live analysis: the camera view with each visitor tracked, their positions in 3D, and the floor grid with the busiest spots.", "A dark screen in three parts: an overhead black and white view of a hall with visitors boxed in red, a 3D wireframe room with standing markers, and a grey grid with darker patches and crosshairs", 0, 1]] },
+          1,
+        ] },
+    ],
+    imgs: [
+      ["sheet", 1126, 2000, "An issue of the plan projected on the wall"],
+      ["mast", 1500, 2000, "The mast in the hall"],
+      ["issue-5", 1200, 1697, "Floor plan No. 005"],
+      ["app-event", 2000, 682, "The app’s Event · Movement · Space sheet"],
+    ] },
 ];
 const CATS = ["All works", ...new Set(WORKS.map(w => w.c))];
+// A work sits in its own category, and also in any listed under also.
+const inCat = (w, c) => w.c === c || (w.also || []).includes(c);
 const imgSrc = (w, f) => `img/${w.dir}/${f}.jpg`;
 // Images a sheet shows: a long-form work counts its hero and every figure in its chapters.
 const nImgs = w => w.chapters ? (w.hero ? 1 : 0) + w.chapters.reduce((n, c) => n + c.imgs.reduce((m, r) => m + (r.f ? r.f.length : 0), 0), 0) : w.imgs.length;
@@ -1562,7 +1662,7 @@ const coverLoop = ([f, iw, ih]) => `<video muted loop playsinline autoplay prelo
 const wallSrc = w => `img/wall/${w.code}.jpg`;
 const wallSizes = "(min-width: 1024px) calc(25vw - 20px), (min-width: 600px) calc((100vw - 64px) / 3), calc((100vw - 44px) / 2)";
 // The average colour of each cover: its frame holds that colour until the picture arrives.
-const TINT = { DUN: "#77645c", CLF: "#403a33", WND: "#241f1e", OMI: "#1c1c1c", CHG: "#6d6864", RLQ: "#24211b", PRC: "#242723", MYC: "#282729", SPC: "#c5c8d6" };
+const TINT = { DUN: "#77645c", CLF: "#403a33", WND: "#241f1e", OMI: "#1c1c1c", CHG: "#6d6864", RLQ: "#24211b", PRC: "#242723", MYC: "#282729", SPC: "#c5c8d6", RSP: "#35302a" };
 // A picture 1600px wide or more has a 1200px copy beside it (name-1200.jpg) for small screens and small frames.
 const SMALL = 1200, hasSmall = iw => iw >= 1600;
 const pad = n => String(n).padStart(2, "0");
@@ -1593,7 +1693,7 @@ const arrive = el => { if (!reduce && !hush && el && el.animate) el.animate([{ o
 const reveal = () => { if (!reduce && !hush) bg.forEach(el => el.animate && el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" })); };
 let cat = "All works";
 try { const s = localStorage.getItem("sw-cat"); if (CATS.includes(s)) cat = s; } catch (e) {}
-const visible = () => WORKS.map((w, i) => ({ ...w, i })).filter(w => cat === "All works" || w.c === cat);
+const visible = () => WORKS.map((w, i) => ({ ...w, i })).filter(w => cat === "All works" || inCat(w, cat));
 
 /* Filter */
 const menu = $("menu"), ficon = $("ficon"), fsel = $("fsel");
@@ -1614,7 +1714,7 @@ menu.addEventListener("keydown", e => {
 
 function renderGrid() {
   menu.innerHTML = CATS.map(c => {
-    const n = c === "All works" ? WORKS.length : WORKS.filter(w => w.c === c).length;
+    const n = c === "All works" ? WORKS.length : WORKS.filter(w => inCat(w, c)).length;
     return `<button type="button" role="menuitemradio" aria-checked="${c === cat}" data-c="${c}"><span>${c}</span><span class="m num">${n}</span></button>`;
   }).join("");
   menu.querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -1665,7 +1765,7 @@ function showPv(i, fade = true) {
   $("pv-code").textContent = w.code;
   $("pv-n").textContent = `${pad(k + 1)} / ${pad(list.length)}`;
   $("pv-t").textContent = w.t;
-  $("pv-dl").innerHTML = `<dt>Category</dt><dd>${w.c}</dd><dt>Year</dt><dd class="num">${w.y}</dd><dt>Images</dt><dd class="num">${nImgs(w)}</dd>`;
+  $("pv-dl").innerHTML = `<dt>Category</dt><dd>${[w.c, ...(w.also || [])].join(", ")}</dd><dt>Year</dt><dd class="num">${w.y}</dd><dt>Images</dt><dd class="num">${nImgs(w)}</dd>`;
   $("pv-d").textContent = w.d || "";
   if (fade && !reduce && $("pv-c").animate) $("pv-c").animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
 }
