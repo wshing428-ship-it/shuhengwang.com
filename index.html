@@ -169,6 +169,10 @@ section[id], footer[id], main[id] { scroll-margin-top: calc(var(--head) + env(sa
 img.fx { opacity: 0; }
 img.fx.in { opacity: 1; transition: opacity .45s ease-out; }
 .ph img.fx.in { transition: opacity .45s ease-out, transform .9s var(--ease); }
+/* Covers, sheet pictures and the next-project picture rise a little and fade in the first time they scroll
+   into view (the script marks them .rv until then; nothing is hidden without it or under reduced motion). */
+.rv { opacity: 0; }
+@media print { .rv { opacity: 1; } }
 /* A work with a cover loop plays it in its tile. */
 .ph video { display: block; }
 /* When the works nearly fill the first screen (fit() sets .fill), the Index starts below the fold, never as a half row. */
@@ -1688,6 +1692,29 @@ function fx(root) {
 let hush = false;
 const arrive = el => { if (!reduce && !hush && el && el.animate) el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.2, .7, .2, 1)" }); };
 const reveal = () => { if (!reduce && !hush) bg.forEach(el => el.animate && el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" })); };
+/* Entrances. Each picture rises 14px and fades in once, as it first comes into view; pictures arriving
+   together follow one another a beat apart. Ones already in view when a sheet opens come in with the sheet
+   instead, and nothing waits when the browser's own Back or Forward made the change. */
+const RV = "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rvIn = (el, k) => {
+  el.classList.remove("rv");
+  if (el.animate) el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
+    { duration: 850, delay: Math.min(k, 5) * 70, easing: "cubic-bezier(.2, .7, .2, 1)", fill: "backwards" });
+};
+const rvObs = () => new IntersectionObserver((es, o) => {
+  let k = 0;
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    o.unobserve(e.target);
+    if (e.target.dataset.q) { delete e.target.dataset.q; e.target.classList.remove("rv"); } else rvIn(e.target, k++);
+  });
+  es.forEach(e => delete e.target.dataset.q);
+}, { rootMargin: "0px 0px -6% 0px" });
+const rvGrid = RV ? rvObs() : null, rvSheet = RV ? rvObs() : null;
+function rise(io, els, quiet) {
+  if (!io) return;
+  els.forEach(el => { el.classList.add("rv"); if (quiet) el.dataset.q = "1"; io.observe(el); });
+}
 let cat = "All works";
 try { const s = localStorage.getItem("sw-cat"); if (CATS.includes(s)) cat = s; } catch (e) {}
 const visible = () => WORKS.map((w, i) => ({ ...w, i })).filter(w => cat === "All works" || inCat(w, cat));
@@ -1729,6 +1756,7 @@ function renderGrid() {
     </a>`;
   }).join("") : `<p class="empty m">Nothing in this category yet.</p>`;
   fx($("grid"));
+  rvGrid?.disconnect(); rise(rvGrid, $("grid").querySelectorAll(".tile"), hush);
   // The preview keeps its work while it is still in view; otherwise it shows the first one.
   if (!items.some(w => w.i === act)) act = items.length ? items[0].i : -1;
   showPv(act, false);
@@ -1865,6 +1893,11 @@ const vio = "IntersectionObserver" in window ? new IntersectionObserver(es => es
   const v = e.target, off = v.parentElement.classList.contains("off");
   if (e.isIntersecting && !off && !sheet.hidden) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
 }), { threshold: 0.33 }) : null;
+function sheetRise() {
+  if (!rvSheet) return;
+  rvSheet.disconnect(); sheet.querySelectorAll(".rv").forEach(el => el.classList.remove("rv"));
+  rise(rvSheet, sheet.querySelectorAll(".s-row figure, .s-next .im"), true);
+}
 function wireVids() {
   vio?.disconnect();
   sheet.querySelectorAll(".vid video").forEach(v => vio ? vio.observe(v) : (!reduce && v.play().catch(() => {})));
@@ -1961,7 +1994,7 @@ function fill(i) {
   const pin = () => { if (sheet.hidden || cur !== i) return; if (sheet.scrollTop) { sheet.scrollTop = 0; still = 0; } else still++; if (++hold < 30 && still < 3) requestAnimationFrame(pin); };
   requestAnimationFrame(pin);
   chs = [...$("s-imgs").querySelectorAll(".s-ch")]; chOn = null; $("s-chap").classList.remove("on"); $("s-chn").textContent = $("s-cht").textContent = "";
-  if (!sheet.hidden) { snap(); syncChap(); wireVids(); arrive(sheet.querySelector(".s-body")); }
+  if (!sheet.hidden) { snap(); syncChap(); wireVids(); sheetRise(); arrive(sheet.querySelector(".s-body")); }
 }
 /* Chapter in view: the last chapter whose title has passed a reading line a quarter of the way down the
    screen. The bar's pill names it and the menu marks it; the pill stays away over the opening spread and on
@@ -2030,7 +2063,7 @@ function openSheet(i, from, quiet) {
   fill(i);
   sheet.hidden = false; sheet.scrollTop = 0; document.documentElement.classList.add("lock");
   bg.forEach(el => el.inert = true); peek.classList.remove("on");
-  snap(); syncChap(); wireVids(); arrive(sheet.querySelector(".s-body"));
+  snap(); syncChap(); wireVids(); sheetRise(); arrive(sheet.querySelector(".s-body"));
   addr(SLUGS[i], quiet === true ? "" : "push");
   $("s-close").focus({ preventScroll: true });
 }
