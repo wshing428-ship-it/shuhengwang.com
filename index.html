@@ -503,6 +503,21 @@ footer .f2 { grid-column: 4 / span 6; display: flex; gap: 6px; flex-wrap: wrap; 
   .menu { animation: none; }
 }
 
+/* Folded process: final pictures come first; the chapters wait under one word that opens them. */
+.s-proc { margin-top: 160px; padding-top: 14px; border-top: 1px solid var(--line); }
+.s-proc > *, .s-pbody > * { grid-column: 1 / -1; min-width: 0; }
+.s-ptog { justify-self: start; font-size: var(--t-lede); font-weight: 500; letter-spacing: -0.012em; height: auto; min-height: 30px; gap: 14px; }
+.s-ptog .num { font-family: var(--mono); font-size: var(--t-note); font-weight: 400; }
+.s-ptog .ic { transform: rotate(45deg); transition: transform .15s; }
+.s-ptog[aria-expanded="true"] .ic { transform: rotate(225deg); }
+.s-pbody > .s-ch:first-child { margin-top: 72px; }
+.pv-info { display: grid; gap: 8px; max-width: 36ch; }
+.pv-info div { display: grid; gap: 1px; }
+.pv-info dt { color: var(--mute); }
+@media (max-width: 1023px) { .pv-info { display: none; } }
+@media (max-width: 860px) { .s-proc { margin-top: 112px; } .s-pbody > .s-ch:first-child { margin-top: 56px; } }
+@media (prefers-reduced-motion: reduce) { .s-ptog .ic { transition: none; } }
+
 /* Quiet layer: no three-letter codes, one filter pill, a one-line preview heading and few hairlines.
    These rules come last and are written as html:root, which gives each one more weight than the matching rule above. */
 /* 1. Tokens: soft hairlines. --mute already sits at the contrast floor for small text on white. */
@@ -548,6 +563,9 @@ html:root #s-chb[aria-expanded="true"] .ic { transform: rotate(225deg); }
   html:root .pv dt,
   html:root .pv dd:nth-of-type(3) { display: none; }
   html:root #pv-d { flex: 1 0 100%; margin-top: 12px; }
+  html:root .pv .pv-info { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 0 100%; gap: 6px; margin-top: 24px; color: var(--fg); }
+  html:root .pv .pv-info div { grid-template-columns: 64px minmax(0, 1fr); gap: 0 8px; }
+  html:root .pv .pv-info dt { display: block; color: var(--mute); }
 }
 
 /* 5. Index: on phones and tablets (three short columns) one rule opens the section and the rows stand on
@@ -634,7 +652,7 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
           <dl id="pv-dl"></dl>
           <p id="pv-d"></p>
         </div>
-        <button class="pill open" id="pv-open" type="button" aria-describedby="pv-t">Open project <span class="arr" aria-hidden="true"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9.5 4.5v5h-5"/></svg></span></button>
+        <dl class="pv-info" id="pv-info"></dl>
       </div>
     </div>
     <div class="grid" id="grid"></div>
@@ -684,7 +702,7 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
       </div>
       <div class="s-side">
         <dl class="s-meta" id="s-dl"></dl>
-        <nav class="s-toc" id="s-toc" aria-labelledby="s-toch" hidden><h3 id="s-toch">Contents</h3><ol id="s-tocl"></ol></nav>
+        <nav class="s-toc" id="s-toc" aria-labelledby="s-toch" hidden><h3 id="s-toch">Process</h3><ol id="s-tocl"></ol></nav>
       </div>
     </div>
     <div class="s-flow g12" id="s-imgs"></div>
@@ -867,7 +885,6 @@ const WORKS = [
                 ["ug6p/form-14", 2000, 838, "The same roof after sand has gathered, steered by the wind tunnels.", "The same roof with drifts of sand"]] },
         ] },
     ],
-    closing: "With the growing understanding of nature, architecture should also be more than just a shelter to protect people from nature … architecture has the ability to fill the gap between man and nature.",
     imgs: [
       ["U01", 2000, 836, "Aerial view of the building in the dunes"],
       ["U02", 2000, 837, "Dune platform at dusk in January"],
@@ -1082,7 +1099,6 @@ const WORKS = [
           { f: [["wind/ghost-parts", 2000, 439, "Site 2 components: the panels that shape the ghost and the parts that fix them to the trees.", "Render of six glossy black curved panels, three with bumpy surfaces, then small fixings, curved and straight metal rods and small pins, on grey"]] },
         ] },
     ],
-    closing: "Ultimately, my goal is to transform wind from an unpredictable environmental factor into a tangible design element that can be intentionally harnessed to enhance both the performance and the sustainability of built forms.",
     imgs: [
       ["tool-wide", 2000, 1000, "The aerodynamic design tool"],
       ["tool", 2000, 1334, "The aerodynamic design tool on black"],
@@ -1645,6 +1661,20 @@ const WORKS = [
     ] },
 ];
 const CATS = ["All works", ...new Set(WORKS.map(w => w.c))];
+// Final pictures and films, shown first on each sheet right after the hero, row by row. They leave the
+// chapters, which sit folded under Process until a reader opens them.
+const FIN = {
+  DUN: [["ug6p/form-11"], ["ug6p/form-12"], ["ug6p/form-13", "ug6p/form-14"], ["ug6/U02"], ["ug6p/form-15", "ug6p/form-16"], ["ug6p/sand-year"], ["ug6p/form-10"]],
+  CLF: [["ug6p/cliff-13"], ["ug6p/cliff-11"], ["ug6/U04"], ["ug6p/cliff-10"], ["ug6p/cliff-15"]],
+  WND: [["wind/tool-grey"], ["wind/smoke-top"], ["wind/smoke-aperture", "wind/smoke-laminar", "wind/smoke-turbulence"], ["wind/smoke-close", "wind/wind-form"], ["wind/exploded"]],
+  OMI: [["omii/backpack"], ["omii/face"], ["omii/exploded-front", "omii/exploded-side"]],
+  CHG: [["choga/norbu-r02", "choga/norbu-r01", "choga/norbu-er01"], ["choga/risgra-r01", "choga/zlaba-r01", "choga/zlaba-bc01"], ["choga/bowl", "choga/packaging"], ["choga/stud-white", "choga/flower-gem"], ["choga/obj-norbu", "choga/obj-zlaba"]],
+  RLQ: [["reliquary/detail"]],
+  PRC: [["perception/street2-gaze", "perception/street2-full"], ["perception/street3-gaze", "perception/street3-full"], ["perception/room-scan", "perception/room-gaze"]],
+  MYC: [["mycelium/r-entrance"], ["mycelium/r-kiln", "mycelium/r-lab"], ["mycelium/r-storage"], ["mycelium/r-stair"], ["mycelium/print-egg", "mycelium/print-bone"]],
+  SPC: [["specimen/bend"], ["specimen/triangle", "specimen/closed"], ["specimen/square", "specimen/tentacle"]],
+  RSP: [["respace/live-wall"], ["respace/mast", "respace/beside"], ["respace/issue-1", "respace/issue-3", "respace/issue-5", "respace/issue-7"], ["respace/live-analysis"]],
+};
 // A work sits in its own category, and also in any listed under also.
 const inCat = (w, c) => w.c === c || (w.also || []).includes(c);
 const imgSrc = (w, f) => `img/${w.dir}/${f}.jpg`;
@@ -1789,7 +1819,10 @@ function showPv(i, fade = true) {
   $("pv-t").textContent = w.t;
   $("pv-dl").innerHTML = `<dt>Category</dt><dd>${[w.c, ...(w.also || [])].join(", ")}</dd><dt>Year</dt><dd class="num">${w.y}</dd><dt>Images</dt><dd class="num">${nImgs(w)}</dd>`;
   $("pv-d").textContent = w.d || "";
-  if (fade && !reduce && $("pv-c").animate) $("pv-c").animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+  // Under the description: the role first, then the team, the school or studio and the place, three at most.
+  const mt = Object.fromEntries(w.meta || []), keys = ["My role", "Team", "School", "Studio", "Type", "Location"].filter(k => mt[k]).slice(0, 3);
+  $("pv-info").innerHTML = keys.map(k => `<div><dt>${esc(k === "My role" ? "Role" : k)}</dt><dd>${esc(mt[k])}</dd></div>`).join("");
+  if (fade && !reduce && $("pv-c").animate) for (const id of ["pv-c", "pv-info"]) $(id).animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
 }
 // After the sheet closes, the browser re-hovers the tile under a resting pointer; that must not undo the
 // hand-back to the last-viewed work, so the pointer takes over again only once it actually moves.
@@ -1802,8 +1835,7 @@ function pointTo(e) {
 $("grid").addEventListener("mouseover", pointTo);
 $("grid").addEventListener("mousemove", e => { if (rest) { rest = false; pointTo(e); } });
 $("grid").addEventListener("focusin", pointTo);
-$("pv-open").onclick = e => { if (act >= 0) openSheet(act, e.currentTarget); };
-/* The description keeps the height of the longest one, so the Open project pill never moves between works.
+/* The description keeps the height of the longest one, so the facts under it never move between works.
    On tablets and phones the description is hidden, measures 0 and reserves nothing. */
 function pvReserve() {
   const d = $("pv-d"), keep = d.textContent; let h = 0;
@@ -1933,15 +1965,21 @@ function snap() {
 // Long form: each chapter (a hairline, number, title, first paragraph, facts) and its flow of rows and later
 // paragraphs, then the closing words. The hero sits in the opening spread.
 function longForm(w) {
-  let h = w.chapters.map(ch => {
+  const figs = {}; w.chapters.forEach(ch => ch.imgs.forEach(r => r.f && r.f.forEach(x => { figs[x[0]] = x; })));
+  const fin = (FIN[w.code] || []).map(ns => ns.map(n => figs[n]).filter(Boolean)).filter(f => f.length), used = new Set(fin.flat().map(x => x[0]));
+  let h = fin.map(f => row({ f })).join("");
+  const chs = w.chapters.map(ch => {
     const id = `ch-${ch.n}`;
     const facts = ch.facts && ch.facts.length ? `<dl class="s-facts">${ch.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
-    const flow = ch.imgs.map(r => typeof r === "number" ? `<p class="s-p">${esc(ch.text[r])}</p>` : row(r)).join("");
+    const flow = ch.imgs.map(r => {
+      if (typeof r === "number") return `<p class="s-p">${esc(ch.text[r])}</p>`;
+      const f = r.f.filter(x => !used.has(x[0])); return f.length ? row({ ...r, f }) : "";
+    }).join("");
     return `<section class="s-ch g12" id="${id}" aria-labelledby="${id}-t" data-n="${ch.n}" data-t="${esc(ch.title)}">
       <h3 id="${id}-t" tabindex="-1"><span class="mono m num">${ch.n}</span><span>${esc(ch.title)}</span></h3>
       <p class="s-p">${esc(ch.text[0])}</p>${facts}${flow}</section>`;
   }).join("");
-  if (w.closing) h += `<section class="s-end g12" aria-labelledby="s-end-t"><h3 id="s-end-t">Conclusion</h3><blockquote><p>“${esc(w.closing)}”</p></blockquote></section>`;
+  h += `<section class="s-proc g12" aria-label="Process"><button class="pill s-ptog" id="s-ptog" type="button" aria-expanded="false" aria-controls="s-pbody"><span>Process</span><span class="m num">${pad(w.chapters.length)}</span><span class="arr" aria-hidden="true"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9.5 4.5v5h-5"/></svg></span></button><div class="s-pbody g12" id="s-pbody" hidden>${chs}</div></section>`;
   return h;
 }
 // Short form: the images in equal-height pairs (an odd count opens with one alone, so no sheet ends on a lone
@@ -1990,7 +2028,7 @@ function fill(i) {
   let hold = 0, still = 0;
   const pin = () => { if (sheet.hidden || cur !== i) return; if (sheet.scrollTop) { sheet.scrollTop = 0; still = 0; } else still++; if (++hold < 30 && still < 3) requestAnimationFrame(pin); };
   requestAnimationFrame(pin);
-  chs = [...$("s-imgs").querySelectorAll(".s-ch")]; chOn = null; $("s-chap").classList.remove("on"); $("s-chn").textContent = $("s-cht").textContent = "";
+  chs = []; chOn = null; $("s-chap").classList.remove("on"); $("s-chn").textContent = $("s-cht").textContent = "";
   if (!sheet.hidden) { snap(); syncChap(); wireVids(); sheetRise(); arrive(sheet.querySelector(".s-body")); }
 }
 /* Chapter in view: the last chapter whose title has passed a reading line a quarter of the way down the
@@ -2023,8 +2061,18 @@ addEventListener("resize", () => { snap(); if (!chRaf) chRaf = requestAnimationF
 document.fonts?.ready.then(snap);
 /* Going to a chapter: the sheet scrolls until its hairline sits a little under the bar (and under the
    chapter pill's band on tablets and phones), smoothly unless motion is reduced, and focus moves to its title. */
+// Process opens or folds; while it is folded no chapter is in view and the bar shows no chapter.
+function proc(open) {
+  const b = $("s-ptog"), body = $("s-pbody"); if (!b || open === !body.hidden) return;
+  body.hidden = !open; b.setAttribute("aria-expanded", open);
+  chs = open ? [...body.querySelectorAll(".s-ch")] : []; chOn = null;
+  if (!open) { $("s-chap").classList.remove("on"); chMenu(false); }
+  snap(); fx(body); wireVids(); sheetRise(); syncChap();
+}
+$("s-imgs").addEventListener("click", e => { if (e.target.closest("#s-ptog")) proc($("s-pbody").hidden); });
 function goChap(n) {
   const c = $("ch-" + n); if (!c) return;
+  proc(true);
   const bar = sheet.querySelector(".s-bar"), band = innerWidth <= 860 ? 46 : 0;
   const top = c.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop - bar.offsetHeight - band - 24;
   sheet.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
