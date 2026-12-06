@@ -507,6 +507,8 @@ footer .f2 { grid-column: 4 / span 6; display: flex; gap: 6px; flex-wrap: wrap; 
 .s-ptog .ic { transform: rotate(45deg); transition: transform .15s; }
 .s-ptog[aria-expanded="true"] .ic { transform: rotate(225deg); }
 .s-pbody > .s-ch:first-child { margin-top: 72px; }
+/* Finals at the top of a sheet: a landscape picture runs the full width of the page, however tall. */
+.s-row.s-full { max-width: none; }
 .pv-info { display: grid; gap: 8px; max-width: 36ch; }
 .pv-info div { display: grid; gap: 1px; }
 .pv-info dt { color: var(--mute); }
@@ -1933,7 +1935,7 @@ document.addEventListener("click", e => {
   box.classList.toggle("off", off); b.textContent = off ? "Play" : "Pause";
   if (off) v.pause(); else { v.preload = "auto"; v.play().catch(() => {}); }
 });
-function row({ f, w = 12 }) {
+function row({ f, w = 12, full = false }) {
   const sum = f.reduce((s, [, iw, ih]) => s + iw / ih, 0), s = w === 12 ? 1 : 13 - w;
   const mh = Math.min(...f.map(x => x[2]));
   // How wide a figure is shown, for the browser to pick a file: its share of the row on desktops and tablets;
@@ -1941,7 +1943,7 @@ function row({ f, w = 12 }) {
   const vw = x => `${Math.max(1, Math.round(x))}vw`, ar = ([, iw, ih]) => iw / ih;
   const fig = grp => x => figure(x, `(min-width: 861px) ${vw(w / 12 * ar(x) / sum * 100)}, (min-width: 600px) ${vw(ar(x) / sum * 100)}, ${vw(ar(x) / grp.reduce((s, y) => s + ar(y), 0) * 100)}`);
   const figs = f.length === 4 ? `<div class="pr">${f.slice(0, 2).map(fig(f.slice(0, 2))).join("")}</div><div class="pr">${f.slice(2).map(fig(f.slice(2))).join("")}</div>` : f.map(x => fig([x])(x)).join("");
-  return `<div class="s-row r${f.length}" data-s="${s}" data-k="${w}" data-sum="${sum.toFixed(4)}" data-mh="${mh}" data-n="${f.length - 1}" style="--sum:${sum.toFixed(3)};--n:${f.length - 1};grid-column:${s} / span ${w}">${figs}</div>`;
+  return `<div class="s-row r${f.length}${full && sum >= 1 ? " s-full" : ""}" data-s="${s}" data-k="${w}" data-sum="${sum.toFixed(4)}" data-mh="${mh}" data-n="${f.length - 1}" style="--sum:${sum.toFixed(3)};--n:${f.length - 1};grid-column:${s} / span ${w}">${figs}</div>`;
 }
 /* Keeps every row on whole grid columns: a row that would be taller than the screen gives up a column at a
    time from its right edge. Tablets and phones run every row across the full width; phones stack them. */
@@ -1953,9 +1955,10 @@ function snap() {
     const g = parseFloat(getComputedStyle(r.parentElement).columnGap) || 16, col = (r.parentElement.clientWidth - 11 * g) / 12;
     const sum = +r.dataset.sum, n = +r.dataset.n, s = narrow ? 1 : +r.dataset.s;
     let k = narrow ? 12 : +r.dataset.k;
-    if (!stack) while (k > 4 && (k * col + (k - 1) * g - n * g) / sum > maxH) k--;
+    const full = r.classList.contains("s-full");
+    if (!stack && !full) while (k > 4 && (k * col + (k - 1) * g - n * g) / sum > maxH) k--;
     // A row also stops at the width where its smallest picture is shown at its own pixel size.
-    r.style.gridColumn = `${s} / span ${k}`; r.style.maxWidth = stack ? "none" : `${Math.round(+r.dataset.mh * sum + n * g)}px`;
+    r.style.gridColumn = `${s} / span ${k}`; r.style.maxWidth = stack || full ? "none" : `${Math.round(+r.dataset.mh * sum + n * g)}px`;
   });
 }
 // Long form: each chapter (a hairline, number, title, first paragraph, facts) and its flow of rows and later
@@ -1963,7 +1966,8 @@ function snap() {
 function longForm(w) {
   const figs = {}; w.chapters.forEach(ch => ch.imgs.forEach(r => r.f && r.f.forEach(x => { figs[x[0]] = x; })));
   const fin = (FIN[w.code] || []).map(ns => ns.map(n => figs[n]).filter(Boolean)).filter(f => f.length), used = new Set(fin.flat().map(x => x[0]));
-  let h = fin.map(f => row({ f })).join("");
+  // Landscape pictures each take a row of their own; square and upright ones keep their group, so the row still spans the page.
+  let h = fin.flatMap(f => f.every(x => x[1] > x[2] * 1.15) ? f.map(x => [x]) : [f]).map(f => row({ f, full: true })).join("");
   const chs = w.chapters.map(ch => {
     const id = `ch-${ch.n}`;
     const facts = ch.facts && ch.facts.length ? `<dl class="s-facts">${ch.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
