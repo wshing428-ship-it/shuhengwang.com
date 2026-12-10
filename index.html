@@ -620,6 +620,11 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
 @media (max-width: 359px) {
   html:root nav.main { gap: 12px; }
 }
+/* Text that arrives line by line moves word by word (the script wraps the words while it plays), and text
+   waiting to come into view is hidden until it does (.lq). */
+.lr-w { display: inline-block; }
+.lq { opacity: 0; }
+@media print { .lq { opacity: 1; } }
 </style>
 <noscript><style>html[data-deep] header.top, html[data-deep] #top, html[data-deep] #contact { visibility: visible; animation: none; }</style></noscript>
 </head>
@@ -1744,6 +1749,95 @@ function rise(io, els, quiet) {
   if (!io) return;
   els.forEach(el => { el.classList.add("rv"); if (quiet) el.dataset.q = "1"; io.observe(el); });
 }
+/* Text entrances. Titles and introductions arrive line by line: each word rises and fades in, a line a beat
+   after the one above. Labels, lists and smaller blocks rise and fade in as a whole, one after another.
+   Sheet titles play when a sheet opens or turns; the rest plays once, as it first comes into view (the
+   script marks it .lq until then). None of it under reduced motion or on the browser's own Back or Forward. */
+const TE = "cubic-bezier(.23, .98, .56, 1)";
+function lines(el, delay = 0) {
+  if (!el) return 0;
+  const tok = el._lr = (el._lr || 0) + 1;
+  el.classList.remove("lq");
+  if (!RV || hush || el.hidden || !el.animate || !el.textContent.trim()) return 0;
+  if (el._lrHtml != null && el.querySelector(".lr-w")) el.innerHTML = el._lrHtml;
+  const html = el._lrHtml = el.innerHTML, ws = [];
+  const walk = n => [...n.childNodes].forEach(c => {
+    if (c.nodeType === 1) { if (!c.matches("svg")) walk(c); return; }
+    if (c.nodeType !== 3 || !c.data.trim()) return;
+    const fr = document.createDocumentFragment();
+    c.data.split(/(\s+)/).forEach(p => {
+      if (!p) return;
+      if (!p.trim()) { fr.append(p); return; }
+      const s = document.createElement("span"); s.className = "lr-w"; s.textContent = p; fr.append(s); ws.push(s);
+    });
+    c.replaceWith(fr);
+  });
+  walk(el);
+  let ln = -1, top = -1e9, last = null;
+  ws.forEach(w => {
+    const r = w.getBoundingClientRect();
+    if (r.top > top + r.height * 0.5) { ln++; top = r.top; }
+    last = w.animate([{ opacity: 0, transform: "translateY(0.9em)" }, { opacity: 1, transform: "none" }],
+      { duration: 1300, delay: delay + Math.min(ln, 12) * 80, easing: TE, fill: "backwards" });
+  });
+  // Once the words have arrived the text goes back to plain markup.
+  last?.finished.then(() => { if (el._lr === tok && el.contains(ws[0])) el.innerHTML = html; }).catch(() => {});
+  return ln + 1;
+}
+function blocks(els, delay = 0, step = 90) {
+  let k = 0;
+  els.forEach(el => {
+    if (!el) return;
+    el.classList.remove("lq");
+    if (!RV || hush || el.hidden || !el.animate) return;
+    el.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
+      { duration: 1000, delay: delay + Math.min(k++, 8) * step, easing: TE, fill: "backwards" });
+  });
+}
+const lrObs = () => new IntersectionObserver((es, o) => {
+  let k = 0;
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    o.unobserve(e.target);
+    const el = e.target;
+    if (el.dataset.lr === "b") blocks([el], Math.min(k++, 8) * 70); else { lines(el, Math.min(k, 8) * 70); k += 2; }
+  });
+}, { rootMargin: "0px 0px -6% 0px" });
+const lrPage = RV ? lrObs() : null, lrSheet = RV ? lrObs() : null, lrAb = RV ? lrObs() : null;
+// kind "l": line by line; "b": as a block.
+function lrWatch(io, els, kind) {
+  els.forEach(el => {
+    if (!io || hush) { el.classList.remove("lq"); return; }
+    el.classList.add("lq"); el.dataset.lr = kind; io.observe(el);
+  });
+}
+// A sheet's own text: title, subtitle and introduction line by line, then the facts and contents beside them;
+// further down, chapter titles and paragraphs line by line, facts and the next project's name as blocks.
+function sheetText() {
+  lrSheet?.disconnect();
+  let n = lines($("s-title"), 120);
+  n += lines($("s-sub"), 120 + n * 80);
+  lines($("s-d"), 200 + n * 80);
+  blocks([...$("s-dl").children, $("s-toc")], 420, 60);
+  lrWatch(lrSheet, sheet.querySelectorAll(".s-ch h3, .s-p"), "l");
+  lrWatch(lrSheet, sheet.querySelectorAll(".s-facts, .s-proc .s-ptog, .s-next .t"), "b");
+}
+function abText() {
+  lrAb?.disconnect();
+  let n = lines($("ab-title"), 120);
+  const h = ab.querySelector(".s-head");
+  n += lines(h.querySelector(".sub"), 120 + n * 80);
+  lines(h.querySelector(".s-intro"), 200 + n * 80);
+  blocks([...ab.querySelector(".s-meta").children, ab.querySelector(".s-toc")], 420, 60);
+  lrWatch(lrAb, ab.querySelectorAll(".s-ch h3"), "l");
+  lrWatch(lrAb, ab.querySelectorAll(".cv-e"), "b");
+}
+// The home page: its labels and preview come in on load; the Index, Information and footer as they come into view.
+function homeText() {
+  if (sheet.hidden && ab.hidden) blocks([$("projects").querySelector(".lbl"), $("projects").querySelector(".filter"), $("pv")], 150, 110);
+  lrWatch(lrPage, [$("about").querySelector(".bio")], "l");
+  lrWatch(lrPage, [$("index").querySelector(".ihead"), ...$("list").querySelectorAll(".irow"), $("about").querySelector(".lbl"), $("ab-more"), ...$("contact").children], "b");
+}
 let cat = "All works";
 try { const s = localStorage.getItem("sw-cat"); if (CATS.includes(s)) cat = s; } catch (e) {}
 const visible = () => WORKS.map((w, i) => ({ ...w, i })).filter(w => cat === "All works" || inCat(w, cat));
@@ -2033,7 +2127,7 @@ function fill(i) {
   const pin = () => { if (sheet.hidden || cur !== i) return; if (sheet.scrollTop) { sheet.scrollTop = 0; still = 0; } else still++; if (++hold < 30 && still < 3) requestAnimationFrame(pin); };
   requestAnimationFrame(pin);
   chs = []; chOn = null; $("s-chap").classList.remove("on"); $("s-chn").textContent = $("s-cht").textContent = "";
-  if (!sheet.hidden) { snap(); syncChap(); wireVids(); sheetRise(); arrive(sheet.querySelector(".s-body")); }
+  if (!sheet.hidden) { snap(); syncChap(); wireVids(); sheetRise(); sheetText(); arrive(sheet.querySelector(".s-body")); }
 }
 /* Chapter in view: the last chapter whose title has passed a reading line a quarter of the way down the
    screen. The bar's pill names it and the menu marks it; the pill stays away over the opening spread and on
@@ -2112,7 +2206,7 @@ function openSheet(i, from, quiet) {
   fill(i);
   sheet.hidden = false; sheet.scrollTop = 0; document.documentElement.classList.add("lock");
   bg.forEach(el => el.inert = true); peek.classList.remove("on");
-  snap(); syncChap(); wireVids(); sheetRise(); arrive(sheet.querySelector(".s-body"));
+  snap(); syncChap(); wireVids(); sheetRise(); sheetText(); arrive(sheet.querySelector(".s-body"));
   addr(SLUGS[i], quiet === true ? "" : "push");
   $("s-close").focus({ preventScroll: true });
 }
@@ -2174,7 +2268,7 @@ function openAbout(from, quiet) {
   abFrom = from || (quiet === true && abLinks[0]) || document.activeElement;
   ab.hidden = false; ab.scrollTop = 0; document.documentElement.classList.add("lock");
   bg.forEach(el => el.inert = true); peek.classList.remove("on");
-  arrive(ab.querySelector(".s-body"));
+  arrive(ab.querySelector(".s-body")); abText();
   addr("about", quiet === true ? "" : "push");
   $("ab-close").focus({ preventScroll: true });
 }
@@ -2266,6 +2360,7 @@ addEventListener("popstate", () => {
 
 renderGrid(); renderIndex();
 try { if (route()) show(route()); } finally { document.documentElement.removeAttribute("data-deep"); }
+homeText();
 </script>
 </body>
 </html>
