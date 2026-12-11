@@ -618,13 +618,43 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
 
 /* Very narrow phones (320–359px): the links move a little closer so the header still holds one row. */
 @media (max-width: 359px) {
-  html:root nav.main { gap: 12px; }
+  html:root nav.main { gap: 9px; }
 }
 /* Text that arrives line by line moves word by word (the script wraps the words while it plays), and text
    waiting to come into view is hidden until it does (.lq). */
 .lr-w { display: inline-block; }
 .lq { opacity: 0; }
 @media print { .lq { opacity: 1; } }
+/* Gallery: every work's hero and final pictures on one white wall, uncropped, top-aligned in rows of eight
+   (six, four, two as the screen narrows); the works take turns, so neighbours come from different projects.
+   One view lays them out as a single centred column instead. A picture opens its project. */
+.gl .s-pos { font: inherit; font-weight: 500; margin-block: 0; }
+.gl .s-pos .num { font-weight: 400; }
+.gl-view { grid-column: 4 / span 3; display: flex; gap: 20px; }
+.gl-view .pill[aria-pressed="false"] { color: var(--mute); }
+.gl .s-body { padding-top: 32px; }
+.gl-wall { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: 10px; row-gap: 24px; align-items: start; }
+.gl-wall a { display: block; min-width: 0; outline-offset: 4px; }
+.gl-wall .im { display: block; position: relative; background: var(--panel); aspect-ratio: var(--ar); overflow: hidden; }
+.gl-wall img, .gl-wall video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gl-wall video { position: absolute; inset: 0; }
+.gl-wall .cap { display: flex; gap: 8px; justify-content: space-between; margin-top: 7px; font-size: var(--t-cap); line-height: 1.3; color: var(--mute); opacity: 0; transition: opacity .3s var(--ease); }
+.gl-wall .cap .t { color: var(--fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gl-wall .cap .y { flex: none; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .gl-wall a:hover .cap, .gl-wall a:focus-visible .cap { opacity: 1; } }
+.gl-wall a:focus-visible { outline: 1.5px solid var(--fg); }
+.gl-wall.one { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 88px; padding-top: 24px; }
+.gl-wall.one a { width: min(100%, 42vw, calc(78vh * var(--ar))); }
+.gl-wall.one .cap { opacity: 1; margin-top: 10px; }
+@media (max-width: 1279px) { .gl-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .gl-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gl-view { gap: 14px; }
+  .gl-wall.one a { width: min(100%, calc(72vh * var(--ar))); }
+  .gl-wall.one { row-gap: 56px; }
+}
+@media (max-width: 599px) { .gl-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; row-gap: 16px; } .gl .s-body { padding-top: 20px; } }
+@media (prefers-reduced-motion: reduce) { .gl-wall .cap { transition: none; } }
 </style>
 <noscript><style>html[data-deep] header.top, html[data-deep] #top, html[data-deep] #contact { visibility: visible; animation: none; }</style></noscript>
 </head>
@@ -634,6 +664,7 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
   <nav class="main" aria-label="Main">
     <a class="pill" href="#projects">Projects</a>
     <a class="pill" href="#index">Index</a>
+    <a class="pill" href="#gallery">Gallery</a>
     <a class="pill" href="#about">About</a>
     <a class="pill" href="#contact">Contact</a>
   </nav>
@@ -719,6 +750,18 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
     <span class="t"><span class="mono m" id="s-fcode"></span><span id="s-ft"></span><span class="sub" id="s-fs"></span></span>
     <span class="im"><img id="s-fi" alt="" width="960" height="480" loading="lazy" decoding="async"></span>
   </button>
+</div>
+
+<div class="sheet gl" id="gl" role="dialog" aria-modal="true" aria-labelledby="gl-title" tabindex="-1" hidden>
+  <div class="s-bar wrap g12">
+    <h2 class="s-pos" id="gl-title">Gallery <span class="m num" id="gl-n"></span></h2>
+    <div class="gl-view" role="group" aria-label="View">
+      <button class="pill" type="button" data-v="grid" aria-pressed="true">Grid</button>
+      <button class="pill" type="button" data-v="one" aria-pressed="false">Single</button>
+    </div>
+    <button class="pill s-close" id="gl-close" type="button" aria-label="Close Gallery">Close <span class="m">Esc</span></button>
+  </div>
+  <div class="s-body wrap"><div class="gl-wall" id="gl-wall"></div></div>
 </div>
 
 <div class="sheet ab" id="ab" role="dialog" aria-modal="true" aria-labelledby="ab-title" tabindex="-1" hidden>
@@ -2211,6 +2254,7 @@ function openSheet(i, from, quiet) {
   $("s-close").focus({ preventScroll: true });
 }
 function closeSheet(quiet) {
+  const toGl = opener && opener.isConnected && glWall.contains(opener);
   chMenu(false); sheet.hidden = true; document.documentElement.classList.remove("lock");
   vio?.disconnect(); sheet.querySelectorAll(".vid video").forEach(v => v.pause());
   bg.forEach(el => el.inert = false);
@@ -2220,8 +2264,9 @@ function closeSheet(quiet) {
   if (opener && opener.matches && opener.matches(".tile[data-i]")) opener = $("grid").querySelector(`.tile[data-i="${last}"]`) || opener;
   else if (visible().some(w => w.i === last)) { act = last; showPv(last, false); }
   cur = -1; rest = true;
-  if (opener && opener.isConnected) opener.focus({ preventScroll: true });
-  if (quiet !== true) { home(); reveal(); }
+  if (opener && opener.isConnected && !toGl) opener.focus({ preventScroll: true });
+  // A project opened from the gallery closes back onto the gallery, where it was left.
+  if (quiet !== true) { if (toGl) { openGallery(null, true, true); home(); } else { home(); reveal(); } }
 }
 $("s-close").onclick = () => closeSheet();
 $("s-prev").onclick = () => step(-1);
@@ -2234,6 +2279,7 @@ document.addEventListener("keydown", e => {
     else if (!chm.hidden) { chMenu(false); chb.focus(); }
     else if (!sheet.hidden) closeSheet();
     else if (!ab.hidden) closeAbout();
+    else if (!gl.hidden) closeGallery();
   }
   if (!sheet.hidden && chm.hidden && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !e.altKey && !e.metaKey) { e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1); }
   if (!sheet.hidden && e.key === "Tab" && !e.defaultPrevented) {
@@ -2310,10 +2356,92 @@ ab.addEventListener("keydown", e => {
   if (e.shiftKey ? i <= 0 : (i === -1 || i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
 });
 
+/* Gallery: each work's hero and final pictures, the works taking turns, as small uncropped thumbnails. A picture
+   opens its project; closing the project comes back to the gallery where it was left. */
+const gl = $("gl"), glWall = $("gl-wall"); let glFrom = null, glLast = null, glY = 0, glView = "grid";
+// Left off the wall: near-repeats of a picture already on it, and pictures picked out by hand. Very wide and very
+// tall pictures stay on their project page only, so the wall keeps to proportions near each other.
+const GSKIP = new Set(["perception/street2-full", "perception/street3-full", "perception/room-scan", "respace/issue-3", "respace/issue-7",
+  "choga/packaging", "choga/stud-white", "choga/flower-gem", "choga/obj-norbu", "choga/bowl", "choga/risgra-r01", "ug6p/form-10", "ug6p/sand-year",
+  "wind/wind-form", "mycelium/print-bone", "mycelium/print-egg", "mycelium/r-stair", "mycelium/r-storage", "omii/exploded-side"]);
+const GAR = [0.6, 1.9];
+const GAL = (() => {
+  const per = WORKS.map((w, i) => {
+    const figs = {}; w.chapters.forEach(ch => ch.imgs.forEach(r => r.f && r.f.forEach(x => { figs[x[0]] = x; })));
+    return [w.hero, ...(FIN[w.code] || []).flat().map(n => figs[n])].filter(x => x && !GSKIP.has(x[0]) && x[1] / x[2] >= GAR[0] && x[1] / x[2] <= GAR[1]).map(x => ({ x, i }));
+  });
+  const out = [], n = Math.max(...per.map(p => p.length));
+  for (let k = 0; k < n; k++) per.forEach(p => p[k] && out.push(p[k]));
+  return out;
+})();
+const glSizes = () => glView === "one" ? "(min-width: 861px) 42vw, 100vw" : "(min-width: 1280px) 13vw, (min-width: 861px) 17vw, (min-width: 600px) 25vw, 50vw";
+const glVio = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting && !gl.hidden) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
+}), { threshold: 0.2 }) : null;
+const rvGal = RV ? rvObs() : null;
+function renderGallery() {
+  $("gl-n").textContent = GAL.length;
+  glWall.innerHTML = GAL.map(({ x: [f, iw, ih, cap, alt, , vid], i }, k) => {
+    const w = WORKS[i], th = `img/gallery/${f.replace(/\//g, "-")}.jpg`, tw = Math.min(iw, 640);
+    const set = `${th} ${tw}w` + (vid ? "" : (hasSmall(iw) ? `, img/${f}-${SMALL}.jpg ${SMALL}w` : "") + (iw > tw ? `, img/${f}.jpg ${iw}w` : ""));
+    const media = vid && !reduce
+      ? `<video muted loop playsinline preload="none" poster="${th}" width="${iw}" height="${ih}" aria-hidden="true"><source src="img/${f}.webm" type="video/webm"><source src="img/${f}.mp4" type="video/mp4"></video><img src="${th}" alt="" width="${iw}" height="${ih}" loading="lazy" decoding="async">`
+      : `<img src="${th}" srcset="${set}" sizes="${glSizes()}" alt="${esc(alt ?? cap)}" width="${iw}" height="${ih}" loading="lazy" decoding="async">`;
+    return `<a href="${href(SLUGS[i])}" draggable="false" data-i="${i}" data-k="${k}" style="--ar:${(iw / ih).toFixed(4)}" aria-label="${esc(w.t)}: ${esc(alt ?? cap)}"><span class="im">${media}</span><span class="cap" aria-hidden="true"><span class="t">${esc(w.t)}</span><span class="y">${esc(w.y)}</span></span></a>`;
+  }).join("");
+  glWall.querySelectorAll("video").forEach(v => glVio?.observe(v));
+}
+function setView(v) {
+  glView = v; glWall.classList.toggle("one", v === "one");
+  gl.querySelectorAll(".gl-view .pill").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  glWall.querySelectorAll("img[srcset]").forEach(im => { im.sizes = glSizes(); });
+  try { localStorage.setItem("gl-view", v); } catch (e) {}
+}
+// back: the gallery comes back after a project opened from it, at the place it was left.
+function openGallery(from, quiet, back) {
+  if (!sheet.hidden) closeSheet(true);
+  if (!ab.hidden) closeAbout(true);
+  if (!glWall.firstChild) { renderGallery(); try { const v = localStorage.getItem("gl-view"); if (v === "one" || v === "grid") setView(v); } catch (e) {} }
+  if (!back) glFrom = from || (quiet === true && glLinks[0]) || document.activeElement;
+  gl.hidden = false; document.documentElement.classList.add("lock");
+  bg.forEach(el => el.inert = true); peek.classList.remove("on");
+  if (!back) { gl.scrollTop = 0; arrive(gl.querySelector(".s-body")); if (rvGal) { rvGal.disconnect(); rise(rvGal, glWall.querySelectorAll("a"), true); } }
+  else gl.scrollTop = glY;
+  glWall.querySelectorAll("video").forEach(v => { glVio?.unobserve(v); glVio?.observe(v); });
+  addr("gallery", quiet === true ? "" : "push");
+  const last = back && glLast && glWall.querySelector(`a[data-k="${glLast}"]`);
+  (last || $("gl-close")).focus({ preventScroll: true });
+}
+function closeGallery(quiet, keep) {
+  glY = gl.scrollTop; gl.hidden = true; glWall.querySelectorAll("video").forEach(v => v.pause());
+  if (keep) return;
+  document.documentElement.classList.remove("lock");
+  bg.forEach(el => el.inert = false);
+  glLast = null;
+  if (glFrom && glFrom.isConnected) glFrom.focus({ preventScroll: true });
+  if (quiet !== true) { home(); reveal(); }
+}
+const glLinks = [...document.querySelectorAll('a[href="#gallery"]')];
+glLinks.forEach(a => { a.href = href("gallery"); a.addEventListener("click", e => { if (plain(e)) { e.preventDefault(); openGallery(a); } }); });
+$("gl-close").onclick = () => closeGallery();
+gl.querySelector(".gl-view").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) setView(b.dataset.v); });
+glWall.addEventListener("click", e => {
+  const a = e.target.closest("a[data-i]"); if (!a || !plain(e)) return;
+  e.preventDefault(); glLast = a.dataset.k;
+  closeGallery(true, true);
+  openSheet(+a.dataset.i, a);
+});
+gl.addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  const f = [...gl.querySelectorAll("button, a[href]")].filter(b => b.getClientRects().length), i = f.indexOf(document.activeElement);
+  if (e.shiftKey ? i <= 0 : (i === -1 || i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
+});
+
 /* The address follows what is open. Opening adds a step to the browser's history, so Back closes it; turning to
    the next project only renames the step, so Back still leads out to the works. */
 let own = !!(history.state && history.state.sw), leaving = false, backY = 0;
-const titleOf = r => { const i = SLUGS.indexOf(r); return i >= 0 ? `${WORKS[i].t} · ${SITE}` : r === "about" ? `About · ${SITE}` : HOME; };
+const titleOf = r => { const i = SLUGS.indexOf(r); return i >= 0 ? `${WORKS[i].t} · ${SITE}` : r === "about" ? `About · ${SITE}` : r === "gallery" ? `Gallery · ${SITE}` : HOME; };
 // The step is made first and named after, so that each step keeps its own title in the browser's history.
 function addr(r, how) {
   try {
@@ -2329,20 +2457,25 @@ function home() {
   own = false; leaving = true; backY = scrollY;
   try { history.back(); } catch (e) { leaving = false; addr("", "replace"); return; }
   // Should the step back never arrive, the address is put right anyway.
-  setTimeout(() => { if (leaving) { leaving = false; if (sheet.hidden && ab.hidden) addr("", "replace"); } }, 1500);
+  setTimeout(() => { if (leaving) { leaving = false; if (sheet.hidden && ab.hidden && gl.hidden) addr("", "replace"); } }, 1500);
 }
 function show(r) {
   const i = SLUGS.indexOf(r);
   if (i >= 0) {
     if (!ab.hidden) closeAbout(true);
+    if (!gl.hidden) closeGallery(true, true);
     if (sheet.hidden) openSheet(i, null, true);
     else if (cur !== i) { if (!walk.some(w => w.i === i)) walk = WORKS.map((w, j) => ({ ...w, i: j })); fill(i); addr(r, ""); }
   } else if (r === "about") {
+    if (!gl.hidden) closeGallery(true, true);
     if (ab.hidden) openAbout(null, true);
+  } else if (r === "gallery") {
+    if (gl.hidden) openGallery(null, true, !!glLast && !!glWall.firstChild);
   } else {
-    const was = !sheet.hidden || !ab.hidden;
+    const was = !sheet.hidden || !ab.hidden || !gl.hidden;
     if (!sheet.hidden) closeSheet(true);
     if (!ab.hidden) closeAbout(true);
+    if (!gl.hidden) closeGallery(true);
     if (was) reveal();
     addr("", r ? "replace" : "");
   }
@@ -2350,7 +2483,7 @@ function show(r) {
 addEventListener("popstate", () => {
   const was = leaving; leaving = false;
   own = !!(history.state && history.state.sw);
-  const r = route(), open = !sheet.hidden ? SLUGS[cur] : !ab.hidden ? "about" : "";
+  const r = route(), open = !sheet.hidden ? SLUGS[cur] : !ab.hidden ? "about" : !gl.hidden ? "gallery" : "";
   // After a step back made by Close, the page stays where it was.
   if (was) { const y = backY; requestAnimationFrame(() => { if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: "instant" }); }); }
   // Something was opened again before the step back arrived: it gets its step again.
