@@ -2076,7 +2076,7 @@ const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 /* Picture edits, by picture: in the gallery, ar (new width/height), sp (grid columns spanned), z, x, y (crop: zoom
    and the point it zooms into, in %), hide; on project pages the same, with w (width of the picture's row in
    columns) in place of sp. */
-const GEDIT = {"gallery": {"specimen/whole": {"ar": 1.3333}, "omii/backpack": {"hide": 1}, "wind/tool-grey": {"hide": 1}, "perception/street-use": {"hide": 1}, "choga/zlaba-bc01": {"hide": 1}, "choga/norbu-er01": {"hide": 1}, "specimen/square": {"hide": 1}, "omii/exploded-front": {"hide": 1}, "choga/norbu-r02": {"ar": 1.3333}, "specimen/triangle": {"hide": 1}, "perception/street2-gaze": {"hide": 1}, "omii/hero": {"hide": 1}, "respace/mast": {"hide": 1}}, "pages": {}};
+const GEDIT = {"gallery": {"specimen/whole": {"ar": 1.3333}, "omii/backpack": {"hide": 1}, "wind/tool-grey": {"hide": 1}, "perception/street-use": {"hide": 1}, "choga/zlaba-bc01": {"hide": 1}, "choga/norbu-er01": {"hide": 1}, "specimen/square": {"hide": 1}, "omii/exploded-front": {"hide": 1}, "choga/norbu-r02": {"ar": 1.3333}, "specimen/triangle": {"hide": 1}, "perception/street2-gaze": {"hide": 1}, "omii/hero": {"hide": 1}, "respace/mast": {"hide": 1}, "wind/smoke-laminar": {"hide": 1}}, "pages": {}};
 let glEd = false, glSel = null, glDragged = false, glLoc = null, ROWS = [];
 try { glLoc = JSON.parse(localStorage.getItem("site-edits") || "null"); } catch (e) {}
 if (!glLoc || !glLoc.gallery || !glLoc.pages) glLoc = JSON.parse(JSON.stringify(GEDIT));
