@@ -624,6 +624,10 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
 /* Gallery: every work's hero and final pictures on one white wall, uncropped, top-aligned in rows of eight
    (six, four, two as the screen narrows); the works take turns, so neighbours come from different projects.
    One view lays them out as a single centred column instead. A picture opens its project. */
+/* The gallery is the one dark room of the site: black, with light type. */
+.gl { --bg: #000; --fg: #f0f0f0; --mute: #8c8c8c; --panel: #141414; --line: #262626; background: var(--bg); color: var(--fg); }
+.gl ::selection { background: #f0f0f0; color: #000; }
+html.dark { background: #000; }
 .gl .s-pos { font: inherit; font-weight: 500; margin-block: 0; }
 .gl .s-pos .num { font-weight: 400; }
 .gl-view { grid-column: 4 / span 3; display: flex; gap: 20px; }
@@ -2359,7 +2363,8 @@ const gl = $("gl"), glWall = $("gl-wall"); let glFrom = null, glLast = null, glY
 // tall pictures stay on their project page only, so the wall keeps to proportions near each other.
 const GSKIP = new Set(["perception/street2-full", "perception/street3-full", "perception/room-scan", "respace/issue-3", "respace/issue-7",
   "choga/packaging", "choga/stud-white", "choga/flower-gem", "choga/obj-norbu", "choga/bowl", "choga/risgra-r01", "ug6p/form-10", "ug6p/sand-year",
-  "wind/wind-form", "mycelium/print-bone", "mycelium/print-egg", "mycelium/r-stair", "mycelium/r-storage", "omii/exploded-side"]);
+  "wind/wind-form", "mycelium/print-bone", "mycelium/print-egg", "mycelium/r-stair", "mycelium/r-storage", "omii/exploded-side",
+  "ug6p/cliff-15", "respace/issue-1", "respace/issue-5"]);
 const GAR = [0.6, 1.9];
 const GAL = (() => {
   const per = WORKS.map((w, i) => {
@@ -2400,7 +2405,8 @@ function openGallery(from, quiet, back) {
   if (!ab.hidden) closeAbout(true);
   if (!glWall.firstChild) { renderGallery(); try { const v = localStorage.getItem("gl-view"); if (v === "one" || v === "grid") setView(v); } catch (e) {} }
   if (!back) glFrom = from || (quiet === true && glLinks[0]) || document.activeElement;
-  gl.hidden = false; document.documentElement.classList.add("lock");
+  gl.hidden = false; document.documentElement.classList.add("lock", "dark");
+  if (tcMeta) tcMeta.content = "#000000";
   bg.forEach(el => el.inert = true); peek.classList.remove("on");
   if (!back) { gl.scrollTop = 0; arrive(gl.querySelector(".s-body")); if (rvGal) { rvGal.disconnect(); rise(rvGal, glWall.querySelectorAll("a"), true); } }
   else gl.scrollTop = glY;
@@ -2411,6 +2417,7 @@ function openGallery(from, quiet, back) {
 }
 function closeGallery(quiet, keep) {
   glY = gl.scrollTop; gl.hidden = true; glWall.querySelectorAll("video").forEach(v => v.pause());
+  document.documentElement.classList.remove("dark"); if (tcMeta) tcMeta.content = tcWas;
   if (keep) return;
   document.documentElement.classList.remove("lock");
   bg.forEach(el => el.inert = false);
@@ -2418,6 +2425,8 @@ function closeGallery(quiet, keep) {
   if (glFrom && glFrom.isConnected) glFrom.focus({ preventScroll: true });
   if (quiet !== true) { home(); reveal(); }
 }
+// Phones colour their bars from theme-color: black while the gallery is open.
+const tcMeta = document.querySelector('meta[name="theme-color"]'), tcWas = tcMeta ? tcMeta.content : "";
 const glLinks = [...document.querySelectorAll('a[href="#gallery"]')];
 glLinks.forEach(a => { a.href = href("gallery"); a.addEventListener("click", e => { if (plain(e)) { e.preventDefault(); openGallery(a); } }); });
 $("gl-close").onclick = () => closeGallery();
