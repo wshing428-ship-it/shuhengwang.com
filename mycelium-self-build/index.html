@@ -630,8 +630,6 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
 html.dark { background: #000; }
 .gl .s-pos { font: inherit; font-weight: 500; margin-block: 0; }
 .gl .s-pos .num { font-weight: 400; }
-.gl-view { grid-column: 4 / span 3; display: flex; gap: 20px; }
-.gl-view .pill[aria-pressed="false"] { color: var(--mute); }
 .gl .s-body { padding-top: 32px; }
 .gl-wall { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: 10px; row-gap: 24px; align-items: start; }
 .gl-wall a { display: block; min-width: 0; outline-offset: 4px; }
@@ -649,12 +647,43 @@ html.dark { background: #000; }
 @media (max-width: 1279px) { .gl-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
   .gl-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .gl-view { gap: 14px; }
   .gl-wall.one a { width: min(100%, calc(72vh * var(--ar))); }
   .gl-wall.one { row-gap: 56px; }
 }
 @media (max-width: 599px) { .gl-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; row-gap: 16px; } .gl .s-body { padding-top: 20px; } }
 @media (prefers-reduced-motion: reduce) { .gl-wall .cap { transition: none; } }
+/* Picture edit mode (five quick clicks on the Gallery title or a project title): pick a picture, change its
+   shape, size and crop, or take it off. Changes stay in this browser until they are copied out and built in. */
+.gl-wall a[data-f] .im img, .gl-wall a[data-f] .im video { transform-origin: var(--ox, 50%) var(--oy, 50%); }
+.gl-wall:not(.one) a.sp2 { grid-column: span 2; }
+.gl-wall:not(.one) a.sp3 { grid-column: span 3; }
+@media (max-width: 599px) { .gl-wall:not(.one) a.sp3 { grid-column: span 2; } }
+.gl-wall a.gone, .s-row figure.gone { display: none; }
+html.gl-ed .gl-wall a.gone { display: block; opacity: .28; }
+html.gl-ed .s-row figure.gone { display: grid; opacity: .28; }
+html.gl-ed .gl-wall a, html.gl-ed .s-row figure[data-f] { cursor: pointer; }
+html.gl-ed .gl-wall a .im, html.gl-ed .s-row figure[data-f] :is(.im, .vid) { outline: 1px dashed var(--mute); outline-offset: 2px; }
+html.gl-ed .gl-wall a.ed .im, html.gl-ed .s-row figure.ed :is(.im, .vid) { outline: 1px dashed #ff9a3c; }
+html.gl-ed .gl-wall a.sel .im, html.gl-ed .s-row figure.sel :is(.im, .vid) { outline: 2px solid var(--fg); outline-offset: 2px; cursor: grab; touch-action: none; }
+html.gl-ed .gl-wall a.ed .cap, html.gl-ed .gl-wall a.sel .cap { opacity: 1; }
+html.gl-ed .gl-wall a .cap .t::before { content: attr(data-mark); color: #ffb86b; margin-right: 4px; }
+.ed-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 200; width: min(760px, calc(100vw - 24px));
+  background: #141414; color: #f0f0f0; border: 1px solid #333; border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.4;
+  box-shadow: 0 10px 40px rgba(0,0,0,.35); display: grid; gap: 10px; max-height: 60vh; overflow: auto; }
+.ed-bar[hidden] { display: none; }
+.ed-bar .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ed-bar .k { color: #8c8c8c; min-width: 40px; }
+.ed-bar button { font: inherit; color: inherit; background: #222; border: 1px solid #333; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.ed-bar button:hover { background: #2c2c2c; }
+.ed-bar button[aria-pressed="true"] { background: #f0f0f0; color: #000; border-color: #f0f0f0; }
+.ed-bar button.warn { color: #ff8a80; }
+.ed-bar button.go { background: #f0f0f0; color: #000; border-color: #f0f0f0; }
+.ed-bar input[type=range] { width: 160px; accent-color: #f0f0f0; }
+.ed-bar .nm { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 200px; }
+.ed-bar .sep { flex: 1; }
+.ed-bar .hint { color: #8c8c8c; }
+.ed-bar textarea { width: 100%; height: 90px; background: #000; color: #f0f0f0; border: 1px solid #333; border-radius: 6px; font: 12px/1.4 var(--mono); padding: 8px; }
+html.gl-ed .gl .s-body, html.gl-ed .sheet .s-body { padding-bottom: 300px; }
 </style>
 <noscript><style>html[data-deep] header.top, html[data-deep] #top, html[data-deep] #contact { visibility: visible; animation: none; }</style></noscript>
 </head>
@@ -755,14 +784,11 @@ html.dark { background: #000; }
 <div class="sheet gl" id="gl" role="dialog" aria-modal="true" aria-labelledby="gl-title" tabindex="-1" hidden>
   <div class="s-bar wrap g12">
     <h2 class="s-pos" id="gl-title">Gallery <span class="m num" id="gl-n"></span></h2>
-    <div class="gl-view" role="group" aria-label="View">
-      <button class="pill" type="button" data-v="grid" aria-pressed="true">Grid</button>
-      <button class="pill" type="button" data-v="one" aria-pressed="false">Single</button>
-    </div>
     <button class="pill s-close" id="gl-close" type="button" aria-label="Close Gallery">Close <span class="m">Esc</span></button>
   </div>
   <div class="s-body wrap"><div class="gl-wall" id="gl-wall"></div></div>
 </div>
+<div class="ed-bar" id="ed-bar" role="region" aria-label="Edit pictures" hidden></div>
 
 <div class="sheet ab" id="ab" role="dialog" aria-modal="true" aria-labelledby="ab-title" tabindex="-1" hidden>
   <div class="s-bar wrap g12">
@@ -2047,13 +2073,31 @@ const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
    of a sheet loads at once, the rest lazily. A row's images share one height (each grows with its aspect
    ratio); it starts on column 1 (w 12) or on column 4 with the text (w 9), and snap() narrows it by whole
    columns when it would be taller than the screen. */
+/* Picture edits, by picture: in the gallery, ar (new width/height), sp (grid columns spanned), z, x, y (crop: zoom
+   and the point it zooms into, in %), hide; on project pages the same, with w (width of the picture's row in
+   columns) in place of sp. */
+const GEDIT = { gallery: {}, pages: {} };
+let glEd = false, glSel = null, glDragged = false, glLoc = null, ROWS = [];
+try { glLoc = JSON.parse(localStorage.getItem("site-edits") || "null"); } catch (e) {}
+if (!glLoc || !glLoc.gallery || !glLoc.pages) glLoc = JSON.parse(JSON.stringify(GEDIT));
+const edOf = (sec, f) => (glEd ? glLoc : GEDIT)[sec][f] || {};
+const glFx = f => edOf("gallery", f);
+// Crop on the picture itself: a new shape is cut from the middle, then moved and zoomed.
+function edMedia(el, e, keepAr) {
+  if (!keepAr) el.style.aspectRatio = e.ar ? String(e.ar) : "";
+  el.style.objectFit = e.ar || e.z || e.x != null ? "cover" : "";
+  el.style.objectPosition = e.x != null || e.y != null ? `${e.x ?? 50}% ${e.y ?? 50}%` : "";
+  el.style.transformOrigin = `${e.x ?? 50}% ${e.y ?? 50}%`;
+  el.style.transform = e.z > 1 ? `scale(${e.z})` : "";
+}
 let nFig = 0;
 function figure([f, iw, ih, cap, alt, ln, vid], sizes) {
-  const first = nFig++ === 0;
+  const first = nFig++ === 0, e = edOf("pages", f), cut = e.ar || e.z || e.x != null, ear = e.ar || iw / ih;
+  const fc = (base) => { const c = [base, e.hide ? "gone" : "", glEd && Object.keys(e).length ? "ed" : ""].filter(Boolean).join(" "); return `${c ? ` class="${c}"` : ""} data-f="${f}"`; };
   const set = hasSmall(iw) ? ` srcset="img/${f}-${SMALL}.jpg ${SMALL}w, img/${f}.jpg ${iw}w" sizes="${sizes || "100vw"}"` : "";
-  const st = `--ar:${(iw / ih).toFixed(4)};--iw:${iw}px`;
-  if (vid) return `<figure${iw / ih < 0.8 ? ' class="tall"' : ""} style="${st}"><div class="vid${reduce ? " off" : ""}"><video muted loop playsinline preload="none" poster="img/${f}.jpg" width="${iw}" height="${ih}" aria-label="${esc(alt || cap)}"><source src="img/${f}.webm" type="video/webm"><source src="img/${f}.mp4" type="video/mp4"></video><button class="pill vbtn" type="button">${reduce ? "Play" : "Pause"}</button></div><figcaption>${esc(cap)}</figcaption></figure>`;
-  return `<figure${ln && iw / ih < 0.8 ? ' class="tall"' : ""} style="${st}"><span class="im${ln ? " ln" : ""}"><img${ln ? ' class="ln"' : ""} src="img/${f}.jpg"${set} alt="${esc(alt ?? cap)}" width="${iw}" height="${ih}" decoding="async"${first ? ' fetchpriority="high"' : ' loading="lazy"'}></span><figcaption>${esc(cap)}</figcaption></figure>`;
+  const st = `--ar:${ear.toFixed(4)};--iw:${iw}px`;
+  if (vid) return `<figure${fc(ear < 0.8 ? "tall" : "")} style="${st}"><div class="vid${reduce ? " off" : ""}"><video muted loop playsinline preload="none" poster="img/${f}.jpg" width="${iw}" height="${ih}"${cut ? ` style="object-position:${e.x ?? 50}% ${e.y ?? 50}%;transform-origin:${e.x ?? 50}% ${e.y ?? 50}%${e.z > 1 ? `;transform:scale(${e.z})` : ""}"` : ""} aria-label="${esc(alt || cap)}"><source src="img/${f}.webm" type="video/webm"><source src="img/${f}.mp4" type="video/mp4"></video><button class="pill vbtn" type="button">${reduce ? "Play" : "Pause"}</button></div><figcaption>${esc(cap)}</figcaption></figure>`;
+  return `<figure${fc(ln && ear < 0.8 ? "tall" : "")} style="${st}"><span class="im${ln ? " ln" : ""}"><img${ln ? ' class="ln"' : ""}${cut ? ` style="aspect-ratio:${ear};object-fit:cover;object-position:${e.x ?? 50}% ${e.y ?? 50}%;transform-origin:${e.x ?? 50}% ${e.y ?? 50}%${e.z > 1 ? `;transform:scale(${e.z})` : ""}"` : ""} src="img/${f}.jpg"${set} alt="${esc(alt ?? cap)}" width="${iw}" height="${ih}" decoding="async"${first ? ' fetchpriority="high"' : ' loading="lazy"'}></span><figcaption>${esc(cap)}</figcaption></figure>`;
 }
 /* Loops play while at least a third of them is on screen and stop when the sheet closes or scrolls past.
    With reduced motion they wait on their poster until the pill starts them; a paused loop stays paused. */
@@ -2076,15 +2120,18 @@ document.addEventListener("click", e => {
   box.classList.toggle("off", off); b.textContent = off ? "Play" : "Pause";
   if (off) v.pause(); else { v.preload = "auto"; v.play().catch(() => {}); }
 });
-function row({ f, w = 12, full = false }) {
-  const sum = f.reduce((s, [, iw, ih]) => s + iw / ih, 0), s = w === 12 ? 1 : 13 - w;
+function row(o) {
+  const ri = ROWS.push(o) - 1, f = glEd ? o.f : o.f.filter(x => !edOf("pages", x[0]).hide);
+  if (!f.length) return `<div class="s-row" data-r="${ri}" hidden></div>`;
+  const rw = Math.max(0, ...o.f.map(x => edOf("pages", x[0]).w || 0)), w = rw || o.w || 12, full = !rw && !!o.full;
+  const sum = f.reduce((s, x) => s + (edOf("pages", x[0]).ar || x[1] / x[2]), 0), s = w === 12 ? 1 : 13 - w;
   const mh = Math.min(...f.map(x => x[2]));
   // How wide a figure is shown, for the browser to pick a file: its share of the row on desktops and tablets;
   // on phones the whole width, or its share of a pair.
-  const vw = x => `${Math.max(1, Math.round(x))}vw`, ar = ([, iw, ih]) => iw / ih;
+  const vw = x => `${Math.max(1, Math.round(x))}vw`, ar = ([p, iw, ih]) => edOf("pages", p).ar || iw / ih;
   const fig = grp => x => figure(x, `(min-width: 861px) ${vw(w / 12 * ar(x) / sum * 100)}, (min-width: 600px) ${vw(ar(x) / sum * 100)}, ${vw(ar(x) / grp.reduce((s, y) => s + ar(y), 0) * 100)}`);
   const figs = f.length === 4 ? `<div class="pr">${f.slice(0, 2).map(fig(f.slice(0, 2))).join("")}</div><div class="pr">${f.slice(2).map(fig(f.slice(2))).join("")}</div>` : f.map(x => fig([x])(x)).join("");
-  return `<div class="s-row r${f.length}${full && sum >= 1 ? " s-full" : ""}" data-s="${s}" data-k="${w}" data-sum="${sum.toFixed(4)}" data-mh="${mh}" data-n="${f.length - 1}" style="--sum:${sum.toFixed(3)};--n:${f.length - 1};grid-column:${s} / span ${w}">${figs}</div>`;
+  return `<div class="s-row r${f.length}${full && sum >= 1 ? " s-full" : ""}" data-r="${ri}" data-s="${s}" data-k="${w}" data-sum="${sum.toFixed(4)}" data-mh="${mh}" data-n="${f.length - 1}" style="--sum:${sum.toFixed(3)};--n:${f.length - 1};grid-column:${s} / span ${w}">${figs}</div>`;
 }
 /* Keeps every row on whole grid columns: a row that would be taller than the screen gives up a column at a
    time from its right edge. Tablets and phones run every row across the full width; phones stack them. */
@@ -2149,7 +2196,7 @@ function fill(i) {
   $("s-tocl").innerHTML = chl.map(c => `<li><button type="button" data-n="${c.n}"><span class="mono num">${c.n}</span><span>${esc(c.title)}</span></button></li>`).join("");
   $("s-chm").innerHTML = chl.map(c => `<button type="button" role="menuitem" data-n="${c.n}"><span class="mono num">${c.n}</span><span>${esc(c.title)}</span></button>`).join("");
   $("s-toc").hidden = !chl.length; chMenu(false);
-  nFig = 0;
+  nFig = 0; ROWS = [];
   $("s-open").querySelector(".s-row")?.remove();
   if (w.hero) $("s-open").insertAdjacentHTML("beforeend", row({ f: [w.hero] }));
   let html = w.chapters ? longForm(w) : shortForm(w);
@@ -2389,9 +2436,10 @@ function renderGallery() {
     const media = vid && !reduce
       ? `<video muted loop playsinline preload="none" poster="${th}" width="${iw}" height="${ih}" aria-hidden="true"><source src="img/${f}.webm" type="video/webm"><source src="img/${f}.mp4" type="video/mp4"></video><img src="${th}" alt="" width="${iw}" height="${ih}" loading="lazy" decoding="async">`
       : `<img src="${th}" srcset="${set}" sizes="${glSizes()}" alt="${esc(alt ?? cap)}" width="${iw}" height="${ih}" loading="lazy" decoding="async">`;
-    return `<a href="${href(SLUGS[i])}" draggable="false" data-i="${i}" data-k="${k}" style="--ar:${(iw / ih).toFixed(4)}" aria-label="${esc(w.t)}: ${esc(alt ?? cap)}"><span class="im">${media}</span><span class="cap" aria-hidden="true"><span class="t">${esc(w.t)}</span><span class="y">${esc(w.y)}</span></span></a>`;
+    return `<a href="${href(SLUGS[i])}" draggable="false" data-i="${i}" data-k="${k}" data-f="${f}" data-ar="${(iw / ih).toFixed(4)}" style="--ar:${(iw / ih).toFixed(4)}" aria-label="${esc(w.t)}: ${esc(alt ?? cap)}"><span class="im">${media}</span><span class="cap" aria-hidden="true"><span class="t">${esc(w.t)}</span><span class="y">${esc(w.y)}</span></span></a>`;
   }).join("");
   glWall.querySelectorAll("video").forEach(v => glVio?.observe(v));
+  glApply();
 }
 function setView(v) {
   glView = v; glWall.classList.toggle("one", v === "one");
@@ -2403,7 +2451,7 @@ function setView(v) {
 function openGallery(from, quiet, back) {
   if (!sheet.hidden) closeSheet(true);
   if (!ab.hidden) closeAbout(true);
-  if (!glWall.firstChild) { renderGallery(); try { const v = localStorage.getItem("gl-view"); if (v === "one" || v === "grid") setView(v); } catch (e) {} }
+  if (!glWall.firstChild) renderGallery();
   if (!back) glFrom = from || (quiet === true && glLinks[0]) || document.activeElement;
   gl.hidden = false; document.documentElement.classList.add("lock", "dark");
   if (tcMeta) tcMeta.content = "#000000";
@@ -2430,9 +2478,10 @@ const tcMeta = document.querySelector('meta[name="theme-color"]'), tcWas = tcMet
 const glLinks = [...document.querySelectorAll('a[href="#gallery"]')];
 glLinks.forEach(a => { a.href = href("gallery"); a.addEventListener("click", e => { if (plain(e)) { e.preventDefault(); openGallery(a); } }); });
 $("gl-close").onclick = () => closeGallery();
-gl.querySelector(".gl-view").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) setView(b.dataset.v); });
 glWall.addEventListener("click", e => {
-  const a = e.target.closest("a[data-i]"); if (!a || !plain(e)) return;
+  const a = e.target.closest("a[data-i]"); if (!a) return;
+  if (glEd) { e.preventDefault(); if (!glDragged) glPick(a); return; }
+  if (!plain(e)) return;
   e.preventDefault(); glLast = a.dataset.k;
   closeGallery(true, true);
   openSheet(+a.dataset.i, a);
@@ -2494,6 +2543,155 @@ addEventListener("popstate", () => {
   // Something was opened again before the step back arrived: it gets its step again.
   if (was && !r && open) { document.title = HOME; addr(open, "push"); return; }
   hush = true; try { show(r); } finally { hush = false; }
+});
+
+function glApply() {
+  let n = 0;
+  glWall.querySelectorAll("a[data-f]").forEach(a => {
+    const e = glFx(a.dataset.f);
+    a.style.setProperty("--ar", e.ar ? (+e.ar).toFixed(4) : a.dataset.ar);
+    a.classList.toggle("sp2", e.sp === 2); a.classList.toggle("sp3", e.sp === 3);
+    a.classList.toggle("gone", !!e.hide); if (!e.hide) n++;
+    a.querySelectorAll(".im img, .im video").forEach(el => edMedia(el, e, true));
+    const ed = Object.keys(e).length > 0; a.classList.toggle("ed", glEd && ed);
+    const t = a.querySelector(".cap .t"); if (t) t.dataset.mark = glEd && ed ? (e.hide ? "已删" : "已改") : "";
+  });
+  $("gl-n").textContent = n;
+}
+// Page rows are drawn again from what made them, so a hidden picture leaves its row and the rest close up.
+function edRows(only) {
+  if (sheet.hidden) return;
+  (only ? [only] : [...sheet.querySelectorAll(".s-row[data-r]")]).forEach(r => {
+    const t = document.createElement("div"); t.innerHTML = row(ROWS[+r.dataset.r]); r.replaceWith(t.firstElementChild);
+  });
+  snap(); wireVids();
+}
+const edSec = el => el && glWall.contains(el) ? "gallery" : "pages";
+const glSave = () => { try { localStorage.setItem("site-edits", JSON.stringify(glLoc)); } catch (e) {} };
+const glCount = () => ["gallery", "pages"].reduce((n, sec) => n + [...new Set([...Object.keys(glLoc[sec]), ...Object.keys(GEDIT[sec])])]
+  .filter(f => JSON.stringify(glLoc[sec][f] || {}) !== JSON.stringify(GEDIT[sec][f] || {})).length, 0);
+function edRedraw() {
+  const sec = edSec(glSel), f = glSel && glSel.dataset.f;
+  if (sec === "gallery") glApply();
+  else if (glSel) {
+    edRows(glSel.closest(".s-row[data-r]"));
+    glSel = sheet.querySelector(`figure[data-f="${CSS.escape(f)}"]`); glSel?.classList.add("sel");
+  }
+  glSave(); glBar();
+}
+function glSet(k, v) {
+  if (!glSel) return;
+  const sec = edSec(glSel), f = glSel.dataset.f, e = { ...(glLoc[sec][f] || {}) };
+  if (v === null || v === undefined) delete e[k]; else e[k] = v;
+  if (Object.keys(e).length) glLoc[sec][f] = e; else delete glLoc[sec][f];
+  edRedraw();
+}
+const GRATIOS = [["原图", null], ["1:1", 1], ["4:5", 0.8], ["3:4", 0.75], ["2:3", 0.6667], ["4:3", 1.3333], ["3:2", 1.5], ["16:9", 1.7778], ["2:1", 2]];
+const edB = $("ed-bar");
+function glBar() {
+  const onScreen = !gl.hidden || !sheet.hidden;
+  edB.hidden = !glEd || !onScreen; if (edB.hidden) return;
+  const n = glCount(), top = `<div class="row"><b>编辑模式</b><span class="hint">${n ? `${n} 张图有改动` : "点一张图开始改"}</span><span class="sep"></span>
+    <button type="button" data-a="copy" class="${n ? "go" : ""}">复制改动</button><button type="button" data-a="reset-all" class="warn">全部撤销</button><button type="button" data-a="exit">退出</button></div>`;
+  if (!glSel || !glSel.isConnected) { glSel = null; edB.innerHTML = top + `<div class="row hint">点图选中；选中后可改比例、大小，拖动图片挪位置，滑块放大来裁切，或删掉它。Gallery 和项目页的改动分开记。改动先存在这台浏览器里，点“复制改动”发给 Claude 才会放到网站上。</div>`; return; }
+  const sec = edSec(glSel), f = glSel.dataset.f, e = glLoc[sec][f] || {};
+  const w = sec === "gallery" ? WORKS[+glSel.dataset.i] : WORKS[cur];
+  const pr = on => `aria-pressed="${on}"`;
+  const size = sec === "gallery"
+    ? `<span class="k">大小</span>${[1, 2, 3].map(v => `<button type="button" data-a="sp" data-v="${v}" ${pr((e.sp || 1) === v)}>${v} 格宽</button>`).join("")}<span class="hint">（网格里占几列）</span>`
+    : `<span class="k">行宽</span>${[["原样", 0], ["整页宽", 12], ["9 格", 9], ["6 格", 6]].map(([l, v]) => `<button type="button" data-a="w" data-v="${v}" ${pr((e.w || 0) === v)}>${l}</button>`).join("")}<span class="hint">（这张图所在的一整行一起变）</span>`;
+  edB.innerHTML = top + `
+  <div class="row"><span class="nm">${sec === "gallery" ? "Gallery" : "项目页"} · ${esc(w ? w.t : "")} · ${esc(f)}</span><button type="button" data-a="reset">还原这张</button>
+    <button type="button" data-a="hide" class="warn">${e.hide ? "恢复这张" : "删掉这张"}</button></div>
+  <div class="row"><span class="k">比例</span>${GRATIOS.map(([l, v]) => `<button type="button" data-a="ar" data-v="${v ?? ""}" ${pr(v === null ? !e.ar : Math.abs((e.ar || 0) - v) < .001)}>${l}</button>`).join("")}</div>
+  <div class="row">${size}</div>
+  <div class="row"><span class="k">裁切</span><input type="range" min="1" max="3" step="0.05" value="${e.z || 1}" data-a="z" aria-label="放大"><span class="hint">${(e.z || 1).toFixed(2)}×，在图上拖动挪位置</span></div>`;
+}
+edB.addEventListener("click", ev => {
+  const t = ev.target.closest("button[data-a]"); if (!t) return;
+  const a = t.dataset.a;
+  if (a === "exit") return glEdit(false);
+  if (a === "reset-all") {
+    if (glCount() && !confirm("撤销这台浏览器里所有还没放上网站的改动？")) return;
+    glLoc = JSON.parse(JSON.stringify(GEDIT)); glSave(); glApply(); const f = glSel && glSel.dataset.f, sec = edSec(glSel);
+    edRows(); if (glSel && sec === "pages") { glSel = sheet.querySelector(`figure[data-f="${CSS.escape(f)}"]`); glSel?.classList.add("sel"); }
+    return glBar();
+  }
+  if (a === "copy") {
+    const txt = JSON.stringify(glLoc);
+    (navigator.clipboard ? navigator.clipboard.writeText(txt).then(() => { t.textContent = "已复制，发给 Claude"; }) : Promise.reject()).catch(() => {
+      if (!edB.querySelector("textarea")) edB.insertAdjacentHTML("beforeend", `<textarea readonly aria-label="改动">${esc(txt)}</textarea>`);
+      const ta = edB.querySelector("textarea"); ta.value = txt; ta.focus(); ta.select();
+    });
+    return;
+  }
+  if (!glSel) return;
+  const sec = edSec(glSel), f = glSel.dataset.f;
+  if (a === "reset") { delete glLoc[sec][f]; return edRedraw(); }
+  if (a === "hide") return glSet("hide", (glLoc[sec][f] || {}).hide ? null : 1);
+  if (a === "ar") return glSet("ar", t.dataset.v ? +t.dataset.v : null);
+  if (a === "sp") return glSet("sp", +t.dataset.v > 1 ? +t.dataset.v : null);
+  if (a === "w") return glSet("w", +t.dataset.v || null);
+});
+edB.addEventListener("input", ev => {
+  if (ev.target.dataset.a !== "z" || !glSel) return;
+  const z = +ev.target.value, sec = edSec(glSel), f = glSel.dataset.f, e = { ...(glLoc[sec][f] || {}) };
+  if (z > 1) e.z = z; else delete e.z;
+  if (Object.keys(e).length) glLoc[sec][f] = e; else delete glLoc[sec][f];
+  // While sliding, only the picture changes; the bar and the row are drawn again when the slider is let go.
+  glSel.querySelectorAll("img, video").forEach(el => edMedia(el, e, sec === "gallery" || !e.ar && !el.style.aspectRatio ? true : false));
+  const h = ev.target.nextElementSibling; if (h) h.textContent = `${z.toFixed(2)}×，在图上拖动挪位置`;
+  glSave();
+});
+edB.addEventListener("change", ev => { if (ev.target.dataset.a === "z") edRedraw(); });
+function glPick(el) {
+  document.querySelectorAll(".gl-wall a.sel, .s-row figure.sel").forEach(x => x.classList.remove("sel"));
+  glSel = el === glSel ? null : el; if (glSel) glSel.classList.add("sel");
+  glBar();
+}
+function glEdit(on) {
+  glEd = on; document.documentElement.classList.toggle("gl-ed", on);
+  document.querySelectorAll(".gl-wall a.sel, .s-row figure.sel").forEach(x => x.classList.remove("sel")); glSel = null;
+  if (on && !gl.hidden && glView !== "grid") setView("grid");
+  glApply(); edRows(); glBar();
+}
+// Five quick clicks on the Gallery title or on a project's title open (or close) edit mode.
+[$("gl-title"), $("s-title")].forEach(el => { let hits = [];
+  el.addEventListener("click", () => {
+    const now = Date.now(); hits = hits.filter(t => now - t < 2000); hits.push(now);
+    if (hits.length >= 5) { hits = []; glEdit(!glEd); }
+  });
+});
+// In edit mode a click on a project picture picks it.
+sheet.addEventListener("click", e => {
+  if (!glEd || e.target.closest(".vbtn")) return;
+  const fg = e.target.closest(".s-row figure[data-f]"); if (!fg) return;
+  e.preventDefault(); e.stopPropagation(); if (!glDragged) glPick(fg);
+}, true);
+// The bar follows what is on screen: it hides with the gallery and the project pages, and a picked picture
+// is let go when its page turns.
+const edLet = () => { if (glSel && (!glSel.isConnected || glSel.closest("[hidden]"))) { glSel.classList.remove("sel"); glSel = null; } if (glEd) glBar(); };
+new MutationObserver(edLet).observe(sheet, { attributes: true, attributeFilter: ["hidden"] });
+new MutationObserver(edLet).observe(gl, { attributes: true, attributeFilter: ["hidden"] });
+new MutationObserver(() => { if (glEd && glSel && !glSel.isConnected) { glSel = null; glBar(); } }).observe($("s-imgs"), { childList: true });
+// Dragging a picked picture moves the crop.
+document.addEventListener("pointerdown", ev => {
+  if (!glEd || !glSel || !glSel.contains(ev.target) || ev.target.closest(".vbtn")) return;
+  const box = glSel.querySelector(".im, .vid"); if (!box) return;
+  const r = box.getBoundingClientRect(), sec = edSec(glSel), f = glSel.dataset.f;
+  const e0 = glLoc[sec][f] || {}, x0 = e0.x ?? 50, y0 = e0.y ?? 50, sx = ev.clientX, sy = ev.clientY;
+  glDragged = false; ev.preventDefault();
+  const mv = m => {
+    const dx = m.clientX - sx, dy = m.clientY - sy;
+    if (Math.abs(dx) + Math.abs(dy) > 3) glDragged = true;
+    if (!glDragged) return;
+    const z = (glLoc[sec][f] || {}).z || 1, cl = v => Math.round(Math.max(0, Math.min(100, v)) * 10) / 10;
+    const e = { ...(glLoc[sec][f] || {}), x: cl(x0 - dx / r.width * 100 / z * 1.5), y: cl(y0 - dy / r.height * 100 / z * 1.5) };
+    glLoc[sec][f] = e;
+    glSel.querySelectorAll("img, video").forEach(el => edMedia(el, e, sec === "gallery" || !e.ar));
+  };
+  const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); if (glDragged) { if (sec === "gallery") glApply(); glSave(); glBar(); } setTimeout(() => { glDragged = false; }, 0); };
+  addEventListener("pointermove", mv); addEventListener("pointerup", up);
 });
 
 renderGrid(); renderIndex();
