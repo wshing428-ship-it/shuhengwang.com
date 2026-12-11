@@ -2413,10 +2413,12 @@ const GSKIP = new Set(["perception/street2-full", "perception/street3-full", "pe
   "wind/wind-form", "mycelium/print-bone", "mycelium/print-egg", "mycelium/r-stair", "mycelium/r-storage", "omii/exploded-side",
   "ug6p/cliff-15", "respace/issue-1", "respace/issue-5"]);
 const GAR = [0.6, 1.9];
+// Wide pictures let back onto the wall by hand; they span three columns there.
+const GWIDE = new Set(["ug6p/form-11", "ug6p/form-13", "ug6p/form-16"]);
 const GAL = (() => {
   const per = WORKS.map((w, i) => {
     const figs = {}; w.chapters.forEach(ch => ch.imgs.forEach(r => r.f && r.f.forEach(x => { figs[x[0]] = x; })));
-    return [w.hero, ...(FIN[w.code] || []).flat().map(n => figs[n])].filter(x => x && !GSKIP.has(x[0]) && x[1] / x[2] >= GAR[0] && x[1] / x[2] <= GAR[1]).map(x => ({ x, i }));
+    return [w.hero, ...(FIN[w.code] || []).flat().map(n => figs[n])].filter(x => x && !GSKIP.has(x[0]) && (GWIDE.has(x[0]) || x[1] / x[2] >= GAR[0] && x[1] / x[2] <= GAR[1])).map(x => ({ x, i }));
   });
   const out = [], n = Math.max(...per.map(p => p.length));
   for (let k = 0; k < n; k++) per.forEach(p => p[k] && out.push(p[k]));
@@ -2550,7 +2552,7 @@ function glApply() {
   glWall.querySelectorAll("a[data-f]").forEach(a => {
     const e = glFx(a.dataset.f);
     a.style.setProperty("--ar", e.ar ? (+e.ar).toFixed(4) : a.dataset.ar);
-    a.classList.toggle("sp2", e.sp === 2); a.classList.toggle("sp3", e.sp === 3);
+    const sp = e.sp || spDef(a.dataset.f); a.classList.toggle("sp2", sp === 2); a.classList.toggle("sp3", sp === 3);
     a.classList.toggle("gone", !!e.hide); if (!e.hide) n++;
     a.querySelectorAll(".im img, .im video").forEach(el => edMedia(el, e, true));
     const ed = Object.keys(e).length > 0; a.classList.toggle("ed", glEd && ed);
@@ -2566,6 +2568,7 @@ function edRows(only) {
   });
   snap(); wireVids();
 }
+const spDef = f => GWIDE.has(f) ? 3 : 1;
 const edSec = el => el && glWall.contains(el) ? "gallery" : "pages";
 const glSave = () => { try { localStorage.setItem("site-edits", JSON.stringify(glLoc)); } catch (e) {} };
 const glCount = () => ["gallery", "pages"].reduce((n, sec) => n + [...new Set([...Object.keys(glLoc[sec]), ...Object.keys(GEDIT[sec])])]
@@ -2598,7 +2601,7 @@ function glBar() {
   const w = sec === "gallery" ? WORKS[+glSel.dataset.i] : WORKS[cur];
   const pr = on => `aria-pressed="${on}"`;
   const size = sec === "gallery"
-    ? `<span class="k">大小</span>${[1, 2, 3].map(v => `<button type="button" data-a="sp" data-v="${v}" ${pr((e.sp || 1) === v)}>${v} 格宽</button>`).join("")}<span class="hint">（网格里占几列）</span>`
+    ? `<span class="k">大小</span>${[1, 2, 3].map(v => `<button type="button" data-a="sp" data-v="${v}" ${pr((e.sp || spDef(f)) === v)}>${v} 格宽</button>`).join("")}<span class="hint">（网格里占几列）</span>`
     : `<span class="k">行宽</span>${[["原样", 0], ["整页宽", 12], ["9 格", 9], ["6 格", 6]].map(([l, v]) => `<button type="button" data-a="w" data-v="${v}" ${pr((e.w || 0) === v)}>${l}</button>`).join("")}<span class="hint">（这张图所在的一整行一起变）</span>`;
   edB.innerHTML = top + `
   <div class="row"><span class="nm">${sec === "gallery" ? "Gallery" : "项目页"} · ${esc(w ? w.t : "")} · ${esc(f)}</span><button type="button" data-a="reset">还原这张</button>
@@ -2630,7 +2633,7 @@ edB.addEventListener("click", ev => {
   if (a === "reset") { delete glLoc[sec][f]; return edRedraw(); }
   if (a === "hide") return glSet("hide", (glLoc[sec][f] || {}).hide ? null : 1);
   if (a === "ar") return glSet("ar", t.dataset.v ? +t.dataset.v : null);
-  if (a === "sp") return glSet("sp", +t.dataset.v > 1 ? +t.dataset.v : null);
+  if (a === "sp") return glSet("sp", +t.dataset.v === spDef(f) ? null : +t.dataset.v);
   if (a === "w") return glSet("w", +t.dataset.v || null);
 });
 edB.addEventListener("input", ev => {
