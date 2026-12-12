@@ -61,7 +61,7 @@ html { scroll-behavior: smooth; background: #fff; -webkit-text-size-adjust: 100%
 ::selection { background: #1a1a1a; color: #fff; }
 html.lock { overflow: hidden; }
 /* A page opened straight on a project or on About keeps the works out of sight until its sheet is up. */
-html[data-deep] header.top, html[data-deep] #top, html[data-deep] #contact { visibility: hidden; animation: undeep 0s 3s forwards; }
+html[data-deep] body > header.top, html[data-deep] #top, html[data-deep] #contact { visibility: hidden; animation: undeep 0s 3s forwards; }
 @keyframes undeep { to { visibility: visible; } }
 /* A place on the page that a link has scrolled to takes focus without a ring. */
 main[tabindex]:focus-visible, section[tabindex]:focus-visible, footer[tabindex]:focus-visible { outline: none; }
@@ -602,7 +602,7 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
   html:root header.top { display: flex; align-items: baseline; gap: 8px; }
   html:root nav.main { gap: 18px; }
   html:root .logo { margin-right: auto; white-space: nowrap; }
-  html:root nav.main a[href="#projects"] { display: none; }
+  html:root nav.main a[href="#projects"], html:root nav.main a[data-go="projects"] { display: none; }
   /* Filter bar: "Projects 9" on the left, the filter on the right, its menu opening from the right edge. */
   html:root .side .filter { justify-self: end; }
   html:root #menu { left: auto; right: -12px; }
@@ -630,7 +630,10 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
 html.dark { background: #000; }
 .gl .s-pos { font: inherit; font-weight: 500; margin-block: 0; }
 .gl .s-pos .num { font-weight: 400; }
-.gl .s-body { padding-top: 32px; }
+.gl .s-body { padding-top: 24px; }
+/* Gallery and About keep the site's own header (a copy heads each page); the page's name sits under it. */
+.gl-lbl { display: flex; gap: 6px; align-items: baseline; margin-bottom: 20px; font-weight: 500; }
+.gl-lbl .num { font-weight: 400; }
 .gl-wall { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: 10px; row-gap: 24px; align-items: start; }
 .gl-wall a { display: block; min-width: 0; outline-offset: 4px; }
 .gl-wall .im { display: block; position: relative; background: var(--panel); aspect-ratio: var(--ar); overflow: hidden; }
@@ -685,7 +688,7 @@ html.gl-ed .gl-wall a .cap .t::before { content: attr(data-mark); color: #ffb86b
 .ed-bar textarea { width: 100%; height: 90px; background: #000; color: #f0f0f0; border: 1px solid #333; border-radius: 6px; font: 12px/1.4 var(--mono); padding: 8px; }
 html.gl-ed .gl .s-body, html.gl-ed .sheet .s-body { padding-bottom: 300px; }
 </style>
-<noscript><style>html[data-deep] header.top, html[data-deep] #top, html[data-deep] #contact { visibility: visible; animation: none; }</style></noscript>
+<noscript><style>html[data-deep] body > header.top, html[data-deep] #top, html[data-deep] #contact { visibility: visible; animation: none; }</style></noscript>
 </head>
 <body>
 <header class="top wrap g12">
@@ -783,10 +786,9 @@ html.gl-ed .gl .s-body, html.gl-ed .sheet .s-body { padding-bottom: 300px; }
 
 <div class="sheet gl" id="gl" role="dialog" aria-modal="true" aria-labelledby="gl-title" tabindex="-1" hidden>
   <div class="s-bar wrap g12">
-    <h2 class="s-pos" id="gl-title">Gallery <span class="m num" id="gl-n"></span></h2>
     <button class="pill s-close" id="gl-close" type="button" aria-label="Close Gallery">Close <span class="m">Esc</span></button>
   </div>
-  <div class="s-body wrap"><div class="gl-wall" id="gl-wall"></div></div>
+  <div class="s-body wrap"><h2 class="lbl gl-lbl" id="gl-title"><span>Gallery</span> <span class="m num" id="gl-n"></span></h2><div class="gl-wall" id="gl-wall"></div></div>
 </div>
 <div class="ed-bar" id="ed-bar" role="region" aria-label="Edit pictures" hidden></div>
 
@@ -874,7 +876,7 @@ const WORKS = [
       ["Part of", "Time Magnificents!, with Eroding the Cliff"], ["Programme", "Research and visitor centre, dune field"], ["Methods", "Smoke tests, sandbox tests, CFD, film"],
       ["Shown", "Bartlett Summer Show 2024"], ["Published", "Bartlett Year Book"],
     ],
-    hero: ["ug6/U01", 2000, 836, "Aerial view: the centre half buried in the dunes, with the rooms carved into the cliff below.", "Aerial render of the building in the dunes above the cliff"],
+    hero: ["ug6/U01", 2880, 1204, "Aerial view: the centre half buried in the dunes, with the rooms carved into the cliff below.", "Aerial render of the building in the dunes above the cliff"],
     chapters: [
       { n: "01", title: "Site: Rubjerg Knude",
         text: [
@@ -893,10 +895,10 @@ const WORKS = [
         ],
         facts: [["Grew out of", "Look, the Wind Blows (Sep–Dec 2023)"]],
         imgs: [
-          { f: [["ug6p/site-09", 2000, 1347, "Early sketch on an aerial photograph: the wind directed to build a sand dune.", "Grainy aerial photograph with hand-drawn wind lines over the dunes"],
+          { f: [["ug6p/site-09", 2880, 1940, "Early sketch on an aerial photograph: the wind directed to build a sand dune.", "Grainy aerial photograph with hand-drawn wind lines over the dunes"],
                 ["ug6p/site-11", 2400, 1698, "Initial masterplan, 1:500: a designed wind path to form a sand dune.", "Pale line plan of the site with red wind arrows and an inset detail", 1]] },
           { f: [["ug6p/site-13", 992, 864, "Early massing on the terrain model, tested with smoke.", "White terrain model with a grid and an eroded hollow, a smoke stick at the corner"],
-                ["ug6p/site-14", 2000, 1125, "Initial 3D massing, 1:500: visitor centre, wind dams and dune-forming device.", "Grey massing blocks on a wireframe terrain"]] },
+                ["ug6p/site-14", 2880, 1620, "Initial 3D massing, 1:500: visitor centre, wind dams and dune-forming device.", "Grey massing blocks on a wireframe terrain"]] },
         ] },
       { n: "03", title: "The building on the sand",
         text: [
@@ -905,23 +907,23 @@ const WORKS = [
         ],
         facts: [["Smoke-tested model", "1:200"], ["Elevated walkways", "2–4 m above the ground"]],
         imgs: [
-          { f: [["ug6p/dune-01", 2000, 1127, "Material and form speed model: concrete main body, metal structure, timber secondary structure.", "Grey speed model of the building on a dark base"],
-                ["ug6p/dune-02", 2000, 1247, "“Sand Climber” plan iteration: interior dune, viewing terraces, researchers’ office.", "White sketch lines of a plan on a dark ground"]] },
-          { f: [["ug6p/dune-03", 2000, 1349, "Material study A: a concrete base for the main body.", "Massing model in sand, concrete body only"],
-                ["ug6p/dune-04", 2000, 1349, "Material study B: metal panels shield the concrete from sand-laden wind.", "The same model with metal panels added"],
-                ["ug6p/dune-05", 2000, 1349, "Material study C: an open roof terrace that lets heat escape.", "The same model with an open roof terrace"]] },
+          { f: [["ug6p/dune-01", 2880, 1623, "Material and form speed model: concrete main body, metal structure, timber secondary structure.", "Grey speed model of the building on a dark base"],
+                ["ug6p/dune-02", 2880, 1796, "“Sand Climber” plan iteration: interior dune, viewing terraces, researchers’ office.", "White sketch lines of a plan on a dark ground"]] },
+          { f: [["ug6p/dune-03", 2444, 1648, "Material study A: a concrete base for the main body.", "Massing model in sand, concrete body only"],
+                ["ug6p/dune-04", 2444, 1648, "Material study B: metal panels shield the concrete from sand-laden wind.", "The same model with metal panels added"],
+                ["ug6p/dune-05", 2444, 1648, "Material study C: an open roof terrace that lets heat escape.", "The same model with an open roof terrace"]] },
           { f: [["ug6p/dune-06", 2183, 2295, "Ground floor plan, iteration 3, 1:200: wind dam, cafe, reception, offices, viewing space.", "Line drawing of a ground floor plan among contour lines", 1],
-                ["ug6p/dune-07", 2000, 1129, "Massing model of the same iteration, from above.", "Grey massing model seen from above"]] },
+                ["ug6p/dune-07", 2258, 1275, "Massing model of the same iteration, from above.", "Grey massing model seen from above"]] },
           { w: 9, f: [["ug6p/dune-08", 2000, 1333, "The 1:200 printed model in smoke: faces too square to the wind would wear too fast.", "Building model in blue-lit smoke, on black"]] },
           1,
-          { f: [["ug6p/dune-09", 2000, 1125, "Elevated walkway on metal stands, 2–4 m above the ground so the sand passes beneath.", "Render of a walkway raised on metal legs, on black"],
+          { f: [["ug6p/dune-09", 2880, 1620, "Elevated walkway on metal stands, 2–4 m above the ground so the sand passes beneath.", "Render of a walkway raised on metal legs, on black"],
                 ["ug6/U11", 2000, 1333, "Sectional model of the sunken corridor: replaceable wire mesh, metal roofing, concrete.", "Sectional model of a sunken corridor with a glazed roof and a figure"],
                 ["ug6p/dune-10", 1994, 2400, "Stairwell detail section, 1:25: glass, metal frame, string structure, replaceable wire mesh.", "Detail section drawing of a glazed stair wall", 1]] },
           { f: [["ug6p/dune-11", 2000, 1625, "Electricity room: turbines placed where the building itself speeds up the wind.", "Cutaway model of a dark room with turbines and a figure", 1],
-                ["ug6p/dune-12", 2000, 1125, "The turbine room: turbines driven by wind the building itself speeds up generate electricity.", "Dark render of a room with red-lit turbines"],
+                ["ug6p/dune-12", 2880, 1620, "The turbine room: turbines driven by wind the building itself speeds up generate electricity.", "Dark render of a room with red-lit turbines"],
                 ["ug6/U05", 2000, 1125, "A wind turbine and its gear parts, with a figure for scale.", "Render of a wind turbine in a dark hall, with a figure"]] },
-          { f: [["ug6p/dune-13", 2000, 1125, "The washing room: accelerated wind blows the sand off visitors and researchers.", "Dark render of a room with a bright doorway and railings"],
-                ["ug6p/dune-14", 2000, 1125, "An interior dune that always stays the same, so that visitors rethink time.", "Model view from above of a room holding a small dune"]] },
+          { f: [["ug6p/dune-13", 2880, 1620, "The washing room: accelerated wind blows the sand off visitors and researchers.", "Dark render of a room with a bright doorway and railings"],
+                ["ug6p/dune-14", 2516, 1415, "An interior dune that always stays the same, so that visitors rethink time.", "Model view from above of a room holding a small dune"]] },
         ] },
       { n: "04", title: "Forming a dune",
         text: [
@@ -930,21 +932,21 @@ const WORKS = [
         ],
         facts: [["Dune change", "From a few metres a year to about 5–8 m every 2 months"], ["CFD", "Summer wind, 0.5–8 m/s (Ansys Discovery Live)"], ["Timeline", "Preparation from 1 August 2024; first dune cycle 2029–30, then yearly"]],
         imgs: [
-          { f: [["ug6p/form-01", 2000, 1333, "First sandbox test, before: steel and SLA-printed shell pieces in the sand.", "Steel and printed shell pieces standing in brown sand"],
-                ["ug6p/form-02", 2000, 1333, "After: sand blown away in places and gathered into small dunes.", "The same sandbox after the wind, with small dunes"]] },
-          { w: 9, f: [["ug6p/form-03", 2000, 691, "The longer sandbox, with a hair dryer at one end: the wind falls from 90% to 30% along the box.", "Top view of a long sandbox with a hair dryer at one end"]] },
-          { w: 9, f: [["ug6p/form-04", 2000, 1099, "Wind massing model: red arrows trace the planned path of the wind.", "Grey model with red dashed arrows marking the wind path"]] },
+          { f: [["ug6p/form-01", 2880, 1920, "First sandbox test, before: steel and SLA-printed shell pieces in the sand.", "Steel and printed shell pieces standing in brown sand"],
+                ["ug6p/form-02", 2880, 1920, "After: sand blown away in places and gathered into small dunes.", "The same sandbox after the wind, with small dunes"]] },
+          { w: 9, f: [["ug6p/form-03", 2880, 995, "The longer sandbox, with a hair dryer at one end: the wind falls from 90% to 30% along the box.", "Top view of a long sandbox with a hair dryer at one end"]] },
+          { w: 9, f: [["ug6p/form-04", 2580, 1418, "Wind massing model: red arrows trace the planned path of the wind.", "Grey model with red dashed arrows marking the wind path"]] },
           { f: [["ug6p/form-05", 1649, 867, "Physical test of the wind navigators and dune platform, starting phase.", "Black navigator models and a platform in pale sand"],
                 ["ug6p/form-06", 1653, 865, "Phase 3: the navigators steer the sand into a dune in the middle.", "Sand drifted into the middle of the platform model"]] },
-          { f: [["ug6/U08", 2000, 1000, "Massing model, fourth iteration, the nearest to the final architecture.", "White massing model of the whole scheme on grey contours"],
+          { f: [["ug6/U08", 2880, 1440, "Massing model, fourth iteration, the nearest to the final architecture.", "White massing model of the whole scheme on grey contours"],
                 ["ug6p/form-07", 1135, 712, "Aim: sand covering the building until it merges with the dunes.", "Model render with sand covering the building"]] },
           1,
           { f: [["ug6p/form-08", 2400, 1419, "Dune formation design: wind fence, sand stair, wind navigators and wind trap.", "Axonometric drawing of the dune field with labelled parts and wind arrows", 1],
-                ["ug6p/form-09", 2000, 1272, "Final CFD of the summer wind: the low-speed zone where the dune forms.", "Wind speed plot in yellow, green and blue over the plan"]] },
-          { f: [["ug6/U02", 2000, 837, "January: the dune platform at dusk, under the curved wind fence.", "Render of the dune platform at dusk beneath a curved fence"]] },
-          { f: [["ug6p/form-15", 2000, 837, "April: the dune builds up on the platform.", "The same view in April, with a larger dune"]] },
-          { f: [["ug6p/form-16", 2000, 837, "July: the dune has grown since January.", "The same view in July, the dune grown high"]] },
-          { f: [["ug6p/sand-year", 1600, 900, "One year in 108 frames: sand spreads over the white model, and the dune on the platform rises and wears down.", "Looping animation of sand moving across a white model of the building and the cliff", 0, 1]] },
+                ["ug6p/form-09", 2265, 1441, "Final CFD of the summer wind: the low-speed zone where the dune forms.", "Wind speed plot in yellow, green and blue over the plan"]] },
+          { f: [["ug6/U02", 2880, 1205, "January: the dune platform at dusk, under the curved wind fence.", "Render of the dune platform at dusk beneath a curved fence"]] },
+          { f: [["ug6p/form-15", 2880, 1205, "April: the dune builds up on the platform.", "The same view in April, with a larger dune"]] },
+          { f: [["ug6p/form-16", 2880, 1205, "July: the dune has grown since January.", "The same view in July, the dune grown high"]] },
+          { f: [["ug6p/sand-year", 2880, 1620, "One year in 108 frames: sand spreads over the white model, and the dune on the platform rises and wears down.", "Looping animation of sand moving across a white model of the building and the cliff", 0, 1]] },
         ] },
       { n: "05", title: "Final design",
         text: [
@@ -954,19 +956,19 @@ const WORKS = [
         facts: [["Renders", "Unreal Engine 5.4"], ["Overall plan and section", "1:100"]],
         imgs: [
           { f: [["ug6p/form-10", 2400, 615, "Section, 1:100: elevated walkway, wind tunnels, cafe and the Cliff Centre below.", "Long section drawing through the building and the cliff", 1]] },
-          { f: [["ug6p/form-11", 2000, 837, "Arrival: approaching the half-buried building across the dunes.", "Render of the building low on the horizon across sand and stones"]] },
-          { w: 9, f: [["ug6p/form-12", 2000, 1126, "Late light through a slatted metal canopy, with sand drifting beneath.", "Render of sand under a slatted metal canopy"]] },
+          { f: [["ug6p/form-11", 2880, 1205, "Arrival: approaching the half-buried building across the dunes.", "Render of the building low on the horizon across sand and stones"]] },
+          { w: 9, f: [["ug6p/form-12", 2333, 1313, "Late light through a slatted metal canopy, with sand drifting beneath.", "Render of sand under a slatted metal canopy"]] },
           1,
-          { f: [["ug6p/form-13", 2000, 838, "The first-floor roof with its rotatable wind tunnels, before the sand arrives.", "Aerial render of the roof with round wind tunnels, before sand"],
-                ["ug6p/form-14", 2000, 838, "The same roof after sand has gathered, steered by the wind tunnels.", "The same roof with drifts of sand"]] },
+          { f: [["ug6p/form-13", 2880, 1207, "The first-floor roof with its rotatable wind tunnels, before the sand arrives.", "Aerial render of the roof with round wind tunnels, before sand"],
+                ["ug6p/form-14", 2880, 1207, "The same roof after sand has gathered, steered by the wind tunnels.", "The same roof with drifts of sand"]] },
         ] },
     ],
     imgs: [
-      ["U01", 2000, 836, "Aerial view of the building in the dunes"],
-      ["U02", 2000, 837, "Dune platform at dusk in January"],
+      ["U01", 2880, 1204, "Aerial view of the building in the dunes"],
+      ["U02", 2880, 1205, "Dune platform at dusk in January"],
       ["U05", 2000, 1125, "A wind turbine and its gear parts, with a figure for scale"],
       ["U07", 2000, 1125, "White model of the whole scheme with dune and cliff"],
-      ["U08", 2000, 1000, "Massing model, fourth iteration"],
+      ["U08", 2880, 1440, "Massing model, fourth iteration"],
       ["U11", 2000, 1333, "Sectional model of the sunken corridor"],
     ] },
   { t: "Eroding the Cliff", s: "Geomorphology Research Centre", c: "Architecture", y: "2024", code: "CLF", dir: "ug6", cover: [960, 480], wall: [960, 540],
@@ -978,7 +980,7 @@ const WORKS = [
       ["Part of", "Time Magnificents!, with Living on the Dunes"], ["Programme", "Wind dam, turbine hall, Cliff Nexus, guest room"], ["Methods", "Sandblasting, 3D printing, 3D scanning, smoke tests"],
       ["Shown", "Bartlett Summer Show 2024"], ["Published", "Bartlett Year Book"],
     ],
-    hero: ["ug6/U03", 2000, 858, "The wind dam steers the wind entering the cliff and drives turbines for electricity.", "Render of a cave lined with turbines lit red"],
+    hero: ["ug6/U03", 2880, 1236, "The wind dam steers the wind entering the cliff and drives turbines for electricity.", "Render of a cave lined with turbines lit red"],
     chapters: [
       { n: "01", title: "Site: Rubjerg Knude",
         text: [
@@ -999,7 +1001,7 @@ const WORKS = [
         ],
         facts: [["Grew out of", "Look, the Wind Blows (Sep–Dec 2023)"]],
         imgs: [
-          { w: 9, f: [["ug6p/site-02", 2000, 1355, "The aerodynamic design apparatus from “Look, the Wind Blows”: carts, rotating parts and panels on curved tracks.", "Dark photograph of carts and panels on curved tracks with smoke"]] },
+          { w: 9, f: [["ug6p/site-02", 2880, 1951, "The aerodynamic design apparatus from “Look, the Wind Blows”: carts, rotating parts and panels on curved tracks.", "Dark photograph of carts and panels on curved tracks with smoke"]] },
           { f: [["ug6p/site-03", 2000, 437, "Smoke over a smooth, flat surface: the flow stays laminar from start to end.", "Three frames of smoke flowing over a flat surface"]] },
           { f: [["ug6p/site-04", 2000, 437, "Smoke over a bumpy, curved surface: the flow breaks into strong turbulence.", "Three frames of smoke breaking up over a bumpy curved surface"]] },
           1,
@@ -1015,16 +1017,16 @@ const WORKS = [
                 ["ug6p/cliff-02", 1078, 808, "Material test, plaster.", "Eroded plaster block on a black table"],
                 ["ug6p/cliff-03", 1078, 808, "Material test, plaster and cement.", "Eroded plaster-and-cement block on a black table"],
                 ["ug6/U13", 2000, 1492, "Test pieces inside the Slade workshop sand blaster.", "Plaster test pieces on the grille of a sand blaster cabinet"]] },
-          { f: [["ug6p/cliff-04", 2000, 1486, "Eroded Space #1: a plaster surface carved by the sand blaster.", "Close-up of a pitted plaster surface carved by sand"],
+          { f: [["ug6p/cliff-04", 2880, 2140, "Eroded Space #1: a plaster surface carved by the sand blaster.", "Close-up of a pitted plaster surface carved by sand"],
                 ["ug6p/cliff-05", 1584, 773, "Geometry test: a channel form beside the plaster space it eroded.", "A square channel form beside a plaster block with an eroded hollow"]] },
           1,
-          { w: 9, f: [["ug6p/cliff-06", 2000, 1802, "Fragment 1: the first erosion device on the cliff.", "Wireframe drawing of a device fixed to a cliff, on black"],
+          { w: 9, f: [["ug6p/cliff-06", 2880, 2595, "Fragment 1: the first erosion device on the cliff.", "Wireframe drawing of a device fixed to a cliff, on black"],
                 ["ug6p/cliff-07", 1333, 2000, "Prototype 1, printed in SLA and SLS with metal bolts, on a model cliff.", "White 3D-printed prototype fixed to a model cliff"]] },
           { f: [["ug6/U09", 2000, 971, "Fragment 3: the cliff cart assembled.", "Model of the cliff cart with curved ends and timber roof panels"],
                 ["ug6/U10", 2000, 1333, "Fragment 3 exploded: inner layer, outer layer, roof and track.", "Exploded view of the cliff cart parts"]] },
           { f: [["ug6/U12", 1200, 1600, "Physical model of the cliff cart on a plaster cliff: SLS, PLA and SLA prints, bolts and plaster.", "White model of the cliff cart above a plaster cliff"],
-                ["ug6p/cliff-08", 2000, 1229, "The first moving part slides open to control the first stage of erosion.", "Hands sliding open a panel of the cart model"]] },
-          { w: 9, f: [["ug6p/cliff-09", 2000, 1296, "Final erosion tests #1 and #2: longer sandblasting to erode spaces that can be lived in.", "Two eroded plaster blocks with hollow rooms, on black"]] },
+                ["ug6p/cliff-08", 2880, 1770, "The first moving part slides open to control the first stage of erosion.", "Hands sliding open a panel of the cart model"]] },
+          { w: 9, f: [["ug6p/cliff-09", 2880, 1866, "Final erosion tests #1 and #2: longer sandblasting to erode spaces that can be lived in.", "Two eroded plaster blocks with hollow rooms, on black"]] },
         ] },
       { n: "04", title: "The cliff cart and its rooms",
         text: [
@@ -1033,12 +1035,12 @@ const WORKS = [
         ],
         facts: [["Cliff erosion", "From about 0.5 m every 1.5–2 years to about 0.5 m every 2 months"], ["Cart openings", "100%, 80% and 30% of the wind"], ["One room", "About 24 months to erode"]],
         imgs: [
-          { f: [["ug6p/cliff-13", 2000, 837, "The cliff cart: the erosion machine also carries visitors and researchers along the cliff.", "Render inside the cart: steel walls, a stair and a figure, the cliff beside"]] },
-          { w: 9, f: [["ug6p/cliff-10", 2400, 862, "Erosion sequence over about 24 months: mass erosion, rationalisation, smoothing.", "Drawing of four cliff sections with rooms eroding in stages"]] },
+          { f: [["ug6p/cliff-13", 2880, 1205, "The cliff cart: the erosion machine also carries visitors and researchers along the cliff.", "Render inside the cart: steel walls, a stair and a figure, the cliff beside"]] },
+          { w: 9, f: [["ug6p/cliff-10", 2880, 1034, "Erosion sequence over about 24 months: mass erosion, rationalisation, smoothing.", "Drawing of four cliff sections with rooms eroding in stages"]] },
           1,
-          { w: 9, f: [["ug6p/cliff-11", 2000, 1125, "The Cliff Centre: a hall for visitors and researchers inside the eroded cliff.", "Render of a hall inside a rough rock cave, with glass and lamps"]] },
+          { w: 9, f: [["ug6p/cliff-11", 2474, 1392, "The Cliff Centre: a hall for visitors and researchers inside the eroded cliff.", "Render of a hall inside a rough rock cave, with glass and lamps"]] },
           { w: 9, f: [["ug6p/cliff-12", 2400, 1693, "Erosion lab and stair, section 1:25: rock-bolt connections and holed metal panels.", "Line drawing: section of a stair and lab against the cliff, with details", 1]] },
-          { f: [["ug6/U04", 2000, 839, "The guest room at 10:00 the next morning, the erosion visible on the wall.", "Render of a dim room with a rough sandstone wall in morning light"]] },
+          { f: [["ug6/U04", 2880, 1208, "The guest room at 10:00 the next morning, the erosion visible on the wall.", "Render of a dim room with a rough sandstone wall in morning light"]] },
         ] },
       { n: "05", title: "Final design",
         text: [
@@ -1053,9 +1055,9 @@ const WORKS = [
         ] },
     ],
     imgs: [
-      ["cliff-centre", 2000, 1125, "The Cliff Centre: a hall for visitors and researchers inside the eroded cliff"],
-      ["U03", 2000, 858, "Wind dam with turbines inside the cliff"],
-      ["U04", 2000, 839, "Guest room carved in the cliff, in the morning"],
+      ["cliff-centre", 2474, 1392, "The Cliff Centre: a hall for visitors and researchers inside the eroded cliff"],
+      ["U03", 2880, 1236, "Wind dam with turbines inside the cliff"],
+      ["U04", 2880, 1208, "Guest room carved in the cliff, in the morning"],
       ["U06", 2000, 1500, "Terrain model of the cliff, the dunes and the sea bed"],
       ["U09", 2000, 971, "Fragment 3: the cliff cart assembled"],
       ["U10", 2000, 1333, "Fragment 3 exploded: inner layer, outer layer, roof and track"],
@@ -1071,7 +1073,7 @@ const WORKS = [
       ["Led to", "Living on the Dunes and Eroding the Cliff"], ["Methods", "Schlieren photography, smoke tests, 3D scanning"],
       ["Made with", "CNC-milled timber, SLS and PLA prints, laser-cut acrylic, steel rods"],
     ],
-    hero: ["wind/tool", 2000, 1334, "The aerodynamic design tool: CNC-milled timber panels held on rods above curved tracks.", "Photograph of the tool: large timber panels held up on rods above curved white tracks, on black"],
+    hero: ["wind/tool", 2880, 1921, "The aerodynamic design tool: CNC-milled timber panels held on rods above curved tracks.", "Photograph of the tool: large timber panels held up on rods above curved white tracks, on black"],
     chapters: [
       { n: "01", title: "Epping Forest",
         text: [
@@ -1093,7 +1095,7 @@ const WORKS = [
         ],
         facts: [["Schlieren setup", "Concave mirror, torch, knife edge, camera"], ["Types of wind", "Laminar, turbulent, vortex"]],
         imgs: [
-          { w: 9, f: [["wind/schlieren", 2000, 1125, "A two-mirror schlieren system, modelled with a figure for scale.", "Render of two round mirrors on stands and a camera on a tripod, with a grey figure"]] },
+          { w: 9, f: [["wind/schlieren", 2880, 1620, "A two-mirror schlieren system, modelled with a figure for scale.", "Render of two round mirrors on stands and a camera on a tripod, with a grey figure"]] },
           1,
           { f: [["wind/device", 1668, 904, "The setup turned into a device, with a cloth tunnel over the light path.", "Black-and-white photograph of a long rig lying on black cloth in front of a black backdrop, with two white cloth sleeves over the light path"],
                 ["wind/device-drawing", 1312, 887, "Drawing of the device, with the mirror at one end and the camera at the other.", "Line drawing of a long rig with a round mirror at one end and a camera at the other", 1]] },
@@ -1124,9 +1126,9 @@ const WORKS = [
         imgs: [
           { f: [["wind/attempt-1", 2000, 1517, "The first model, rendered: aerodynamic panels held in place by metal rods.", "Render of pale curved panels held in a loop of dark rods, on black"],
                 ["wind/attempt-1-wind", 2000, 1095, "The intended effect, drawn as a point cloud: the wind enters from the right and is redirected.", "Point-cloud drawing of wind streams passing through pale panels, on black"]] },
-          { w: 9, f: [["wind/attempt-1-smoke", 2000, 1102, "The first model tested with smoke: some wind escaped, but the main airflow was redirected.", "Black-and-white photograph of smoke passing through a model of curved panels on rods"]] },
+          { w: 9, f: [["wind/attempt-1-smoke", 2880, 1587, "The first model tested with smoke: some wind escaped, but the main airflow was redirected.", "Black-and-white photograph of smoke passing through a model of curved panels on rods"]] },
           1,
-          { w: 9, f: [["wind/attempt-2", 2000, 1141, "The second model: a slow, turbulent place and a fast, laminar one, with a stair at one end.", "White render of a model with a large curved shell, small arches and a stair on a white base"]] },
+          { w: 9, f: [["wind/attempt-2", 2880, 1643, "The second model: a slow, turbulent place and a fast, laminar one, with a stair at one end.", "White render of a model with a large curved shell, small arches and a stair on a white base"]] },
           { w: 9, f: [["wind/attempt-2-test", 2000, 1500, "The second model in a smoke test.", "Photograph of a pale model with a bumpy shell, arches and a stair on an acrylic base, lit blue in the dark with smoke"]] },
         ] },
       { n: "05", title: "An aerodynamic design tool",
@@ -1138,12 +1140,12 @@ const WORKS = [
         ],
         facts: [["Panels", "CNC-milled timber"], ["Components", "SLS prints, PLA tracks, laser-cut acrylic, steel rods, 3 mm bolts"], ["Assembly", "18 steps"]],
         imgs: [
-          { f: [["wind/tool-render", 2000, 1063, "Conceptual render: timber panels on rods, with a rotating platform for the wind source.", "Render of large timber panels on clusters of rods above a curved track, with a raised platform at the right"],
-                ["wind/tool-platform", 2000, 1125, "Close-up: the rotating platform and its track.", "Render close-up of a transparent platform on a curved track beside timber panels"]] },
-          { w: 9, f: [["wind/tool-top", 2000, 1089, "Conceptual render: the timber panels on their curved tracks, with the rotating platform for the wind source at the right.", "Render of curved panels on concentric tracks with a radial frame, in grey haze"]] },
+          { f: [["wind/tool-render", 2880, 1531, "Conceptual render: timber panels on rods, with a rotating platform for the wind source.", "Render of large timber panels on clusters of rods above a curved track, with a raised platform at the right"],
+                ["wind/tool-platform", 2880, 1620, "Close-up: the rotating platform and its track.", "Render close-up of a transparent platform on a curved track beside timber panels"]] },
+          { w: 9, f: [["wind/tool-top", 2880, 1568, "Conceptual render: the timber panels on their curved tracks, with the rotating platform for the wind source at the right.", "Render of curved panels on concentric tracks with a radial frame, in grey haze"]] },
           1,
-          { f: [["wind/mech-1", 1280, 1600, "Parts slide up and down the rods to support the panels.", "Grey render close-up of white blocks on vertical rods beside a curved track"],
-                ["wind/mech-3", 1280, 1600, "Close-up render: a timber panel on its rod, the ball joint clamped by bolts.", "Grey render close-up of a timber panel on a rod with a clamped ball joint"]] },
+          { f: [["wind/mech-1", 1902, 2378, "Parts slide up and down the rods to support the panels.", "Grey render close-up of white blocks on vertical rods beside a curved track"],
+                ["wind/mech-3", 1901, 2376, "Close-up render: a timber panel on its rod, the ball joint clamped by bolts.", "Grey render close-up of a timber panel on a rod with a clamped ball joint"]] },
           2,
           { f: [["wind/cnc", 963, 642, "CNC milling a timber panel.", "A CNC cutter milling a block of timber, with chips around it"],
                 ["wind/sls", 756, 647, "An SLS-printed component, fitted with bolts.", "Hands holding a white printed part with bolts"],
@@ -1158,7 +1160,7 @@ const WORKS = [
                 ["wind/smoke-laminar", 690, 460, "Laminar flow.", "A smooth stream of smoke between timber panels"],
                 ["wind/smoke-turbulence", 690, 460, "Turbulence over the bumpy timber.", "Smoke curling over a timber panel carved with bumps"]] },
           { w: 9, f: [["wind/smoke-close", 1391, 928, "Smoke against a timber panel, close up.", "Close-up of white smoke beside the grain of a curved timber panel"]] },
-          { w: 9, f: [["wind/exploded", 2000, 1350, "The tool from above: a photograph with its line drawing laid over it.", "Photograph from above of curved tracks, carts and timber panels with smoke, overlaid with a fine white line drawing, on black"]] },
+          { w: 9, f: [["wind/exploded", 2880, 1944, "The tool from above: a photograph with its line drawing laid over it.", "Photograph from above of curved tracks, carts and timber panels with smoke, overlaid with a fine white line drawing, on black"]] },
         ] },
       { n: "06", title: "A haunted walk",
         text: [
@@ -1167,20 +1169,20 @@ const WORKS = [
         ],
         facts: [["Site 1", "The Unseen Road, fibreglass panels"], ["Site 2", "The Ghost, a figure made of fog"]],
         imgs: [
-          { f: [["wind/masterplan", 1535, 1600, "Test design masterplan: the haunted trail through the forest to the ghost figure.", "Plan of a winding strip of forest floor on a black grid"],
+          { f: [["wind/masterplan", 2132, 2222, "Test design masterplan: the haunted trail through the forest to the ghost figure.", "Plan of a winding strip of forest floor on a black grid"],
                 ["wind/site-1", 1857, 1470, "Site 1, The Unseen Road, from above.", "Top view of a curving strip of forest floor with panels along it, on black"]] },
           { f: [["wind/site-1-tool", 721, 481, "Site 1 on the tool, 01: pressure pulling along the outer curve. The smoke curve matches the designed wind curve.", "Photograph from above of the tool’s curved tracks and timber panels, with smoke along the outer edge, on black"],
                 ["wind/site-1-tool-2", 721, 481, "02: pressure pushing along the inner curve.", "Photograph from above of the tool’s curved tracks and timber panels, with smoke along the inner edge, on black"]] },
           1,
-          { f: [["wind/ghost-parts", 2000, 439, "Site 2 components: the panels that shape the ghost and the parts that fix them to the trees.", "Render of six glossy black curved panels, three with bumpy surfaces, then small fixings, curved and straight metal rods and small pins, on grey"]] },
+          { f: [["wind/ghost-parts", 2880, 632, "Site 2 components: the panels that shape the ghost and the parts that fix them to the trees.", "Render of six glossy black curved panels, three with bumpy surfaces, then small fixings, curved and straight metal rods and small pins, on grey"]] },
         ] },
     ],
     imgs: [
       ["tool-wide", 2000, 1000, "The aerodynamic design tool"],
-      ["tool", 2000, 1334, "The aerodynamic design tool on black"],
-      ["tool-render", 2000, 1063, "Conceptual render of the tool"],
-      ["exploded", 2000, 1350, "The tool from above, with its line drawing"],
-      ["attempt-2", 2000, 1141, "The second wind model"],
+      ["tool", 2880, 1921, "The aerodynamic design tool on black"],
+      ["tool-render", 2880, 1531, "Conceptual render of the tool"],
+      ["exploded", 2880, 1944, "The tool from above, with its line drawing"],
+      ["attempt-2", 2880, 1643, "The second wind model"],
       ["forest", 1774, 1183, "Epping Forest"],
     ] },
   { t: "omii", s: "Peripheral Pedestrian Awareness", c: "Product", y: "2026", code: "OMI", dir: "omii", cover: [960, 517], wall: [960, 516], loop: ["omii/face", 800, 450],
@@ -1414,8 +1416,8 @@ const WORKS = [
         ],
         facts: [["Machine vision", "Continuous geometric data"], ["Human perception", "Selective, shaped by attention, memory and movement"]],
         imgs: [
-          { f: [["perception/flat-full", 1422, 1116, "Normal, machine-like scanning: everything recorded evenly.", "Grey point-cloud model of several rooms seen from above at an angle, every surface filled in"],
-                ["perception/flat-focus", 1422, 1118, "Scanning only what was of interest.", "The same point-cloud model with most surfaces thinned out and only some areas kept dense"]] },
+          { f: [["perception/flat-full", 2133, 1674, "Normal, machine-like scanning: everything recorded evenly.", "Grey point-cloud model of several rooms seen from above at an angle, every surface filled in"],
+                ["perception/flat-focus", 2133, 1677, "Scanning only what was of interest.", "The same point-cloud model with most surfaces thinned out and only some areas kept dense"]] },
         ] },
       { n: "02", title: "A first test at home",
         text: [
@@ -1463,7 +1465,7 @@ const WORKS = [
       ["room-gaze", 2000, 1050, "The perceived scan of the living room"],
       ["street-use", 1905, 1473, "Scanning with the rig on the street"],
       ["street3-gaze", 2000, 1872, "The three-minute street scan"],
-      ["flat-focus", 1422, 1118, "Scanning only what was of interest"],
+      ["flat-focus", 2133, 1677, "Scanning only what was of interest"],
     ] },
   { t: "Mycelium Self-Build", s: "From Soil Remediation to Gyroid Scaffolds", c: "Architecture", y: "2023–26", code: "MYC", dir: "mycelium", cover: [960, 480], wall: [960, 605],
     d: "A mycelium project in two parts: a factory in Poplar, East London, that cleans contaminated soil and is built partly by its neighbours, and a web tool that turns a designer’s own 3D model into a printable gyroid scaffold for growing mycelium.",
@@ -1477,7 +1479,7 @@ const WORKS = [
       ["Mycelium Lab", "2026, independent project, AI-assisted coding in Cursor"],
       ["Exports", "STL and G-code for FDM printing"],
     ],
-    hero: ["mycelium/factory-model", 2000, 1261, "The 1:50 final model of the factory from above, with the line drawing of its moulds laid over it.", "Top view of a long architectural model of timber, plaster and mycelium parts, overlaid with fine white line drawings on black"],
+    hero: ["mycelium/factory-model", 2880, 1816, "The 1:50 final model of the factory from above, with the line drawing of its moulds laid over it.", "Top view of a long architectural model of timber, plaster and mycelium parts, overlaid with fine white line drawings on black"],
     chapters: [
       { n: "01", title: "Contaminated ground",
         text: [
@@ -1498,7 +1500,7 @@ const WORKS = [
         facts: [["Load-bearing", "Light timber frame"], ["Mycelium panels", "Roof, floors, inner walls"], ["Making a brick", "4–6 weeks"]],
         imgs: [
           { w: 9, f: [["mycelium/factory-section", 1382, 1600, "Exploded section: mycelium panels and bricks in a timber frame, over the soil remediation factory.", "Exploded line drawing of three storeys of wall and floor layers, labelled ground floor, underground floor 1 and underground floor 2", 1],
-                      ["mycelium/panel-test", 699, 1600, "Self-made mycelium panels in a timber frame.", "Two pale, fibrous mycelium panels set side by side in a tall timber frame"]] },
+                      ["mycelium/panel-test", 1037, 2374, "Self-made mycelium panels in a timber frame.", "Two pale, fibrous mycelium panels set side by side in a tall timber frame"]] },
           1,
           { w: 9, f: [["mycelium/brick-test", 2000, 1127, "A self-made mycelium brick beside its mould.", "A white mould with two round inserts beside a pale, rough mycelium brick with two holes, on white", 1]] },
         ] },
@@ -1546,10 +1548,10 @@ const WORKS = [
         ],
         facts: [["Parameters", "Porosity, cell size, thickness, resolution"], ["Site input", "GPS and a photo"], ["Cultivation guide", "28 days"]],
         imgs: [
-          { f: [["mycelium/desktop-ui", 1234, 1600, "Desktop: preview the scaffold, set its parameters and export STL or G-code.", "The app on desktop: on the left, a G-code layer preview of an egg-shaped gyroid scaffold in white lines on black; on the right, a light panel of parameter sliders with Generate Gyroid, Download STL and Export G-code buttons"],
-                ["mycelium/phone-model", 827, 1600, "Mobile: choosing the mesh resolution.", "Phone screen with a grey egg-shaped model and three resolution options, the last one selected"],
-                ["mycelium/phone-guide", 828, 1600, "The cultivation guide, day 0 of 28.", "Phone screen headed Oyster mushroom on VASE4, with a dark gyroid model, Day 0 of 28, a five-day weather strip, a grid of day markers and the first cultivation tasks, none ticked"],
-                ["mycelium/phone-projects", 827, 1600, "My projects: each experiment archived.", "Phone screen listing three projects as cards with dark gyroid models"]] },
+          { f: [["mycelium/desktop-ui", 1466, 1901, "Desktop: preview the scaffold, set its parameters and export STL or G-code.", "The app on desktop: on the left, a G-code layer preview of an egg-shaped gyroid scaffold in white lines on black; on the right, a light panel of parameter sliders with Generate Gyroid, Download STL and Export G-code buttons"],
+                ["mycelium/phone-model", 1289, 2494, "Mobile: choosing the mesh resolution.", "Phone screen with a grey egg-shaped model and three resolution options, the last one selected"],
+                ["mycelium/phone-guide", 1290, 2493, "The cultivation guide, day 0 of 28.", "Phone screen headed Oyster mushroom on VASE4, with a dark gyroid model, Day 0 of 28, a five-day weather strip, a grid of day markers and the first cultivation tasks, none ticked"],
+                ["mycelium/phone-projects", 1289, 2494, "My projects: each experiment archived.", "Phone screen listing three projects as cards with dark gyroid models"]] },
           1,
         ] },
       { n: "07", title: "Test prints",
@@ -1562,7 +1564,7 @@ const WORKS = [
         ] },
     ],
     imgs: [
-      ["factory-model", 2000, 1261, "The 1:50 final model of the factory from above"],
+      ["factory-model", 2880, 1816, "The 1:50 final model of the factory from above"],
       ["r-entrance", 2000, 1117, "Final render of the soil entrance"],
       ["model-parts", 2000, 1086, "The 1:50 model taken apart"],
       ["forms", 2000, 1094, "Three forms and their gyroid scaffolds"],
@@ -1587,7 +1589,7 @@ const WORKS = [
         ],
         facts: [["Shapes", "Five, each with its own dance"], ["One round", "45 s: hood 25 s, rest 5 s, dance 15 s"]],
         imgs: [
-          { f: [["specimen/manual", 2000, 1021, "The instruction manual: the five shapes and the dance each one starts. Mode 0 is the rest pose.", "Line drawing of a person winding red yarn on the disc under the camera, beside six small diagrams labelled MODE_0 to MODE_5: the rest pose, then five yarn shapes, each with arrows for the tentacle movement", 1]] },
+          { f: [["specimen/manual", 2746, 1402, "The instruction manual: the five shapes and the dance each one starts. Mode 0 is the rest pose.", "Line drawing of a person winding red yarn on the disc under the camera, beside six small diagrams labelled MODE_0 to MODE_5: the rest pose, then five yarn shapes, each with arrows for the tentacle movement", 1]] },
           1,
         ] },
       { n: "02", title: "Soft tentacles",
@@ -1628,17 +1630,17 @@ const WORKS = [
         ],
         facts: [["Drawings", "Exploded view, parts list, 15 steps"], ["Materials", "Black PLA, TPU 90A, 3 mm clear acrylic, 1.5 mm steel wire"]],
         imgs: [
-          { f: [["specimen/exploded", 1414, 2000, "Exploded view of the whole exhibit: stand, robot and hood.", "Exploded line drawing: the stand with its deck, legs and camera mast on the left, and the robot body, head, winding disc, four hood wires and film stacked above each other on the right", 1],
-                ["specimen/parts", 2000, 1414, "Parts and hardware, coded A, P, R and T.", "Sheet of black silhouettes of every stand, robot and hood part with code numbers, beside a parts list and a hardware list", 1]] },
-          { f: [["specimen/steps-1", 2000, 1414, "Assembly steps 1–8: the display stand and the robot.", "Eight numbered line drawings showing the legs, deck, mast, camera arm, support, tentacle stands and chassis being put together, with screw lists", 1]] },
-          { f: [["specimen/steps-2", 2000, 1414, "Assembly steps 9–15: the robot on its support, the hood and the camera height.", "Eight line drawings showing the robot fixed to its support, the disc and pegs, the four hood wires, the film, the hood open and closed, the camera height and a detail of the hinge", 1]] },
+          { f: [["specimen/exploded", 2037, 2880, "Exploded view of the whole exhibit: stand, robot and hood.", "Exploded line drawing: the stand with its deck, legs and camera mast on the left, and the robot body, head, winding disc, four hood wires and film stacked above each other on the right", 1],
+                ["specimen/parts", 2880, 2037, "Parts and hardware, coded A, P, R and T.", "Sheet of black silhouettes of every stand, robot and hood part with code numbers, beside a parts list and a hardware list", 1]] },
+          { f: [["specimen/steps-1", 2880, 2037, "Assembly steps 1–8: the display stand and the robot.", "Eight numbered line drawings showing the legs, deck, mast, camera arm, support, tentacle stands and chassis being put together, with screw lists", 1]] },
+          { f: [["specimen/steps-2", 2880, 2037, "Assembly steps 9–15: the robot on its support, the hood and the camera height.", "Eight line drawings showing the robot fixed to its support, the disc and pegs, the four hood wires, the film, the hood open and closed, the camera height and a detail of the hinge", 1]] },
         ] },
     ],
     imgs: [
       ["whole", 897, 1450, "SPECIMEN51 on its display stand"],
       ["bend", 1600, 891, "A tentacle bending sideways"],
       ["triangle", 1596, 1232, "A triangle wound on the pegs, under the closing hood"],
-      ["exploded", 1414, 2000, "Exploded view of the whole exhibit"],
+      ["exploded", 2037, 2880, "Exploded view of the whole exhibit"],
     ] },
   { t: "Re-Space In Between", s: "A Floor Plan of Walls That Do Not Exist", c: "Installation", also: ["Research"], y: "2026", code: "RSP", dir: "respace", cover: [960, 480], wall: [960, 1705],
     d: "A camera on a mast follows visitors through a hall, and every five minutes a projector beside it draws a new floor plan on the wall: walls on the ground nobody used, doors where people crossed. A team project at the RCA that began with five studios and how each one is lived.",
@@ -1650,7 +1652,7 @@ const WORKS = [
       ["Built with", "USB webcam, mini PC, TouchDesigner and Python, Epson EH-TW740 projector, steel mast"],
       ["Outputs", "Space Archive, interactive installation, process zine"],
     ],
-    hero: ["respace/sheet", 1126, 2000, "An issue of the plan projected on the wall: four rooms, their doors, and the visitors’ recent paths as dotted lines.", "A glowing A2 sheet projected on a dark wall, headed FLOOR PLAN, with four numbered rooms, doors in the walls, dotted paths and a line at the foot that reads issued, 9 visitors, 31 crossings"],
+    hero: ["respace/sheet", 1621, 2880, "An issue of the plan projected on the wall: four rooms, their doors, and the visitors’ recent paths as dotted lines.", "A glowing A2 sheet projected on a dark wall, headed FLOOR PLAN, with four numbered rooms, doors in the walls, dotted paths and a line at the foot that reads issued, 9 visitors, 31 crossings"],
     chapters: [
       { n: "01", title: "Five studios, five ways of working",
         text: [
@@ -1696,7 +1698,7 @@ const WORKS = [
         ],
         facts: [["Mast", "Two steel box tubes, 2.54 m tall"], ["Base", "Six 2 mm steel plates, 500 × 500 mm"], ["Camera", "USB webcam at 2.50 m, 50° down"], ["Projector", "Epson EH-TW740, lens at 1.26 m"]],
         imgs: [
-          { f: [["respace/mast", 1500, 2000, "The mast in the hall, the camera at the top and the projector halfway up; the plan glows on the wall at the right.", "A thin black mast on a small steel base in an empty hall with a polished floor and a balustrade, cables running to a laptop on the floor and a faint projected sheet on the white wall"],
+          { f: [["respace/mast", 2160, 2880, "The mast in the hall, the camera at the top and the projector halfway up; the plan glows on the wall at the right.", "A thin black mast on a small steel base in an empty hall with a polished floor and a balustrade, cables running to a laptop on the floor and a faint projected sheet on the white wall"],
                 ["respace/line-model", 1400, 1407, "The final device as a line model, throwing the plan onto the wall.", "Line drawing of the tall mast with a camera at the top and a projector halfway up, its beam spreading to a small floor plan on a wall", 1]] },
           { f: [["respace/sketch", 1600, 1138, "Final effect sketch. Sketches by Zhuoqi Li.", "Pencil sketch of the mast with a camera on top and a projector beam reaching a framed plan on a wall", 1]] },
           { w: 9, f: [["respace/plan-1", 1600, 1201, "Plan 1: visitors walking under the camera.", "Pencil sketch of two people walking past small floor plans with walls rising from them", 1],
@@ -1716,7 +1718,7 @@ const WORKS = [
                 ["respace/issue-5", 1200, 1697, "No. 005, 16:27, 40 visitors.", "A black and white floor plan sheet with five rooms arranged differently, headed FLOOR PLAN, Entrance Hall", 1],
                 ["respace/issue-7", 1200, 1697, "No. 007, 16:37, 53 visitors.", "A black and white floor plan sheet with five rooms and a hall, headed FLOOR PLAN, Entrance Hall", 1]] },
           1,
-          { w: 9, f: [["respace/beside", 1126, 2000, "The sheet beside the device.", "A small glowing floor plan projected on a dark wall, with the edge of the mast and projector bracket in the dark at the right"]] },
+          { w: 9, f: [["respace/beside", 1621, 2880, "The sheet beside the device.", "A small glowing floor plan projected on a dark wall, with the edge of the mast and projector bracket in the dark at the right"]] },
         ] },
       { n: "06", title: "One camera, one mini PC, one projector",
         text: [
@@ -1730,8 +1732,8 @@ const WORKS = [
         ] },
     ],
     imgs: [
-      ["sheet", 1126, 2000, "An issue of the plan projected on the wall"],
-      ["mast", 1500, 2000, "The mast in the hall"],
+      ["sheet", 1621, 2880, "An issue of the plan projected on the wall"],
+      ["mast", 2160, 2880, "The mast in the hall"],
       ["issue-5", 1200, 1697, "Floor plan No. 005"],
       ["app-event", 2000, 682, "The app’s Event · Movement · Space sheet"],
     ] },
@@ -2358,12 +2360,13 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ab = $("ab"); let abFrom = null;
 function openAbout(from, quiet) {
   if (!sheet.hidden) closeSheet(true);
+  if (!gl.hidden) closeGallery(true, true);
   abFrom = from || (quiet === true && abLinks[0]) || document.activeElement;
   ab.hidden = false; ab.scrollTop = 0; document.documentElement.classList.add("lock");
   bg.forEach(el => el.inert = true); peek.classList.remove("on");
   arrive(ab.querySelector(".s-body")); abText();
   addr("about", quiet === true ? "" : "push");
-  $("ab-close").focus({ preventScroll: true });
+  ab.focus({ preventScroll: true });
 }
 function closeAbout(quiet) {
   ab.hidden = true; document.documentElement.classList.remove("lock");
@@ -2393,7 +2396,7 @@ $("ab-more").onclick = e => openAbout(e.currentTarget);
 $("ab-close").onclick = () => closeAbout();
 ab.querySelector(".s-toc ol").addEventListener("click", e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
-  const c = $("ab-" + b.dataset.a), bar = ab.querySelector(".s-bar");
+  const c = $("ab-" + b.dataset.a), bar = ab.querySelector(".pg-top");
   ab.scrollTo({ top: Math.max(0, c.getBoundingClientRect().top - ab.getBoundingClientRect().top + ab.scrollTop - bar.offsetHeight - 24), behavior: reduce ? "auto" : "smooth" });
   c.querySelector("h3").focus({ preventScroll: true });
 });
@@ -2462,8 +2465,9 @@ function openGallery(from, quiet, back) {
   else gl.scrollTop = glY;
   glWall.querySelectorAll("video").forEach(v => { glVio?.unobserve(v); glVio?.observe(v); });
   addr("gallery", quiet === true ? "" : "push");
+  requestAnimationFrame(glFit);
   const last = back && glLast && glWall.querySelector(`a[data-k="${glLast}"]`);
-  (last || $("gl-close")).focus({ preventScroll: true });
+  (last || gl).focus({ preventScroll: true });
 }
 function closeGallery(quiet, keep) {
   glY = gl.scrollTop; gl.hidden = true; glWall.querySelectorAll("video").forEach(v => v.pause());
@@ -2559,7 +2563,20 @@ function glApply() {
     const t = a.querySelector(".cap .t"); if (t) t.dataset.mark = glEd && ed ? (e.hide ? "已删" : "已改") : "";
   });
   $("gl-n").textContent = n;
+  if (!gl.hidden) requestAnimationFrame(glFit);
 }
+/* Each picture asks for a file as wide as it is drawn: a tile can span two or three columns, or be cropped or
+   zoomed, so the browser is told its real width rather than one column's. */
+function glFit() {
+  if (gl.hidden) return;
+  glWall.querySelectorAll("a[data-f]:not(.gone)").forEach(a => {
+    const im = a.querySelector(".im img[srcset]"), box = a.querySelector(".im"); if (!im || !box) return;
+    const r = box.getBoundingClientRect(); if (!r.width) return;
+    const e = glFx(a.dataset.f), nat = +im.getAttribute("width") / +im.getAttribute("height");
+    im.sizes = Math.ceil(Math.max(r.width, r.height * nat) * (e.z > 1 ? e.z : 1)) + "px";
+  });
+}
+addEventListener("resize", () => { if (!gl.hidden) requestAnimationFrame(glFit); });
 // Page rows are drawn again from what made them, so a hidden picture leaves its row and the rest close up.
 function edRows(only) {
   if (sheet.hidden) return;
@@ -2696,6 +2713,31 @@ document.addEventListener("pointerdown", ev => {
   const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); if (glDragged) { if (sec === "gallery") glApply(); glSave(); glBar(); } setTimeout(() => { glDragged = false; }, 0); };
   addEventListener("pointermove", mv); addEventListener("pointerup", up);
 });
+
+/* Gallery and About are pages of the site like the works, so they keep its header: a copy of it replaces
+   their bar. Its links lead on from there; Esc still closes them. */
+function pageTop(box, here) {
+  const h = document.querySelector("body > header.top").cloneNode(true);
+  h.classList.add("pg-top"); h.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+  h.querySelectorAll("a").forEach(a => {
+    // The header's own Gallery and About links already carry their addresses by now.
+    const raw = a.getAttribute("href"), t = raw[0] === "#" ? raw.slice(1) : /gallery/.test(raw) ? "gallery" : /about/.test(raw) ? "about" : "top";
+    a.href = t === "gallery" || t === "about" ? href(t) : href("") + (t === "top" ? "" : "#" + t);
+    a.dataset.go = t; if (t === here) a.setAttribute("aria-current", "page");
+    a.addEventListener("click", e => { if (plain(e)) { e.preventDefault(); pageGo(t, a); } });
+  });
+  box.querySelector(".s-bar").replaceWith(h);
+}
+function pageGo(t, a) {
+  const smooth = reduce ? "auto" : "smooth";
+  if (t === "gallery") { if (gl.hidden) openGallery(a); else gl.scrollTo({ top: 0, behavior: smooth }); return; }
+  if (t === "about") { if (ab.hidden) openAbout(a); else ab.scrollTo({ top: 0, behavior: smooth }); return; }
+  // A place on the home page: close the page, then go there once the address has stepped back.
+  if (!gl.hidden) closeGallery(); else if (!ab.hidden) closeAbout();
+  const to = () => { if (t === "top") scrollTo({ top: 0, behavior: smooth }); else $(t)?.scrollIntoView({ behavior: smooth, block: "start" }); };
+  if (leaving) addEventListener("popstate", () => requestAnimationFrame(() => requestAnimationFrame(to)), { once: true }); else to();
+}
+pageTop(gl, "gallery"); pageTop(ab, "about");
 
 renderGrid(); renderIndex();
 try { if (route()) show(route()); } finally { document.documentElement.removeAttribute("data-deep"); }
