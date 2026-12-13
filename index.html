@@ -2422,10 +2422,12 @@ const GSKIP = new Set(["perception/street2-full", "perception/street3-full", "pe
 const GAR = [0.6, 1.9];
 // Wide pictures let back onto the wall by hand; they span three columns there.
 const GWIDE = new Set(["ug6p/form-11", "ug6p/form-13", "ug6p/form-16"]);
+// Pictures shown only in the Gallery (not on the work's page), by work code: [path, width, height].
+const GEXTRA = {"OMI": [["omii/plan-view", 2880, 2880]]};
 const GAL = (() => {
   const per = WORKS.map((w, i) => {
     const figs = {}; w.chapters.forEach(ch => ch.imgs.forEach(r => r.f && r.f.forEach(x => { figs[x[0]] = x; })));
-    return [w.hero, ...(FIN[w.code] || []).flat().map(n => figs[n])].filter(x => x && !GSKIP.has(x[0]) && (GWIDE.has(x[0]) || x[1] / x[2] >= GAR[0] && x[1] / x[2] <= GAR[1])).map(x => ({ x, i }));
+    return [w.hero, ...(FIN[w.code] || []).flat().map(n => figs[n]), ...(GEXTRA[w.code] || [])].filter(x => x && !GSKIP.has(x[0]) && (GWIDE.has(x[0]) || x[1] / x[2] >= GAR[0] && x[1] / x[2] <= GAR[1])).map(x => ({ x, i }));
   });
   const out = [], n = Math.max(...per.map(p => p.length));
   for (let k = 0; k < n; k++) per.forEach(p => p[k] && out.push(p[k]));
