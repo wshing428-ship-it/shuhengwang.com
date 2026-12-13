@@ -2556,7 +2556,7 @@ function glApply() {
   glWall.querySelectorAll("a[data-f]").forEach(a => {
     const e = glFx(a.dataset.f);
     a.style.setProperty("--ar", e.ar ? (+e.ar).toFixed(4) : a.dataset.ar);
-    const sp = e.sp || spDef(a.dataset.f); a.classList.toggle("sp2", sp === 2); a.classList.toggle("sp3", sp === 3);
+    const sp = Math.min(e.sp || spDef(a.dataset.f), 2); a.classList.toggle("sp2", sp === 2); a.classList.toggle("sp3", sp === 3);
     a.classList.toggle("gone", !!e.hide); if (!e.hide) n++;
     a.querySelectorAll(".im img, .im video").forEach(el => edMedia(el, e, true));
     const ed = Object.keys(e).length > 0; a.classList.toggle("ed", glEd && ed);
@@ -2585,7 +2585,7 @@ function edRows(only) {
   });
   snap(); wireVids();
 }
-const spDef = f => GWIDE.has(f) ? 3 : 1;
+const spDef = f => GWIDE.has(f) ? 2 : 1;
 const edSec = el => el && glWall.contains(el) ? "gallery" : "pages";
 const glSave = () => { try { localStorage.setItem("site-edits", JSON.stringify(glLoc)); } catch (e) {} };
 const glCount = () => ["gallery", "pages"].reduce((n, sec) => n + [...new Set([...Object.keys(glLoc[sec]), ...Object.keys(GEDIT[sec])])]
@@ -2618,7 +2618,7 @@ function glBar() {
   const w = sec === "gallery" ? WORKS[+glSel.dataset.i] : WORKS[cur];
   const pr = on => `aria-pressed="${on}"`;
   const size = sec === "gallery"
-    ? `<span class="k">大小</span>${[1, 2, 3].map(v => `<button type="button" data-a="sp" data-v="${v}" ${pr((e.sp || spDef(f)) === v)}>${v} 格宽</button>`).join("")}<span class="hint">（网格里占几列）</span>`
+    ? `<span class="k">大小</span>${[1, 2].map(v => `<button type="button" data-a="sp" data-v="${v}" ${pr((e.sp || spDef(f)) === v)}>${v} 格宽</button>`).join("")}<span class="hint">（网格里占几列）</span>`
     : `<span class="k">行宽</span>${[["原样", 0], ["整页宽", 12], ["9 格", 9], ["6 格", 6]].map(([l, v]) => `<button type="button" data-a="w" data-v="${v}" ${pr((e.w || 0) === v)}>${l}</button>`).join("")}<span class="hint">（这张图所在的一整行一起变）</span>`;
   edB.innerHTML = top + `
   <div class="row"><span class="nm">${sec === "gallery" ? "Gallery" : "项目页"} · ${esc(w ? w.t : "")} · ${esc(f)}</span><button type="button" data-a="reset">还原这张</button>
