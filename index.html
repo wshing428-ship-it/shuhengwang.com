@@ -175,7 +175,7 @@ img.fx.in { opacity: 1; transition: opacity .45s ease-out; }
 @media print { .rv { opacity: 1; } }
 /* A work with a cover loop plays it in its tile. */
 .ph video { display: block; }
-/* When the works nearly fill the first screen (fit() sets .fill), the Index starts below the fold, never as a half row. */
+/* When the works nearly fill the first screen (fit() sets .fill), Information starts below the fold, never half cut. */
 @media (min-width: 600px) { #projects.fill { min-height: calc(100svh - var(--head) - env(safe-area-inset-top, 0px)); } }
 .cap { display: flex; align-items: baseline; gap: 8px; min-width: 0; transition: color .15s; }
 .cap .code { flex: none; width: 28px; color: var(--mute); }
@@ -699,7 +699,6 @@ html.gl-ed .gl .s-body, html.gl-ed .sheet .s-body { padding-bottom: 300px; }
   <h1 class="logo"><a href="#top">shuheng wang</a></h1>
   <nav class="main" aria-label="Main">
     <a class="pill" href="#projects">Projects</a>
-    <a class="pill" href="#index">Index</a>
     <a class="pill" href="#gallery">Gallery</a>
     <a class="pill" href="#about">About</a>
     <a class="pill" href="#contact">Contact</a>
@@ -730,14 +729,6 @@ html.gl-ed .gl .s-body, html.gl-ed .sheet .s-body { padding-bottom: 300px; }
       </div>
     </div>
     <div class="grid" id="grid"></div>
-  </section>
-
-  <section id="index" class="wrap index-wrap" aria-label="Index">
-    <div class="ihead g12">
-      <h2 class="lbl">Index</h2>
-      <span class="c-t m">Title</span><span class="c-c m">Category</span><span class="c-n m">Images</span><span class="c-y m">Year</span>
-    </div>
-    <div class="index" id="list"></div>
   </section>
 
   <section id="about" class="about wrap g12" aria-label="Information">
@@ -1908,13 +1899,14 @@ function blocks(els, delay = 0, step = 90) {
       { duration: 1000, delay: delay + Math.min(k++, 8) * step, easing: TE, fill: "backwards" });
   });
 }
+// o.base: a wait for the first batch only, so text already on screen when a page opens follows its title.
 const lrObs = () => new IntersectionObserver((es, o) => {
-  let k = 0;
+  let k = 0; const base = o.base || 0; o.base = 0;
   es.forEach(e => {
     if (!e.isIntersecting) return;
     o.unobserve(e.target);
     const el = e.target;
-    if (el.dataset.lr === "b") blocks([el], Math.min(k++, 8) * 70); else { lines(el, Math.min(k, 8) * 70); k += 2; }
+    if (el.dataset.lr === "b") blocks([el], base + Math.min(k++, 8) * 70); else { lines(el, base + Math.min(k, 8) * 70); k += 2; }
   });
 }, { rootMargin: "0px 0px -6% 0px" });
 const lrPage = RV ? lrObs() : null, lrSheet = RV ? lrObs() : null, lrAb = RV ? lrObs() : null;
@@ -1938,19 +1930,50 @@ function sheetText() {
 }
 function abText() {
   lrAb?.disconnect();
-  let n = lines($("ab-title"), 120);
+  headIn(ab.querySelector(".pg-top"));
+  let n = lines($("ab-title"), 260);
   const h = ab.querySelector(".s-head");
-  n += lines(h.querySelector(".sub"), 120 + n * 80);
-  lines(h.querySelector(".s-intro"), 200 + n * 80);
-  blocks([...ab.querySelector(".s-meta").children, ab.querySelector(".s-toc")], 420, 60);
+  n += lines(h.querySelector(".sub"), 260 + n * 80);
+  lines(h.querySelector(".s-intro"), 340 + n * 80);
+  blocks([...ab.querySelector(".s-meta").children, ab.querySelector(".s-toc")], 560, 60);
+  if (lrAb) lrAb.base = 700;
   lrWatch(lrAb, ab.querySelectorAll(".s-ch h3"), "l");
   lrWatch(lrAb, ab.querySelectorAll(".cv-e"), "b");
 }
-// The home page: its labels and preview come in on load; the Index, Information and footer as they come into view.
+/* Page entrances. On arriving at a page (the home page on load, Gallery and About as they open) everything on the
+   first screen comes in softly, top to bottom: the header's name and links one after another, then the page's
+   own title and text, then the pictures already in view, a beat apart. Below the fold things still wait to be
+   scrolled to. None of it under reduced motion or on the browser's own Back or Forward. */
+const rvAt = (el, delay) => {
+  el.classList.remove("rv");
+  if (el.animate) el.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }],
+    { duration: 1100, delay, easing: TE, fill: "backwards" });
+};
+// The header's name and links (the site header, or a page's copy of it).
+const headIn = (h, delay = 0) => blocks(h ? [h.querySelector(".logo"), ...h.querySelectorAll("nav.main a")] : [], delay, 60);
+// Pictures in view now come in one after another from delay on; the observer keeps the rest for scrolling.
+function picsIn(io, els, delay, step = 70, most = 12) {
+  if (!RV || hush) return;
+  let k = 0;
+  els.forEach(el => {
+    if (el.hidden || !el.getClientRects().length) return;
+    const r = el.getBoundingClientRect();
+    if (r.top >= innerHeight * 0.96 || r.bottom <= 0) return;
+    // Marked quiet in case the observer has already queued it: then it only drops .rv.
+    io?.unobserve(el); el.dataset.q = "1";
+    rvAt(el, delay + Math.min(k++, most) * step);
+  });
+}
+// The home page: header, labels and preview, then the covers in view, on load; Information and footer as they come into view.
 function homeText() {
-  if (sheet.hidden && ab.hidden) blocks([$("projects").querySelector(".lbl"), $("projects").querySelector(".filter"), $("pv")], 150, 110);
+  if (sheet.hidden && ab.hidden && gl.hidden) {
+    headIn(document.querySelector("body > header.top"));
+    blocks([$("projects").querySelector(".lbl"), $("projects").querySelector(".filter"), $("pv")], 260, 110);
+    picsIn(rvGrid, [...$("grid").querySelectorAll(".tile")].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top), 380, 90, 8);
+  }
+  if (lrPage && sheet.hidden && ab.hidden && gl.hidden) lrPage.base = 600;
   lrWatch(lrPage, [$("about").querySelector(".bio")], "l");
-  lrWatch(lrPage, [$("index").querySelector(".ihead"), ...$("list").querySelectorAll(".irow"), $("about").querySelector(".lbl"), $("ab-more"), ...$("contact").children], "b");
+  lrWatch(lrPage, [$("about").querySelector(".lbl"), $("ab-more"), ...$("contact").children], "b");
 }
 let cat = "All works";
 try { const s = localStorage.getItem("sw-cat"); if (CATS.includes(s)) cat = s; } catch (e) {}
@@ -1997,7 +2020,6 @@ function renderGrid() {
   // The preview keeps its work while it is still in view; otherwise it shows the first one.
   if (!items.some(w => w.i === act)) act = items.length ? items[0].i : -1;
   showPv(act, false);
-  syncIndex();
   stack();
   fit();
 }
@@ -2053,19 +2075,15 @@ function pvReserve() {
   WORKS.forEach(w => { d.textContent = w.d || ""; h = Math.max(h, d.getBoundingClientRect().height); });
   d.textContent = keep; d.style.minHeight = h ? h + "px" : "";
 }
-/* Tablet and desktop: when the works end on the first screen but the Index would not fit whole beneath them,
-   the works hold the screen and the Index starts below the fold, never as a half-cut row. */
+/* Tablet and desktop: when the works end on the first screen but the Information block would not fit whole
+   beneath them, the works hold the screen and Information starts below the fold, never half cut. */
 function fit() {
   pvReserve();
   const pr = $("projects"); pr.classList.remove("fill");
-  const end = $("grid").getBoundingClientRect().bottom + scrollY, ix = $("index").offsetHeight;
-  pr.classList.toggle("fill", end < innerHeight && end + ix > innerHeight);
-  // The short index must still be able to reach the top of the screen (Index link, index tile), so the
-  // information block grows when the page below the index is shorter than the screen.
-  const ab = $("about"); ab.style.minHeight = ""; ab.style.marginTop = "";
-  const need = innerHeight - parseFloat(getComputedStyle($("index")).scrollMarginTop) - ix - $("contact").offsetHeight;
-  if (ab.offsetHeight < need) ab.style.minHeight = Math.ceil(need) + "px";
-  // When the works and the whole Index fit but the Information text would still be cut by the fold, it starts at the fold.
+  const ab = $("about"); ab.style.marginTop = "";
+  const end = $("grid").getBoundingClientRect().bottom + scrollY;
+  pr.classList.toggle("fill", end < innerHeight && end + ab.offsetHeight > innerHeight);
+  // When the works fit but the Information text would still be cut by the fold, it starts at the fold.
   if (!pr.classList.contains("fill") && innerWidth >= 600) {
     const y = el => el.getBoundingClientRect(), lt = y(ab.querySelector(".lbl")).top + scrollY, bb = y(ab.querySelector(".bio")).bottom + scrollY;
     if (lt < innerHeight && bb > innerHeight) ab.style.marginTop = Math.ceil(innerHeight - (y(ab).top + scrollY)) + "px";
@@ -2074,23 +2092,6 @@ function fit() {
 addEventListener("resize", fit); document.fonts?.ready.then(() => { stack(); fit(); });
 $("grid").addEventListener("click", e => { const t = e.target.closest(".tile[data-i]"); if (t && plain(e)) { e.preventDefault(); openSheet(+t.dataset.i, t); } });
 
-/* Index: rows outside the active category step back to the muted colour. */
-function syncIndex() {
-  $("list").querySelectorAll(".irow").forEach(r => r.classList.toggle("out", cat !== "All works" && WORKS[+r.dataset.i].c !== cat));
-}
-function renderIndex() {
-  $("list").innerHTML = WORKS.map((w, i) => `
-    <a class="irow g12" href="${href(SLUGS[i])}" draggable="false" data-i="${i}" data-img="${coverSrc(w)}">
-      <span class="c-no mono m"><span class="num">${pad(i + 1)}</span><span class="c-code">${w.code}</span></span>
-      <span class="c-t">${w.t}</span><span class="c-c m">${w.c}</span><span class="c-n m num">${pad(nImgs(w))}</span><span class="c-y m">${w.y}</span>
-    </a>`).join("");
-  $("list").querySelectorAll(".irow").forEach(row => {
-    row.onclick = e => { if (plain(e)) { e.preventDefault(); openSheet(+row.dataset.i, row); } };
-    row.addEventListener("mouseenter", () => { peek.src = row.dataset.img; peek.classList.add("on"); });
-    row.addEventListener("mouseleave", () => peek.classList.remove("on"));
-  });
-  syncIndex();
-}
 // The hover picture trails the pointer a little instead of being pinned to it; it starts where the pointer is.
 const peek = $("peek");
 let pkx = 0, pky = 0, pktx = 0, pkty = 0, pkRaf = 0, pkNew = true;
@@ -2407,7 +2408,7 @@ function openAbout(from, quiet) {
   abFrom = from || (quiet === true && abLinks[0]) || document.activeElement;
   ab.hidden = false; ab.scrollTop = 0; document.documentElement.classList.add("lock");
   bg.forEach(el => el.inert = true); peek.classList.remove("on");
-  arrive(ab.querySelector(".s-body")); abText();
+  abText();
   addr("about", quiet === true ? "" : "push");
   ab.focus({ preventScroll: true });
 }
@@ -2433,8 +2434,8 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 const tidy = () => { if (location.hash && (PATHS || !location.hash.startsWith("#/"))) try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {} };
 addEventListener("hashchange", tidy);
 if (document.readyState === "complete") tidy(); else addEventListener("load", () => setTimeout(tidy, 0));
-// A cover or an Index row also opens with the Space bar, as a button would.
-document.addEventListener("keydown", e => { if (e.key === " " && e.target.matches && e.target.matches("a.tile, a.irow")) { e.preventDefault(); e.target.click(); } });
+// A cover also opens with the Space bar, as a button would.
+document.addEventListener("keydown", e => { if (e.key === " " && e.target.matches && e.target.matches("a.tile")) { e.preventDefault(); e.target.click(); } });
 $("ab-more").onclick = e => openAbout(e.currentTarget);
 $("ab-close").onclick = () => closeAbout();
 ab.querySelector(".s-toc ol").addEventListener("click", e => {
@@ -2506,7 +2507,14 @@ function openGallery(from, quiet, back) {
   gl.hidden = false; document.documentElement.classList.add("lock", "dark");
   if (tcMeta) tcMeta.content = "#000000";
   bg.forEach(el => el.inert = true); peek.classList.remove("on");
-  if (!back) { gl.scrollTop = 0; arrive(gl.querySelector(".s-body")); if (rvGal) { rvGal.disconnect(); rise(rvGal, glWall.querySelectorAll("a"), true); } }
+  if (!back) {
+    gl.scrollTop = 0;
+    headIn(gl.querySelector(".pg-top"));
+    blocks([$("gl-title"), ...gl.querySelectorAll(".gl-view")], 240, 90);
+    if (rvGal) { rvGal.disconnect(); rise(rvGal, glWall.querySelectorAll("a"), hush); }
+    // The wall in view comes in row by row once it has its sizes.
+    requestAnimationFrame(() => picsIn(rvGal, [...glWall.querySelectorAll("a:not(.gone)")].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left), 380, 45, 20));
+  }
   else gl.scrollTop = glY;
   glWall.querySelectorAll("video").forEach(v => { glVio?.unobserve(v); glVio?.observe(v); });
   addr("gallery", quiet === true ? "" : "push");
@@ -2784,7 +2792,7 @@ function pageGo(t, a) {
 }
 pageTop(gl, "gallery"); pageTop(ab, "about");
 
-renderGrid(); renderIndex();
+renderGrid();
 try { if (route()) show(route()); } finally { document.documentElement.removeAttribute("data-deep"); }
 homeText();
 </script>
