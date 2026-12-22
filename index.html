@@ -625,10 +625,10 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
 .lr-w { display: inline-block; }
 .lq { opacity: 0; }
 @media print { .lq { opacity: 1; } }
-/* Gallery: every work's hero and final pictures on one white wall, uncropped, top-aligned in rows of eight
-   (six, four, two as the screen narrows); the works take turns, so neighbours come from different projects.
-   One view lays them out as a single centred column instead. A picture opens its project. */
-/* The gallery is the one dark room of the site: black, with light type. */
+/* Gallery: every work's hero and final pictures on one wall, uncropped, top-aligned in rows of eight (six, four,
+   two as the screen narrows); the works take turns, so neighbours come from different projects. A second view,
+   Space, sets the same pictures at different depths of a white room. A picture opens its project. */
+/* The gallery's wall is the one black page of the site, with light type; its other view, Space, is white (.lt). */
 .gl { --bg: #000; --fg: #f0f0f0; --mute: #8c8c8c; --panel: #141414; --line: #262626; background: var(--bg); color: var(--fg); }
 .gl ::selection { background: #f0f0f0; color: #000; }
 html.dark { background: #000; }
@@ -636,7 +636,7 @@ html.dark { background: #000; }
 .gl .s-pos .num { font-weight: 400; }
 .gl .s-body { padding-top: 24px; }
 /* Gallery and About keep the site's own header (a copy heads each page); the page's name sits under it. */
-.gl-lbl { display: flex; gap: 6px; align-items: baseline; margin-bottom: 20px; font-weight: 500; }
+.gl-lbl { display: flex; gap: 6px; align-items: baseline; font-weight: 500; }
 .gl-lbl .num { font-weight: 400; }
 .gl-wall { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: 10px; row-gap: 24px; align-items: start; }
 .gl-wall a { display: block; min-width: 0; outline-offset: 4px; }
@@ -648,23 +648,86 @@ html.dark { background: #000; }
 .gl-wall .cap .y { flex: none; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .gl-wall a:hover .cap, .gl-wall a:focus-visible .cap { opacity: 1; } }
 .gl-wall a:focus-visible { outline: 1.5px solid var(--fg); }
-.gl-wall.one { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 88px; padding-top: 24px; }
-.gl-wall.one a { width: min(100%, 42vw, calc(78vh * var(--ar))); }
-.gl-wall.one .cap { opacity: 1; margin-top: 10px; }
 @media (max-width: 1279px) { .gl-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
   .gl-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .gl-wall.one a { width: min(100%, calc(72vh * var(--ar))); }
-  .gl-wall.one { row-gap: 56px; }
 }
 @media (max-width: 599px) { .gl-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; row-gap: 16px; } .gl .s-body { padding-top: 20px; } }
 @media (prefers-reduced-motion: reduce) { .gl-wall .cap { transition: none; } }
+/* The gallery's title row: its name and count, and the two ways of looking at it in line with the header's links. */
+.gl-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: baseline; margin-bottom: 20px; }
+.gl-head .gl-lbl { grid-column: 1 / span 3; justify-self: start; margin-bottom: 0; }
+.gl-view { grid-area: 1 / 4 / auto / span 6; justify-self: start; display: flex; gap: 20px; }
+.gl-view .pill { position: relative; height: auto; line-height: inherit; transition: color .35s var(--ease); }
+.gl-view .pill::after { content: ""; position: absolute; inset: -11px -10px; }
+.gl-view .pill[aria-pressed="false"] { color: var(--mute); }
+html:root .gl-view .pill:hover { opacity: 1; }
+@media (hover: hover) { .gl-view .pill[aria-pressed="false"]:hover { color: var(--fg); } }
+@media (min-width: 861px) and (max-width: 1023px) { .gl-view { grid-column: 5 / span 5; } }
+@media (max-width: 860px) { .gl-head { display: flex; justify-content: space-between; } }
+/* Space: the same pictures as small windows at different depths of a white room. The canvas lies under the gallery
+   and shows through it; over it one real link sits on the window under the pointer or the keyboard. */
+.gl.lt { --bg: #fff; --fg: #1a1a1a; --mute: #767676; --panel: #f3f3f3; --line: #e6e6e6; }
+.gl.lt ::selection { background: #1a1a1a; color: #fff; }
+.gs-c { position: fixed; inset: 0; z-index: 49; display: block; width: 100%; height: 100%; background: #fff; pointer-events: none; }
+.gl.sp { background: transparent; overflow: hidden; }
+.gl.sp .pg-top { background: transparent; pointer-events: none; }
+.gl.sp .pg-top a { pointer-events: auto; }
+.gl.sp .s-body { position: relative; z-index: 2; pointer-events: none; padding-bottom: 0; }
+.gl.sp .gl-lbl, .gl.sp .gl-view { pointer-events: auto; }
+.gl.sp:not(.gs-hand) .gl-wall { visibility: hidden; }
+.gl.gs-hand .gl-wall .im { background: transparent; }
+.gs { position: fixed; inset: 0; z-index: 1; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.gs { --low: env(safe-area-inset-bottom, 0px); }
+.gs.over, .gs.over > a { cursor: pointer; }
+.gs.drag, .gs.drag a { cursor: grabbing; }
+.gs > a { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); -webkit-user-drag: none; }
+.gs > a.at { clip-path: none; border-radius: 4px; }
+.gs > a:focus-visible { outline: none; }
+.gs.keys > a:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 5px; }
+/* A project held: the few words on it, in the page's columns below its pictures, or in one beside them (.one). */
+.gs-t { position: absolute; left: 0; top: 0; z-index: 60; transform-origin: 0 0; font-size: 13px; line-height: 1.45; color: var(--fg); user-select: none; -webkit-user-select: none; }
+.gs-t a { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px var(--gap); color: inherit; cursor: pointer; }
+.gs-t a > div { grid-column: 1 / span 3; } .gs-t a > p { grid-column: 4 / span 4; max-width: 46ch; } .gs-t a > dl { grid-column: 9 / -1; align-content: start; }
+.gs-t h3 { font-size: inherit; font-weight: 500; margin: 0; text-wrap: balance; }
+.gs-t p { margin: 0; text-wrap: pretty; }
+.gs-t .m { color: var(--mute); }
+.gs-t dl { display: grid; gap: 1px; margin: 0; }
+.gs-t dl div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
+.gs-t dt { color: var(--mute); } .gs-t dd { margin: 0; }
+/* The room is paler still behind the words. */
+.gs-t::before { content: ""; position: absolute; inset: -8px -10px; z-index: -1; background: #fff; opacity: .78; filter: blur(7px); }
+.gs-t.one a { grid-template-columns: minmax(0, 1fr); } .gs-t.one a > * { grid-column: 1; max-width: none; } .gs-t.one a > p { margin-top: 9px; } .gs-t.one a > dl { display: none; }
+@media (max-width: 860px) { .gs-t a { grid-template-columns: minmax(0, 1fr); } .gs-t a > div, .gs-t a > p { grid-column: 1; max-width: none; } .gs-t a > p { margin-top: 9px; } .gs-t a > dl { display: none; } }
+/* A little about each picture held, in its bar after the name. */
+.gs-p { position: absolute; left: 0; top: 0; z-index: 59; display: flex; align-items: center; gap: 12px; height: 20px; transform-origin: 0 0; font-size: 10.4px; line-height: 1; white-space: nowrap; color: #6b6b6b; pointer-events: none; font-variant-numeric: tabular-nums; }
+.gs-p span { position: relative; top: 1px; }
+@media (max-width: 599px) { .gs-p { height: 21px; font-size: 10.9px; } }
+/* The words turn from light to dark as the room does. On the way to a window they step back. */
+.gl .pg-top, .gl-head { color: var(--fg); transition: opacity .3s var(--ease), color .12s linear; }
+.gl-head .num { transition: color .12s linear; }
+.gl.gs-go .pg-top, .gl.gs-go .gl-head { opacity: 0; }
+.sheet.gs-in { animation: fade .5s cubic-bezier(.4, 0, .3, 1); }
+/* Without WebGL the windows are the links themselves, moved by the same camera. */
+.gs.flat { background: #fff; }
+.gs.flat::before { content: ""; position: absolute; inset: 0 0 auto; height: 126px; z-index: 40; pointer-events: none;
+  background: linear-gradient(rgb(255 255 255 / .94) 65%, rgb(255 255 255 / .76) 75%, rgb(255 255 255 / .37) 85%, rgb(255 255 255 / .1) 93%, rgb(255 255 255 / 0)); transition: opacity .6s var(--ease); }
+.gs.flat.dim::before { opacity: 0; }
+.gs.flat > a { width: auto; height: auto; overflow: visible; clip-path: none; transform-origin: 0 0; border-radius: 3px; box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 8px 18px -10px rgb(0 0 0 / .22); }
+.gs.flat.mv > a { will-change: transform; }
+.gs.flat > a::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: var(--off, 0); pointer-events: none; }
+.gs.flat .wb { position: absolute; inset: 0 0 auto; height: var(--bar, 17px); padding: 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; overflow: hidden; background: #f1f1f1; border-radius: 3px 3px 0 0; font-size: 9px; font-weight: 500; line-height: 1; color: var(--fg); white-space: nowrap; }
+.gs.flat .wb::after { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: #c4c4c4; }
+.gs.flat .wi { position: absolute; inset: var(--bar, 17px) 0 0; overflow: hidden; border-radius: 0 0 3px 3px; background: var(--panel); }
+.gs.flat .wi img { position: absolute; max-width: none; }
+@media (prefers-reduced-motion: reduce) { .gs.flat::before, .gl .pg-top, .gl-head, .gl-head .num, .gl-view .pill { transition: none; } .sheet.gs-in { animation: none; } }
+@media print { .gs, .gs-c { display: none; } .gl.sp { background: var(--bg); } .gl.sp .gl-wall { visibility: visible; } }
 /* Picture edit mode (five quick clicks on the Gallery title or a project title): pick a picture, change its
    shape, size and crop, or take it off. Changes stay in this browser until they are copied out and built in. */
 .gl-wall a[data-f] .im img, .gl-wall a[data-f] .im video { transform-origin: var(--ox, 50%) var(--oy, 50%); }
-.gl-wall:not(.one) a.sp2 { grid-column: span 2; }
-.gl-wall:not(.one) a.sp3 { grid-column: span 3; }
-@media (max-width: 599px) { .gl-wall:not(.one) a.sp3 { grid-column: span 2; } }
+.gl-wall a.sp2 { grid-column: span 2; }
+.gl-wall a.sp3 { grid-column: span 3; }
+@media (max-width: 599px) { .gl-wall a.sp3 { grid-column: span 2; } }
 .gl-wall a.gone, .s-row figure.gone { display: none; }
 html.gl-ed .gl-wall a.gone { display: block; opacity: .28; }
 html.gl-ed .s-row figure.gone { display: grid; opacity: .28; }
@@ -779,11 +842,19 @@ html.gl-ed .gl .s-body, html.gl-ed .sheet .s-body { padding-bottom: 300px; }
   </button>
 </div>
 
+<canvas class="gs-c" id="gs-c" aria-hidden="true" hidden></canvas>
 <div class="sheet gl" id="gl" role="dialog" aria-modal="true" aria-labelledby="gl-title" tabindex="-1" hidden>
   <div class="s-bar wrap g12">
     <button class="pill s-close" id="gl-close" type="button" aria-label="Close Gallery">Close <span class="m">Esc</span></button>
   </div>
-  <div class="s-body wrap"><h2 class="lbl gl-lbl" id="gl-title"><span>Gallery</span> <span class="m num" id="gl-n"></span></h2><div class="gl-wall" id="gl-wall"></div></div>
+  <div class="s-body wrap">
+    <div class="gl-head">
+      <h2 class="lbl gl-lbl" id="gl-title"><span>Gallery</span> <span class="m num" id="gl-n"></span></h2>
+      <div class="gl-view" role="group" aria-label="View"><button class="pill" type="button" data-v="grid" aria-pressed="false">Grid</button><button class="pill" type="button" data-v="space" aria-pressed="true">Space</button></div>
+    </div>
+    <div class="gl-wall" id="gl-wall"></div>
+  </div>
+  <div class="gs" id="gs" role="group" aria-label="Pictures" hidden></div>
 </div>
 <div class="ed-bar" id="ed-bar" role="region" aria-label="Edit pictures" hidden></div>
 
@@ -2372,7 +2443,7 @@ document.addEventListener("keydown", e => {
     else if (!chm.hidden) { chMenu(false); chb.focus(); }
     else if (!sheet.hidden) closeSheet();
     else if (!ab.hidden) closeAbout();
-    else if (!gl.hidden) closeGallery();
+    else if (!gl.hidden && !space.loose()) closeGallery();
   }
   if (!sheet.hidden && chm.hidden && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !e.altKey && !e.metaKey) { e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1); }
   if (!sheet.hidden && e.key === "Tab" && !e.defaultPrevented) {
@@ -2452,7 +2523,9 @@ ab.addEventListener("keydown", e => {
 
 /* Gallery: each work's hero and final pictures, the works taking turns, as small uncropped thumbnails. A picture
    opens its project; closing the project comes back to the gallery where it was left. */
-const gl = $("gl"), glWall = $("gl-wall"); let glFrom = null, glLast = null, glY = 0, glView = "grid";
+const gl = $("gl"), glWall = $("gl-wall"); let glFrom = null, glLast = null, glY = 0, glView = "space";
+// It opens in Space; the grid, once chosen, stays for the visit.
+try { if (sessionStorage.getItem("gallery-view") === "grid") glView = "grid"; } catch (e) {}
 // Left off the wall: near-repeats of a picture already on it, and pictures picked out by hand. Very wide and very
 // tall pictures stay on their project page only, so the wall keeps to proportions near each other.
 const GSKIP = new Set(["perception/street2-full", "perception/street3-full", "perception/room-scan", "respace/issue-3", "respace/issue-7",
@@ -2473,7 +2546,7 @@ const GAL = (() => {
   for (let k = 0; k < n; k++) per.forEach(p => p[k] && out.push(p[k]));
   return out;
 })();
-const glSizes = () => glView === "one" ? "(min-width: 861px) 42vw, 100vw" : "(min-width: 1280px) 13vw, (min-width: 861px) 17vw, (min-width: 600px) 25vw, 50vw";
+const glSizes = () => "(min-width: 1280px) 13vw, (min-width: 861px) 17vw, (min-width: 600px) 25vw, 50vw";
 const glVio = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
   const v = e.target;
   if (e.isIntersecting && !gl.hidden) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
@@ -2492,38 +2565,44 @@ function renderGallery() {
   glWall.querySelectorAll("video").forEach(v => glVio?.observe(v));
   glApply();
 }
-function setView(v) {
-  glView = v; glWall.classList.toggle("one", v === "one");
-  gl.querySelectorAll(".gl-view .pill").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
-  glWall.querySelectorAll("img[srcset]").forEach(im => { im.sizes = glSizes(); });
-  try { localStorage.setItem("gl-view", v); } catch (e) {}
+// Grid or Space. quick: at once, without the pictures travelling.
+const glMark = () => gl.querySelectorAll(".gl-view .pill").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === glView)));
+function setView(v, quick) {
+  if (v === glView) { if (v === "space") space.home(); return; }
+  glView = v; glMark(); try { sessionStorage.setItem("gallery-view", v); } catch (e) {}
+  if (gl.hidden) return;
+  if (v === "space") space.open("wall"); else { space.shut(quick); requestAnimationFrame(glFit); }
 }
+{ const g = gl.querySelector(".gl-view"), b = g.querySelector('[data-v="space"]'), ahead = () => { if (!gl.hidden) space.warm(); };
+  g.addEventListener("click", e => { const t = e.target.closest("button[data-v]"); if (t) setView(t.dataset.v); });
+  ["pointerenter", "pointerdown", "focus"].forEach(t => b.addEventListener(t, ahead)); }
 // back: the gallery comes back after a project opened from it, at the place it was left.
 function openGallery(from, quiet, back) {
   if (!sheet.hidden) closeSheet(true);
   if (!ab.hidden) closeAbout(true);
   if (!glWall.firstChild) renderGallery();
   if (!back) glFrom = from || (quiet === true && glLinks[0]) || document.activeElement;
-  gl.hidden = false; document.documentElement.classList.add("lock", "dark");
-  if (tcMeta) tcMeta.content = "#000000";
+  gl.hidden = false; document.documentElement.classList.add("lock"); glTone(glView === "space");
   bg.forEach(el => el.inert = true); peek.classList.remove("on");
   if (!back) {
     gl.scrollTop = 0;
     headIn(gl.querySelector(".pg-top"));
     blocks([$("gl-title"), ...gl.querySelectorAll(".gl-view")], 240, 90);
-    if (rvGal) { rvGal.disconnect(); rise(rvGal, glWall.querySelectorAll("a"), hush); }
+    if (rvGal && glView === "grid") { rvGal.disconnect(); rise(rvGal, glWall.querySelectorAll("a"), hush); }
     // The wall in view comes in row by row once it has its sizes.
-    requestAnimationFrame(() => picsIn(rvGal, [...glWall.querySelectorAll("a:not(.gone)")].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left), 380, 45, 20));
+    if (glView === "grid") requestAnimationFrame(() => picsIn(rvGal, [...glWall.querySelectorAll("a:not(.gone)")].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left), 380, 45, 20));
   }
   else gl.scrollTop = glY;
-  glWall.querySelectorAll("video").forEach(v => { glVio?.unobserve(v); glVio?.observe(v); });
+  glMark();
+  if (glView === "space") space.open(hush ? "still" : back ? "back" : "enter");
+  else setTimeout(() => (window.requestIdleCallback || (f => f()))(() => { if (!gl.hidden) space.idle(true); }), 1800), glWall.querySelectorAll("video").forEach(v => { glVio?.unobserve(v); glVio?.observe(v); });
   addr("gallery", quiet === true ? "" : "push");
   requestAnimationFrame(glFit);
-  const last = back && glLast && glWall.querySelector(`a[data-k="${glLast}"]`);
+  const last = back && glLast && (glView === "space" ? $("gs") : glWall).querySelector(`a[data-k="${glLast}"]`);
   (last || gl).focus({ preventScroll: true });
 }
 function closeGallery(quiet, keep) {
-  glY = gl.scrollTop; gl.hidden = true; glWall.querySelectorAll("video").forEach(v => v.pause());
+  glY = gl.scrollTop; space.close(keep); gl.hidden = true; glWall.querySelectorAll("video").forEach(v => v.pause());
   document.documentElement.classList.remove("dark"); if (tcMeta) tcMeta.content = tcWas;
   if (keep) return;
   document.documentElement.classList.remove("lock");
@@ -2532,10 +2611,16 @@ function closeGallery(quiet, keep) {
   if (glFrom && glFrom.isConnected) glFrom.focus({ preventScroll: true });
   if (quiet !== true) { home(); reveal(); }
 }
-// Phones colour their bars from theme-color: black while the gallery is open.
+// Phones colour their bars from theme-color: black while the gallery's wall is open.
 const tcMeta = document.querySelector('meta[name="theme-color"]'), tcWas = tcMeta ? tcMeta.content : "";
+const glTone = light => { gl.classList.toggle("lt", light); document.documentElement.classList.toggle("dark", !light); if (tcMeta) tcMeta.content = light ? "#ffffff" : "#000000"; };
 const glLinks = [...document.querySelectorAll('a[href="#gallery"]')];
 glLinks.forEach(a => { a.href = href("gallery"); a.addEventListener("click", e => { if (plain(e)) { e.preventDefault(); openGallery(a); } }); });
+// Its other view is made ready ahead: where everything stands once the page has been still for a while, the rest as soon as
+// a hand goes to a link that leads there.
+const glAhead = all => { if (!gl.hidden || glView !== "space") return; if (!glWall.firstChild) renderGallery(); all ? space.warm() : space.idle(); };
+glLinks.forEach(a => ["pointerenter", "pointerdown", "focus"].forEach(t => a.addEventListener(t, () => glAhead(true))));
+setTimeout(() => (window.requestIdleCallback || (f => f()))(() => glAhead()), 2600);
 $("gl-close").onclick = () => closeGallery();
 glWall.addEventListener("click", e => {
   const a = e.target.closest("a[data-i]"); if (!a) return;
@@ -2547,9 +2632,1134 @@ glWall.addEventListener("click", e => {
 });
 gl.addEventListener("keydown", e => {
   if (e.key !== "Tab") return;
-  const f = [...gl.querySelectorAll("button, a[href]")].filter(b => b.getClientRects().length), i = f.indexOf(document.activeElement);
+  const f = [...gl.querySelectorAll("button, a[href]")].filter(b => b.getClientRects().length && !b.closest("[inert]")), i = f.indexOf(document.activeElement);
   if (e.shiftKey ? i <= 0 : (i === -1 || i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
 });
+
+/* Space: the gallery's other view. The same pictures stand as small windows at different depths of a white room: the
+   wheel or a pinch moves through it, dragging moves across it. A click hangs a project's pictures on one line and says
+   in a few words what it is; a click on one of them then goes up to it and opens the project. One canvas draws it
+   (WebGL 2); where that is missing the windows are the links themselves, moved by the same camera. While nothing moves
+   only the small lights on the windows go on, a few pictures a second, and nothing else runs. */
+const space = (() => {
+  const box = $("gs"), cv = $("gs-c");
+  // Depths in px: a window at 0 is drawn one to one when the camera is F away from it. Windows stand between FAR and
+  // NEAR, the dotted wall behind them at WALL, and the camera steps back as far as OUT.
+  const F = 1700, NEAR = 180, FAR = -780, WALL = -1080, OUT = 3100;
+  // COV: how much of the room its windows cover. FOG, DIM: how far a window fades into the white, the farthest one and
+  // the ones beside the point.
+  const COV = 0.52, FOG = 0.16, DIM = 0.8;
+  // While a project is held the camera stands BACK further off and PALE is what is left of the other windows. SOCK: how
+  // far a socket for a line reaches into the window, by the height of its bar.
+  const BACK = 300, PALE = 0.1, SOCK = 0.3;
+  let BAR = 17, HBAR = 20;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
+  const to = (v, t, tau, dt) => t + (v - t) * Math.exp(-dt / tau);
+  const ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+  const bez = (a, b, c, d) => {
+    const at = (p, q, u) => (((1 - 3 * q + 3 * p) * u + 3 * q - 6 * p) * u + 3 * p) * u;
+    return t => {
+      if (t <= 0) return 0; if (t >= 1) return 1;
+      let lo = 0, hi = 1, u = t;
+      for (let n = 0; n < 18; n++) { const x = at(a, c, u); if (Math.abs(x - t) < 1e-4) break; if (x < t) lo = u; else hi = u; u = (lo + hi) / 2; }
+      return at(b, d, u);
+    };
+  };
+  const soft = bez(.23, .98, .56, 1), dolly = bez(.45, 0, .12, 1);
+  const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  let on = false, shown = false, raf = 0, last = 0, now = 0, dtl = 0;
+  // cards: the pictures on the wall; kin: more of a project's pictures, that only show while it is held; all: those in the
+  // room now; stack: the same from back to front.
+  let cards = [], kin = {}, all = [], stack = [], sig = "", plans = {}, room = { W: 1, H: 1 };
+  let vw = 1, vh = 1, cx = 0, cy = 0, dpr = 1;
+  const cam = { x: 0, y: 0, c: F }, vel = { x: 0, y: 0 }, look = { x: 0, y: 0 }, ptr = { x: 0, y: 0, in: false };
+  // want: where the wheel is taking the camera; ax, ay: the point of the screen it keeps still on the way.
+  // tone: from the grid's black (0) to the room's white (1).
+  const tone = { v: 1, d: 0, t: 1 };
+  let want = F, ax = 0, ay = 0, aim = null, fly = null, hv = null, lit = null, litAt = 0, keys = false, dive = null, saved = null, dots = 0, dotsT = 0, veil = 0, day = null;
+
+  // tie: the project held, if any; links, rings: the lines joining its pictures and the rings that run out as they arrive.
+  let tie = null, links = [], rings = [], parted = false;
+
+  // The header's words turn from light to dark, or back, when the room is halfway.
+  const turnWords = () => { const d = tone.v > .5; if (d !== day) glTone(day = d); };
+
+  /* The windows. Crops made in edit mode are kept: uv is the part of the file that shows. */
+  function build() {
+    const ks = GAL.map((x, k) => k).filter(k => !glFx(GAL[k].x[0]).hide);
+    const s = JSON.stringify(ks.map(k => [GAL[k].x[0], glFx(GAL[k].x[0])]));
+    if (s === sig) return;
+    sig = s; plans = {}; loose("now"); [...cards, ...Object.values(kin).flat()].forEach(c => { free(c); c.el.remove(); }); kin = {};
+    const r = rng(29), seen = new Set();
+    cards = ks.map(k => {
+      const { x, i } = GAL[k], first = !seen.has(i); seen.add(i);
+      return pane(k, i, x, glFx(x[0]), glWall.querySelector(`a[data-k="${k}"]`), first);
+    });
+    // Depth: spread evenly from front to back, each project's first picture nearer on the whole.
+    cards.map(c => [r() + (c.first ? .4 : 0), c]).sort((a, b) => b[0] - a[0]).forEach(([, c], n) => {
+      c.z = c.z0 = mix(NEAR, FAR, (n + .5) / cards.length); c.g = (c.first ? 1.15 : 1) * mix(.82, 1.2, r());
+    });
+    all = [...cards]; stack = [...cards].sort((a, b) => a.z - b.z);
+    stack.forEach((c, n) => { c.el.style.zIndex = n + 1; });
+    box.append(...cards.map(c => c.el));
+    if (flat) flatCards();
+  }
+  const r1 = (k, i) => { const a = Math.sin((typeof k === "number" ? k : 40 + i) * 12.9898 + i * 4.1 + 1) * 43758.5453; return a - Math.floor(a); };
+  // One window: k its name, i its project, x the picture as the pages list it, e its crop, a its place on the wall.
+  function pane(k, i, [f, iw, ih, cap, alt, , vid], e, a, first) {
+    const n = iw / ih, ar = e.ar || n, zm = e.z || 1, ox = (e.x ?? 50) / 100, oy = (e.y ?? 50) / 100, el = document.createElement("a");
+    let du = Math.min(1, ar / n), dv = Math.min(1, n / ar), u = (1 - du) * ox, v = (1 - dv) * oy;
+    u += du * ox * (1 - 1 / zm); v += dv * oy * (1 - 1 / zm); du /= zm; dv /= zm;
+    el.href = href(SLUGS[i]); el.draggable = false; el.dataset.k = k; el.setAttribute("aria-label", `${WORKS[i].t}: ${alt ?? cap}`);
+    const c = { k, i, f, iw, ih, ar, uv: [u, v, du, dv], first, el, a, vid: vid && a ? a.querySelector("video") : null, m: { v: 1, d: 0, t: 1, n: null, at: 0 },
+      x: 0, y: 0, z: 0, z0: 0, w: 1, h: 1, from: null, lit: 1, own: 0, up: 0, gone: 0, e0: 0, in: 1, push: 0, tier: -1, ask: -1, rest: 0, lo: null, hi: null, vt: null, tx: null, ty: null, tk: 1, fresh: false,
+      v: { x: 0, y: 0, z: 0, w: 0 }, to: null, gp: null, go: 0, sw: 9, tie: null, on: 0, hd: 0, ex: false, out: false, ts: WORKS[i].t, nm: "", tv: 1, ws: String(WORKS[i].y), wd: 0, rp: false, ds: 1, ports: [], np: 0, rn: 0, ln: 0, fo: 0, tag: null, seed: r1(k, i) };
+    el._c = c; return c;
+  }
+  /* Where the windows stand as the view opens. Each starts from its own place on the wall, so the pictures only step
+     off it, and they are eased apart until they fill the room evenly: some in pairs, a corner of the nearer window
+     over the farther one, the rest with air around them. A is the room's width by its height, its area taken as 1;
+     from is an arrangement to start from in place of the wall. The wall is counted in columns, not measured, so the
+     same pictures land in the same places every time. */
+  function solve(A, cols, seed, from) {
+    const n = cards.length, r = rng(seed), W = Math.sqrt(A), H = 1 / W, side = Math.sqrt(COV / n), bar = side * .12;
+    let col = 0, top = 0, tall = 0;
+    const hung = cards.map(c => {
+      const s = Math.min(cols, c.a.classList.contains("sp2") ? 2 : 1), h = s / c.ar;
+      if (col + s > cols) { top += tall; col = tall = 0; }
+      col += s; tall = Math.max(tall, h + .25); return [(col - s / 2) / cols - .5, top + h / 2];
+    });
+    const near = c => (F / (F - c.z)) ** 2, sum = cards.reduce((t, c) => t + c.g * near(c), 0);
+    const P = cards.map((c, j) => {
+      const w = Math.sqrt(COV * c.g * near(c) / sum * c.ar), h = w / c.ar, x0 = hung[j][0] * W, y0 = (hung[j][1] / (top + tall) - .5) * H;
+      return { i: c.i, z: c.z, w, h, a: w / 2, b: (h + bar) / 2, x: from ? from[j].x * W : x0, y: from ? from[j].y * H : y0, x0, y0, mate: null };
+    });
+    // Pairs: neighbours from two projects, well apart in depth.
+    let left = Math.floor(n * .36);
+    if (from) from.forEach((q, j) => { P[j].mate = P[q.mate] || null; });
+    else P.map(p => [r(), p]).sort((a, b) => a[0] - b[0]).forEach(([, p]) => {
+      if (p.mate || !left) return; let best = null, d = side * 2.6;
+      for (const q of P) { const e = Math.hypot(q.x - p.x, q.y - p.y); if (q !== p && !q.mate && q.i !== p.i && Math.abs(q.z - p.z) > 160 && e < d) { d = e; best = q; } }
+      if (best) { p.mate = best; best.mate = p; left--; }
+    });
+    const cost = (p, x, y) => {
+      let e = .1 * ((x - p.x0) ** 2 + (y - p.y0) ** 2) / side / side;
+      for (const g of [W / 2 - Math.abs(x) - p.a, H / 2 - Math.abs(y) - p.b]) e += g < 0 ? 2 - 40 * g / side : .25 * Math.exp(-g / (.16 * side));
+      for (const q of P) {
+        if (q === p) continue;
+        const gx = Math.abs(x - q.x) - p.a - q.a, gy = Math.abs(y - q.y) - p.b - q.b, g = Math.max(gx, gy), f = g < 0 ? gx * gy / (4 * Math.min(p.a * p.b, q.a * q.b)) : 0;
+        if (p.mate === q) {
+          e += g < 0 ? 26 * (f - .11) ** 2 + (Math.min(-gx, -gy) < .16 * side ? .25 : 0) : .5 + 3 * (g / side) ** 2;
+          // The farther one keeps its title in sight.
+          if (g < 0 && (p.z < q.z ? y - p.b > q.y - q.b : q.y - q.b > y - p.b)) e += 1.6 * Math.min(1, -gx / (2 * (p.z < q.z ? p : q).a)) ** 2;
+        }
+        else e += g < 0 ? 1.5 + 5 * f + 20 * f * f : 1.4 * Math.exp(-g / (.3 * side)) + (p.i === q.i ? .5 * Math.exp(-g / (.9 * side)) : 0);
+      }
+      return e;
+    };
+    for (let t = 0, N = from ? 2400 : 9000; t < N; t++) {
+      const T = from ? 0 : (1 - t / N) ** 2, p = P[r() * n | 0], R = .02 + .4 * T, x = p.x + (r() - .5) * W * R, y = p.y + (r() - .5) * H * R, d = cost(p, x, y) - cost(p, p.x, p.y);
+      if (d <= 0 || T && r() < Math.exp(-d / (.001 + .2 * T))) { p.x = x; p.y = y; }
+    }
+    return Object.assign(P.map(p => ({ x: p.x / W, y: p.y / H, w: p.w, h: p.h, mate: P.indexOf(p.mate) })), { cost: P.reduce((t, p) => t + cost(p, p.x, p.y), 0) });
+  }
+  // Screens of about the same shape share one arrangement, the best of four tries, eased once more to fit the screen at
+  // hand. BEST: which try that is, by the columns of the wall and the shape, so that the others need not be made.
+  const BEST = { 8: "221443241431313412", 6: "323113443332233313", 4: "324331441333443333", 2: "243334441322111134" };
+  function plan(A) {
+    const cols = vw < 600 ? 2 : vw < 861 ? 4 : vw < 1280 ? 6 : 8, n = Math.round(Math.log(A) / .2), near = Math.exp(n * .2), key = n + "/" + cols, k = +(BEST[cols] || "")[n + 6];
+    if (plans.at === A + key) return plans.P;
+    plans.at = A + key; return plans.P = solve(A, cols, 1, plans[key] = plans[key] || (k ? [k] : [1, 2, 3, 4]).map(k => solve(near, cols, k)).sort((a, b) => a.cost - b.cost)[0]);
+  }
+  // glide: windows already standing in the room slide to their new places (the screen has changed its shape).
+  function arrange(glide) {
+    const top = 110, phone = vw < 600, n = cards.length;
+    let W = vw - 2 * Math.max(phone ? 0 : 24, vw * .028), H = vh - top - (phone ? 40 : 26);
+    // On small screens the room is larger than the screen, so its windows keep a size worth looking at.
+    const side = Math.sqrt(W * H * COV / n), least = phone ? 112 : 120;
+    if (side < least) { const k = (least / side) ** 2, kh = Math.min(k, 1.1); H *= kh; W *= k / kh; }
+    BAR = clamp(17 * Math.sqrt(side / 143), 16, 24);
+    cx = vw / 2; cy = top + H / 2;
+    const P = plan(clamp(W / H, .3, 9)), u = Math.sqrt(W * H);
+    cards.forEach((c, j) => {
+      const p = P[j], s = F / (F - c.z), w = p.w * u, h = p.h * u;
+      c.to = { x: clamp(p.x * W, w / 2 - W / 2, W / 2 - w / 2) / s, y: clamp(p.y * H + BAR / 2, h / 2 - H / 2 + BAR, H / 2 - h / 2) / s, z: c.z0, w: w / s };
+      if (!glide) stand(c, c.to);
+      if (!c.tie) reach(c, c.to);
+    });
+    room = { W, H };
+  }
+  // The nearest the camera comes to a window: it then fills about two thirds of the screen.
+  const reach = (c, p) => { c.lim = F / Math.min((vw < 600 ? .9 : .7) * vw / p.w, .7 * (vh - 110) / (p.w / c.ar)); };
+  const stand = (c, p) => { Object.assign(c, p); c.h = c.w / c.ar; c.v.x = c.v.y = c.v.z = c.v.w = 0; };
+  function fit(glide) {
+    vw = innerWidth; vh = box.clientHeight || innerHeight; HBAR = vw < 600 ? 21 : 20; size(); arrange(glide);
+    if (tie) hold(tie.c, glide ? "fit" : "still");
+  }
+
+  /* Where a window is on the screen now: X, Y its top left corner, W, H its size with the bar B on top, A how solid it
+     is and L how light. m carries it between its place on the wall (0) and its place in the room (1). */
+  function pose(c) {
+    const D = Math.max(cam.c - c.z - c.push, 30), s = F / D, up = 1 + .045 * c.up * (1 - c.hd);
+    let w = c.w * s * up, h = c.h * s * up, x = cx + (c.x - cam.x - look.x) * s, y = cy + (c.y - cam.y - look.y) * s;
+    let b = flat ? BAR * s * up : mix(BAR, HBAR, c.hd) * Math.pow(s, .6), r = 3.2 * Math.pow(s, .5), l = 1 - FOG * clamp((NEAR - c.z) / (NEAR - FAR), 0, 1) * ss(420, 1900, D);
+    l *= c.lit; c.A = mix(ss(c.lim * .45, c.lim * .82, D), 1, c.hd) * c.in * (1 - c.gone); c.sh = 1;
+    const e = c.m.v, q = c.from;
+    if (e < 1 && q) {
+      w = q.w * Math.pow(w / q.w, e); h = q.h * Math.pow(h / q.h, e); x = mix(q.x, x, e); y = mix(q.y, y, e);
+      b *= ss(.3, .95, e); r *= clamp(e, 0, 1); l = mix(1, l, clamp(e, 0, 1)); c.A = mix(1, c.A, clamp(e, 0, 1)); c.sh = clamp(e, 0, 1);
+    }
+    c.X = x - w / 2; c.Y = y - h / 2 - b; c.W = w; c.H = h + b; c.B = b; c.R = r; c.L = l; c.D = D;
+    c.vis = c.A > .004 && c.X < vw + 40 && c.X + c.W > -40 && c.Y < vh + 40 && c.Y + c.H > -40;
+  }
+  const hit = (x, y) => { for (let n = stack.length; n--;) { const c = stack[n]; if (c.vis && c.A > .5 && x >= c.X && x <= c.X + c.W && y >= c.Y && y <= c.Y + c.H) return c; } return null; };
+
+  // What the pointer is on: over the words of a project it is the window they belong to.
+  const over = (x, y) => { const t = tie && tie.txt; return t && x >= t.X - 6 && x <= t.X + t.W + 6 && y >= t.Y - 6 && y <= t.Y + t.H + 6 ? tie.c : hit(x, y); };
+
+  /* The camera */
+  // How far it may move across: far enough to bring any window in reach to the middle, less as it steps back.
+  // ox, oy: the middle of that range. A project that is held has its own: it moves a little, and further once near.
+  function edge(c = cam.c, t = tie) {
+    if (t) {
+      // Where all of it has room it may stand anywhere in there; where it has not, either end comes well into view.
+      const s = F / Math.max(c - t.z, 60), A = t.area, one = (a, b, lo, hi, o) => { const over = b - a - (hi - lo) / s, m = .25 * (hi - lo) / s; return [(a + b) / 2 - ((lo + hi) / 2 - o) / s, over < 0 ? -over / 2 : over / 2 + (t.long ? m : Math.min(over, m))]; };
+      const [ox, x] = one(t.box[0], t.box[2], A.x0, A.x1, cx), o = t.over(s) / s;
+      return { x, y: o / 2 + vh * .02 / s, ox: t.cam.x + ox, oy: t.lift(s) + o / 2 };
+    }
+    const z = clamp(c - 700, FAR, NEAR), k = (F - z) / F, d = (c - z) / F * .6;
+    return { x: Math.max(0, room.W * k / 2 - vw * d / 2), y: Math.max(0, room.H * k / 2 - vh * d / 2), ox: 0, oy: 0 };
+  }
+  function pan(dx, dy) {
+    const e = edge(), one = (v, d, m) => Math.abs(v + d) > m && Math.abs(v + d) > Math.abs(v) ? v + d * .32 : v + d;
+    cam.x = e.ox + one(cam.x - e.ox, dx, e.x); cam.y = e.oy + one(cam.y - e.oy, dy, e.y);
+  }
+  // The nearest the camera may come while (x, y) is under the pointer: right up to the window there, else halfway in.
+  // A project that is held can be made larger until one picture fills the screen, and smaller until all of it is in view.
+  const own = c => c && c.tie === tie ? c : null, nearest = c => tie ? own(c) ? c.z + c.lim * .74 : tie.z + F / 2.6 : c ? c.z + c.lim : -140, deep = c => tie ? own(c) ? c.z : tie.z : c ? c.z : -260;
+  const farthest = () => tie ? tie.z + F / tie.out : OUT;
+  function zoom(x, y, k) {
+    const c = hit(x, y), z = deep(c), lo = nearest(c);
+    if (fly) { fly = null; want = cam.c; }
+    let w = z + Math.max(want - z, 60) * k;
+    if (k < 1) w = Math.max(w, Math.min(want, lo));
+    want = clamp(w, FAR + 60, farthest()); ax = x - cx; ay = y - cy; aim = k < 1 && (!tie || own(c)) ? c : null;
+    wake();
+  }
+  // A window the visitor is zooming in on slides wholly onto the screen as it nears its full size.
+  function keep(c, dt) {
+    pose(c); const n = ss(c.lim * 2.4, c.lim * 1.1, c.D), k = n * (1 - Math.exp(-dt / .12)), m = vw < 600 ? 12 : 20, top = 100;
+    const x = Math.max(0, m - c.X) - Math.max(0, c.X + c.W + m - vw), y = Math.max(0, top - c.Y) - Math.max(0, c.Y + c.H + m - vh);
+    if (tie) { cam.x -= x * k * c.D / F; return Math.abs(x) * n; }
+    cam.x -= x * k * c.D / F; cam.y -= y * k * c.D / F; return Math.hypot(x, y) * n;
+  }
+  // Moving along the line of sight through (ax, ay) keeps everything at that point of the screen in place.
+  function dollyTo(c) {
+    const d = c - cam.c, l = tie && tie.lift, s = c => F / Math.max(c - tie.z, 60);
+    cam.y += l ? l(s(c)) - l(s(cam.c)) : -ay * d / F; cam.x -= ax * d / F; cam.c = c;
+  }
+  // A flight to a point: its distance shrinks or grows evenly by ratio while it slides across the screen to (qx, qy).
+  function flyTo(p, d1, T, ease, qx = 0, qy = 0) {
+    vel.x = vel.y = 0; aim = null;
+    const d0 = cam.c - p.z;
+    fly = d0 < 120 ? { line: 1, x0: cam.x, y0: cam.y, c0: cam.c, x1: p.x - qx * d1 / F, y1: p.y - qy * d1 / F, c1: p.z + d1, t: 0, T, ease }
+      : { p, d0, d1, ox: (p.x - cam.x) * F / d0, oy: (p.y - cam.y) * F / d0, qx, qy, t: 0, T, ease };
+    wake();
+  }
+  // Straight to a place, evenly.
+  function glide(x, y, c, T, ease) {
+    vel.x = vel.y = 0; aim = null; fly = { line: 1, x0: cam.x, y0: cam.y, c0: cam.c, x1: x, y1: y, c1: c, t: 0, T, ease }; wake();
+  }
+  function home() {
+    loose("stay");
+    if (reduce) { fly = null; cam.x = cam.y = vel.x = vel.y = 0; cam.c = want = F; wake(); return; }
+    flyTo({ x: 0, y: 0, z: 0 }, F, .9, dolly);
+  }
+
+  // A critically damped spring: starts gently, settles without a swing, and can be turned round on the way.
+  function spring(m, w, dt) {
+    const a = m.v - m.t, q = m.d + w * a, k = Math.exp(-w * dt);
+    m.v = m.t + (a + q * dt) * k; m.d = (m.d - w * q * dt) * k;
+    if (Math.abs(m.v - m.t) < .0006 && Math.abs(m.d) < .006) { m.v = m.t; m.d = 0; }
+  }
+  /* One step of time: returns whether anything is still on its way. */
+  function step(dt) {
+    let busy = false;
+    const still = !fly && Math.abs(want - cam.c) < 14 && Math.hypot(vel.x, vel.y) < 90 && !(held && moved);
+    if (fly) {
+      fly.t += dt; const e = fly.ease(Math.min(1, fly.t / fly.T));
+      if (fly.line) { cam.x = mix(fly.x0, fly.x1, e); cam.y = mix(fly.y0, fly.y1, e); cam.c = mix(fly.c0, fly.c1, e); }
+      else {
+        const D = fly.d0 * Math.pow(fly.d1 / fly.d0, e);
+        cam.c = fly.p.z + D; cam.x = fly.p.x - mix(fly.ox, fly.qx, e) * D / F; cam.y = fly.p.y - mix(fly.oy, fly.qy, e) * D / F;
+      }
+      want = cam.c; if (fly.t >= fly.T) fly = null; busy = true;
+    } else {
+      if (cam.c !== want) { dollyTo(Math.abs(want - cam.c) < .25 ? want : to(cam.c, want, reduce ? .02 : .13, dt)); busy = true; }
+      if (aim && !held) { if (keep(aim, dt) > .4) busy = true; else if (cam.c === want) aim = null; }
+      if (vel.x || vel.y) {
+        cam.x += vel.x * dt; cam.y += vel.y * dt; const k = Math.exp(-dt / .32); vel.x *= k; vel.y *= k;
+        if (Math.hypot(vel.x, vel.y) < 3) vel.x = vel.y = 0; busy = true;
+      }
+      if (!held) {
+        const e = edge();
+        for (const [a, o] of [["x", e.ox], ["y", e.oy]]) if (Math.abs(cam[a] - o) > e[a] + .2) { cam[a] = to(cam[a], o + Math.sign(cam[a] - o) * e[a], .15, dt); vel[a] *= Math.exp(-dt / .06); busy = true; }
+      }
+    }
+    // The room leans a little towards the pointer, near windows more than far ones.
+    const lean = ptr.in && !reduce && !dive ? tie ? .3 : 1 : 0, lx = -(ptr.x - cx) / vw * 34 * lean, ly = -(ptr.y - cy) / vh * 24 * lean;
+    for (const [a, t] of [["x", lx], ["y", ly]]) if (Math.abs(look[a] - t) > .04) { look[a] = to(look[a], t, .32, dt); busy = true; } else look[a] = t;
+    if (tone.v !== tone.t || tone.d) { spring(tone, 9, dt); busy = true; turnWords(); }
+    if (Math.abs(dots - dotsT) > .004) { dots = to(dots, dotsT, .3, dt); busy = true; } else dots = dotsT;
+    if (Math.abs(veil - dotsT) > .004) { veil = to(veil, dotsT, .16, dt); busy = true; } else veil = dotsT;
+    let order = false;
+    for (const c of all) {
+      const m = c.m;
+      if (m.n != null) { busy = true; if (now >= m.at) { m.t = m.n; m.n = null; } }
+      // The way back to the wall is a little quicker.
+      if (m.v !== m.t || m.d) { spring(m, m.t ? 6.6 : 8, dt); busy = true; }
+      const z = c.z; if (travel(c, dt)) { busy = true; if (c.z !== z) order = true; }
+      if (c.e0) { const t = (now - c.e0) / 1.3; c.in = ss(0, .55, t); c.push = -620 * (1 - soft(clamp(t, 0, 1))); if (t >= 1) { c.e0 = 0; c.in = 1; c.push = 0; } busy = true; }
+      const mem = !!tie && c.tie === tie, kind = lit && lit.i === c.i, ut = hv === c && !dive && (still || keys) ? 1 : 0, gt = dive && dive !== c ? 1 : 0;
+      const lt = tie ? mem ? 1 : kind ? lit === c ? .66 : .36 : PALE : !lit || kind ? 1 : DIM, nt = mem ? c.on : kind ? 1 : 0;
+      const by = (a, t, tau) => { if (Math.abs(c[a] - t) > .004) { c[a] = to(c[a], t, tau, dt); busy = true; } else c[a] = t; };
+      by("own", nt, .1); by("lit", lt, tie ? lt > c.lit ? .16 : .11 : lt > c.lit ? .22 : .18); by("up", ut, .1); by("gone", gt, gt ? .11 : .2); by("hd", mem ? 1 : 0, .14);
+      // The bar's words: while a project is held its pictures carry their own names, and "Open" where the year would be.
+      const tt = mem ? c.nm : WORKS[c.i].t, wt = mem ? "Open" : String(WORKS[c.i].y);
+      if (c.ts === tt) by("tv", tie && !mem && !kind ? 0 : 1, .14); else if (c.tv > .03) { by("tv", 0, .06); busy = true; } else { c.ts = tt; busy = true; }
+      if (c.ws === wt) by("wd", mem && c === tie.c && !dive ? 1 : ut, .1); else if (c.wd > .03) { by("wd", 0, .05); busy = true; } else { c.ws = wt; busy = true; }
+      // The dot in a bar gives way to the ones in its sockets.
+      by("ds", mem && !c.rp ? 0 : 1, .07);
+      if (c.ex) { by("in", c.out ? 0 : 1, c.out ? .13 : .07); }
+      // What is said about it comes once its line is there, and goes first.
+      if (c.tag) { const t = mem && c.tag.t === tie && c.on && !dive ? 1 : 0; if (t && now < tie.t0 + .42) busy = true; else by("fo", t, t ? .13 : .045); if (!mem && !c.fo) untag(c); }
+      pose(c);
+    }
+    if (all.some(c => c.out && c.in < .01)) { all.forEach(c => { if (c.out && c.in < .01) untag(c); }); all = all.filter(c => !c.out || c.in >= .01); order = true; stack = stack.filter(c => all.includes(c)); }
+    if (order) order1();
+    if (wires(dt)) busy = true;
+    // Hover: the rest dims while the camera rests on something, after a short wait either way, so that crossing a gap
+    // does not flicker; on the move everything is lit.
+    if (!keys) { const c = ptr.in && !held && !dive && on ? over(ptr.x, ptr.y) : null; if (c !== hv) { hv = c; box.classList.toggle("over", !!c); } }
+    const on1 = still || keys ? hv : null;
+    if (lit !== on1) { busy = true; if (!litAt) litAt = now + (on1 ? lit ? 0 : .07 : .12); if (now >= litAt) { lit = on1; litAt = 0; } } else litAt = 0;
+    return busy;
+  }
+  // A window on its way to its place, in the room or in the project held: a spring each for across, up, depth and width.
+  function travel(c, dt) {
+    const g = c.gp || c.to, v = c.v, w = c.sw, k = Math.exp(-w * dt); let busy = false;
+    if (now < c.go) return true;
+    for (const a of ["x", "y", "z", "w"]) {
+      const d = c[a] - g[a]; if (!d && !v[a]) continue;
+      const n = v[a] + w * d, e = (d + n * dt) * k, u = (v[a] - w * n * dt) * k;
+      if (Math.abs(e) < .06 && Math.abs(u) < 1.5) { c[a] = g[a]; v[a] = 0; } else { c[a] = g[a] + e; v[a] = u; }
+      busy = true;
+    }
+    c.h = c.w / c.ar; return busy;
+  }
+  function frame(t) {
+    raf = 0; if (!shown) return;
+    const ms = Math.max(0, t - last); last = t; now = t / 1000;
+    dtl = Math.min(ms, 48) / 1000; const moving = step(dtl), busy = gx && pics() || moving;
+    rested = !moving; pace(ms, moving); talk(); draw(); linkUp();
+    if (flat) box.classList.toggle("mv", busy);
+    if (settle) { const s = settle; if (!busy) { settle = null; s(); } }
+    if (busy && shown) raf = requestAnimationFrame(frame); else { glint(); rest1(); }
+  }
+  function wake() { stir = performance.now(); if (shown && !raf) { last = performance.now() - 16; raf = requestAnimationFrame(frame); } }
+  // The lights on the windows go on while all else rests, about twenty pictures a second; after a minute and a half
+  // without a visitor's hand they stop as well.
+  let stir = 0, tick = 0, late = 0;
+  const lights = () => !!gx && !lost && !reduce && shown && !raf && performance.now() - stir < 9e4;
+  function glint() {
+    if (tick || !lights()) return; const w = res < 1 || late > 5 ? 120 : 34, t0 = performance.now();
+    // Pictures that keep coming late are too much for the device: then there are only a few.
+    tick = setTimeout(() => requestAnimationFrame(t => { tick = 0; if (!lights()) return; late = clamp(late + (performance.now() - t0 > w + 45 ? 1 : -.25), 0, 9); now = t / 1000; draw(); glint(); }), w);
+  }
+  let settle = null;
+  // A device that cannot keep up gets a coarser canvas on the move (res), once or twice, rather than a slow one, and
+  // stills in place of the loops; once it rests the canvas is drawn again as fine as the screen. If coarser makes no
+  // difference (a phone saving power draws every other frame anyway) it stays fine throughout.
+  let res = 1, lag = [], was = 0, paced = false, fine = true, rests = 0;
+  function pace(ms, moving) {
+    if (!gx) return;
+    if (!paced && moving && ms < 200 && lag.push(ms) === 30) {
+      const m = lag.sort((a, b) => a - b)[15]; lag = [];
+      if (was && m > was * .86) { res = 1; paced = true; loops(true); }
+      else if (m > 26 && res > .5) { was = m; res = res > .8 ? .75 : .5; loops(false); }
+      else was = 0;
+    }
+    if (moving) { clearTimeout(rests); rests = 0; fine = res === 1; }
+    else if (!fine && !rests) rests = setTimeout(() => { rests = 0; fine = true; wake(); }, 150);
+    size();
+  }
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 3, Math.sqrt(8.4e6 / (vw * vh))) * (fine ? 1 : res);
+    const w = Math.round(vw * dpr), h = Math.round(vh * dpr); if (gx && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
+  }
+  let typed = false;
+  addEventListener("keydown", e => { if (!e.ctrlKey && !e.metaKey && !e.altKey && /^(Tab|Enter|Arrow\w+| )$/.test(e.key)) typed = true; }, true); addEventListener("pointerdown", () => { typed = false; }, true);
+  // The real link lies on the window under the pointer or the keyboard, so it can be opened in a new tab as any other.
+  let laid = new Set();
+  function linkUp() {
+    box.classList.toggle("keys", typed); if (flat) return;
+    const f = document.activeElement, want = new Set([hv, f && f._c].filter(Boolean));
+    laid.forEach(c => { if (!want.has(c)) { c.el.classList.remove("at"); c.el.style.transform = c.el.style.width = c.el.style.height = ""; } });
+    want.forEach(c => { c.el.classList.add("at"); const s = c.el.style; s.transform = `translate(${c.X.toFixed(1)}px,${c.Y.toFixed(1)}px)`; s.width = c.W.toFixed(1) + "px"; s.height = c.H.toFixed(1) + "px"; });
+    laid = want;
+  }
+
+  /* The small light in each bar: it flashes now and then, once or twice in a row, each in its own time, on fast and out
+     slowly, and stays on while its project is pointed at. While a project is held it sits in the sockets, and the light
+     goes along the lines, from the picture clicked to the next ones, over and over; step: after how many lines. */
+  const rnd = n => { const a = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return a - Math.floor(a); }, burst = (f, a, b) => f < 0 ? 0 : ss(0, .1, f) * (1 - ss(a, b, f)), pulse = u => u < 0 ? 0 : ss(0, .14, u) * (1 - ss(.3, 1.5, u));
+  const flash = n => { if (reduce) return 0; const T = 1.7 + 2.1 * rnd(n), q = now % 900 / T + rnd(n + 7.3), k = Math.floor(q) % 97, f = (q - Math.floor(q)) * T, two = rnd(n + k * 2.3) > .6 ? 1 : 0; return rnd(n + k * 1.7) < .2 ? 0 : Math.max(two * burst(f, .1, .34), burst(f - .42 * two, .32, 1.35)); };
+  const LEN = .85, lap = () => { const t = now - (tie ? tie.run : 1e9); return t < 0 || dive || reduce ? -1 : t % (tie.steps * LEN + 2.6); };
+  const relay = c => { const t = lap(), q = t < 0 ? undefined : tie.step.get(c), u = t / LEN - q; return u >= 0 && u < 1.7 ? u : -1; };
+  const bright = c => Math.max(tie && !dive && c.tie === tie ? pulse(relay(c)) : 0, (1 - c.hd) * Math.max(flash(c.seed * 91), c.own));
+
+  /* Drawing: each window is one rectangle with its bar, title, light, picture, edge and shadow worked out per pixel. */
+  let gx = null, pw = null, pd = null, pl = null, pm = null, va = null, vl = null, lb = null, U = {}, V = {}, UL = {}, UM = {}, sheetT = null, rows = {}, tints = {}, flat = false, lost = false;
+  // Towards the top of the screen everything fades into the room, so that the header's words stay readable. uS: tone, strength, height, scale.
+  const VEIL = "\n  o.rgb = mix(o.rgb, vec3(uS.x) * o.a, uS.y * (1. - smoothstep(82., 126., (uS.z - gl_FragCoord.y) / uS.w)));";
+  const BOX = `
+const vec3 GLOW = vec3(.70, .85, 1.);
+float box(vec2 q, vec2 b, float r) { q = abs(q) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }`;
+  const VW = `#version 300 es
+uniform vec4 uR, uV; out vec2 p;
+void main() { p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * (uR.zw + 2. * uV.z) - uV.z; vec2 c = (uR.xy + p) / uV.xy * 2. - 1.; gl_Position = vec4(c.x, -c.y, 0., 1.); }`;
+  const FW = `#version 300 es
+precision highp float;
+in vec2 p; out vec4 o;
+uniform vec4 uR, uB, uC, uU, uT, uY, uK, uS, uV;
+uniform vec2 uF; uniform vec3 uO, uX, uN[4]; uniform float uL;
+uniform sampler2D tA, tB, tF;${BOX}
+float word(vec4 t, float x) {
+  vec2 q = vec2((p.x - x) / t.z, (p.y - uB.x * .5) / t.z);
+  float in1 = step(0., q.x) * step(q.x, t.y) * step(abs(q.y), 30.);
+  return textureLod(tF, vec2(q.x + 4. + step(t.x, 0.) * uF.x * .5, q.y + abs(t.x)) / uF, t.w).r * in1;
+}
+void main() {
+  vec2 h = uR.zw * .5; float bh = uB.x, pad = uB.w;
+  float n = -1e4; for (int i = 0; i < 4; i++) n = max(n, uN[i].z - length(p - uN[i].xy));
+  float d = max(box(p - h, h, uB.y), n), a = clamp(.5 - d, 0., 1.);
+  vec2 q = clamp(vec2(p.x / uR.z, (p.y - bh) / max(uR.w - bh, 1.)), 0., 1.), uv = uU.xy + q * uU.zw;
+  vec3 c = mix(texture(tA, uv, -.4).rgb, texture(tB, uv, -.4).rgb, uC.z);
+  float bar = clamp(bh - p.y + .5, 0., 1.) * step(.5, bh);
+  float r = bh * .215, dx = uR.z - bh * .555;
+  float yx = dx - r - pad * .75 - uY.y * uY.z + uX.z;
+  float end = mix(dx - r - pad * .5 + uX.z, yx - pad * .5, uC.w);
+  float fade = max(1., bh * .7 * smoothstep(-bh * .3, 0., pad + uX.y + uT.y * uT.z - end));
+  float t = word(uT, pad + uX.y) * clamp((end - p.x) / fade, 0., 1.) * uO.y + word(uY, yx) * uC.w * uO.z;
+  // The light: a small square, grey when dark, white when on, with a glow on the bar round it.
+  float there = step(.02, uX.x), l = box(p - vec2(dx, bh * .5), vec2(r * uX.x), .34 * r * uX.x), far = max(l, 0.) / bh;
+  vec3 k = mix(vec3(uK.x), GLOW, uL * there * (.68 * exp(-far * 8.) + .14 * exp(-far * 3.)));
+  k = mix(mix(k, vec3(.1), min(t, 1.)), mix(vec3(uO.x), vec3(1.), smoothstep(.06, .4, uL)), clamp(.5 - l, 0., 1.) * there);
+  c = mix(c, k, bar);
+  c -= uB.z * clamp(max(1.5, 1.1 * uK.y) + d, 0., 1.) * a;
+  float s = 1. - smoothstep(-uK.z * .3, uK.z, box(p - h - vec2(0., uK.z * .32), h - uK.z * .14, uB.y + uK.z * .3));
+  s = s * s * uK.w * clamp(-n / (3. * uK.y), 0., 1.);
+  o = vec4(mix(vec3(uS.x), c, uC.x) * a, a + (1. - a) * s) * uC.y;${VEIL}
+}`;
+  const VD = `#version 300 es
+uniform vec4 uG, uP, uV;
+void main() { int n = int(uG.z); vec2 w = (uG.xy + vec2(gl_VertexID % n, gl_VertexID / n)) * uG.w, q = uV.zw + (w - uP.xy) * uP.z;
+  vec2 c = q / uV.xy * 2. - 1.; gl_Position = vec4(c.x, -c.y, 0., 1.); gl_PointSize = uP.w + 1.; }`;
+  const FD = `#version 300 es
+precision highp float;
+out vec4 o; uniform vec4 uP, uS; uniform vec2 uM;
+void main() { float r = uP.w * .5, d = length(gl_PointCoord - .5) * (uP.w + 1.); o = vec4(vec3(uM.x), 1.) * clamp(r + .5 - d, 0., 1.) * uM.y;${VEIL} }`;
+  // The lines: strips along a path, q the distance across and along it; uL half the width, the tone, the strength, how far drawn.
+  const VL = `#version 300 es
+layout(location = 0) in vec4 aP; uniform vec4 uV; out vec2 q;
+void main() { q = aP.zw; vec2 c = aP.xy / uV.xy * 2. - 1.; gl_Position = vec4(c.x, -c.y, 0., 1.); }`;
+  const FL = `#version 300 es
+precision highp float;
+in vec2 q; out vec4 o; uniform vec4 uL, uS;
+void main() { o = vec4(vec3(uL.y), 1.) * clamp(uL.x + .5 - abs(q.x), 0., 1.) * clamp(uL.w - q.y + .5, 0., 1.) * uL.z;${VEIL} }`;
+  // Points and rings: uQ the middle, the radius and, for a ring, its width; uT tone and strength. uI: a light, how bright.
+  const VM = `#version 300 es
+uniform vec4 uQ, uV; uniform vec2 uI; out vec2 p;
+void main() { p = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * (uQ.z * (1. + 7. * uI.x) + uQ.w + 1.5); vec2 c = (uQ.xy + p) / uV.xy * 2. - 1.; gl_Position = vec4(c.x, -c.y, 0., 1.); }`;
+  const FM = `#version 300 es
+precision highp float;
+in vec2 p; out vec4 o; uniform vec4 uQ, uS; uniform vec2 uT, uI;${BOX}
+void main() {
+  if (uI.x > .5) { float r = uQ.z, l = box(p, vec2(r), .34 * r), m = clamp(.5 - l, 0., 1.), v = uI.y; float g = (1. - m) * v * (.6 * exp(-max(l, 0.) / (.8 * r)) + .4 * exp(-max(l, 0.) / (2. * r))); o = (vec4(mix(vec3(uT.x), vec3(1.), smoothstep(.06, .4, v)), 1.) * m + vec4(GLOW, 1.) * g) * uT.y;${VEIL} return; }
+  float d = length(p); o = vec4(vec3(uT.x), 1.) * (uQ.w > 0. ? clamp(uQ.w * .5 + .5 - abs(d - uQ.z), 0., 1.) : clamp(uQ.z + .5 - d, 0., 1.)) * uT.y;${VEIL} }`;
+  function start() {
+    if (gx || flat) return;
+    let g = null;
+    try { g = cv.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true }); } catch (e) {}
+    if (!g) { flatten(); return; }
+    try { gx = g; make(); } catch (e) { gx = null; flatten(); }
+  }
+  function make() {
+    const g = gx;
+    const prog = (v, f) => {
+      const p = g.createProgram();
+      [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]].forEach(([k, s]) => { const x = g.createShader(k); g.shaderSource(x, s); g.compileShader(x); g.attachShader(p, x); });
+      g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error("gl");
+      const u = {}; for (let n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); n--;) { const w = g.getActiveUniform(p, n).name; u[w] = g.getUniformLocation(p, w); }
+      return [p, u];
+    };
+    [pw, U] = prog(VW, FW); [pd, V] = prog(VD, FD); [pl, UL] = prog(VL, FL); [pm, UM] = prog(VM, FM);
+    va = g.createVertexArray(); vl = g.createVertexArray(); lb = g.createBuffer();
+    g.bindVertexArray(vl); g.bindBuffer(g.ARRAY_BUFFER, lb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0); g.bindVertexArray(va);
+    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+    g.useProgram(pw); g.uniform1i(U.tA, 0); g.uniform1i(U.tB, 1); g.uniform1i(U.tF, 2);
+    tints = {}; sheetT = null; [...cards, ...Object.values(kin).flat()].forEach(blank);
+    const type = `500 44px ${getComputedStyle(gl).fontFamily}`, f = document.fonts, had = f && f.check(type, "Ag");
+    words(); if (f && !had) f.load(type, "Ag").then(() => { if (gx && !lost) { words(); wake(); } }).catch(() => {});
+  }
+  const texture = (src, mips, w, h) => {
+    const g = gx, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t);
+    if (src instanceof Uint8Array) g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, src);
+    else g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, src);
+    if (mips) g.generateMipmap(g.TEXTURE_2D);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, mips ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    return t;
+  };
+  // The words of the bars, drawn once at every size from large to small, so that small ones are drawn small and stay clear.
+  // Titles and years come first, the names of single pictures a few rows at a time while nothing moves, or as they are needed.
+  const RH = 64, FS = 44, AW = 1024, LV = 5; let ink = null;
+  function words() {
+    const g = gx, fam = getComputedStyle(gl).fontFamily, first = [...cards.flatMap(c => [WORKS[c.i].t, String(WORKS[c.i].y)]), "Open"];
+    const set = [...new Set([...first, ...Object.values(NAMES).concat(Object.values(SHORT)).flatMap(s => s.split("/"))])].filter(Boolean), c = document.createElement("canvas"), q = c.getContext("2d", { willReadFrequently: true });
+    // Two to a row, but for the long ones; those in the second half of a row are marked by a negative place.
+    q.font = `500 ${FS}px ${fam}`; if ("letterSpacing" in q) q.letterSpacing = ".1px"; let half = 0; const at = [];
+    set.forEach(s => { const w = q.measureText(s).width; if (half && w <= AW / 2 - 24) { at[half - 1].push([s, AW / 2, w]); half = 0; } else { at.push([[s, 0, w]]); if (w <= AW / 2 - 24) half = at.length; } });
+    if (sheetT) g.deleteTexture(sheetT.t);
+    const t = g.createTexture(), h = Math.ceil(at.length / 2) * 2 * RH; rows = {}; g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, LV, g.R8, AW, h);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    at.forEach((r, n) => r.forEach(([s, x, w]) => { rows[s] = [(n * RH + RH / 2) * (x ? -1 : 1), Math.min(AW - 8, w + 2)]; }));
+    sheetT = { t, w: AW, h }; ink = { c, q, fam, at, left: new Set(at.keys()) }; first.concat(tie ? tie.mem.map(c => c.nm) : []).forEach(write);
+  }
+  const write = s => { if (ink && rows[s]) row((Math.abs(rows[s][0]) - RH / 2) / RH); };
+  function row(n) {
+    if (!ink.left.delete(n)) return; const g = gx, { c, q, fam, at } = ink;
+    g.bindTexture(g.TEXTURE_2D, sheetT.t); g.pixelStorei(g.UNPACK_ALIGNMENT, 1);
+    for (let l = 0; l < LV; l++) {
+      const k = 1 / 2 ** l, w = c.width = AW * k, h = c.height = RH * k;
+      q.fillStyle = "#000"; q.fillRect(0, 0, w, h); q.fillStyle = "#fff"; q.textBaseline = "alphabetic";
+      q.font = `500 ${FS * k}px ${fam}`; if ("letterSpacing" in q) q.letterSpacing = `${.1 * k}px`; if ("textRendering" in q) q.textRendering = "geometricPrecision";
+      at[n].forEach(([s, x]) => q.fillText(s, (x + 4) * k, (RH / 2 + FS * .355) * k));
+      const d = q.getImageData(0, 0, w, h).data, one = new Uint8Array(w * h); for (let j = 0; j < one.length; j++) one[j] = d[j * 4];
+      g.texSubImage2D(g.TEXTURE_2D, l, 0, n * h, w, h, g.RED, g.UNSIGNED_BYTE, one);
+    }
+    g.pixelStorei(g.UNPACK_ALIGNMENT, 4); if (!ink.left.size) ink = null;
+  }
+  let inking = 0;
+  function rest1() { if (ink && !inking) inking = setTimeout(() => { inking = 0; if (!gx || lost || !shown || raf) return; for (let n = 0; ink && n < 3; n++) row(ink.left.values().next().value); rest1(); }, 50); }
+  function draw() {
+    if (flat) { drawFlat(); return; }
+    if (!gx || lost) return;
+    const g = gx, w = cv.width, h = cv.height, R = w / vw, S = [tone.v, .94 * veil, h, R];
+    g.viewport(0, 0, w, h); g.clearColor(tone.v, tone.v, tone.v, 1); g.clear(g.COLOR_BUFFER_BIT);
+    if (dots > .004) {
+      const D = cam.c - WALL, s = F / D, gap = 31, x0 = cam.x + look.x - cx / s, y0 = cam.y + look.y - cy / s;
+      const i0 = Math.floor(x0 / gap), j0 = Math.floor(y0 / gap), nx = Math.ceil(vw / s / gap) + 2, ny = Math.ceil(vh / s / gap) + 2;
+      g.useProgram(pd); g.uniform4f(V.uG, i0, j0, nx, gap); g.uniform4f(V.uP, cam.x + look.x, cam.y + look.y, s * R, 1.35 * Math.pow(s / .61, .5) * R);
+      g.uniform4f(V.uV, w, h, cx * R, cy * R); g.uniform2f(V.uM, Math.max(0, tone.v - .2), dots); g.uniform4f(V.uS, ...S); g.drawArrays(g.POINTS, 0, nx * ny);
+    }
+    g.useProgram(pw); g.uniform2f(U.uF, sheetT.w, sheetT.h); g.uniform4f(U.uS, ...S);
+    g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, sheetT.t);
+    // The lines lie under the pictures they join and over everything else.
+    let cut = -1; if (links.length) for (cut = stack.length; cut && links.some(l => l.a === stack[cut - 1] || l.b === stack[cut - 1]);) cut--;
+    for (let n = 0; n < stack.length; n++) {
+      const c = stack[n]; if (n === cut) { lay(w, h, R, S); g.useProgram(pw); }
+      if (!c.vis) continue;
+      const b = c.B * R, bl = Math.max(1, 30 * Math.pow(F / c.D, .7) * R), a = rows[c.ts], y = rows[c.ws], fs = c.B * .52 * R / FS;
+      const lod = Math.max(0, Math.log2(1 / Math.max(fs, 1e-4)) - .4);
+      g.uniform4f(U.uR, c.X * R, c.Y * R, c.W * R, c.H * R); g.uniform4f(U.uV, w, h, c.sh ? bl * 1.3 : 1, 0);
+      socks.fill(-1e4); for (let k = 0; k < c.np; k++) { const q = c.ports[k]; socks[k * 3] = q[0] * R; socks[k * 3 + 1] = q[1] * R; socks[k * 3 + 2] = SOCK * c.B * q[2] * R; } g.uniform3fv(U["uN[0]"], socks);
+      g.uniform3f(U.uX, c.rn > 0 ? 0 : c.ds, .2 * b * c.ln, .47 * b * Math.max(c.rn, 1 - c.ds)); g.uniform1f(U.uL, bright(c));
+      g.uniform4f(U.uB, b, c.R * R, .08 * c.sh, b * .4); g.uniform3f(U.uO, .77, c.tv, c.ws === "Open" ? .9 : .62); g.uniform4f(U.uC, c.L, c.A, c.ty ? c.tk : 0, c.wd); g.uniform4f(U.uU, ...c.uv);
+      g.uniform4f(U.uT, a[0], a[1], fs, lod); g.uniform4f(U.uY, y[0], y[1], fs, lod); g.uniform4f(U.uK, mix(.945, .905, c.up), R, bl, .17 * c.sh * c.L);
+      g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, c.tx || tint(c)); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, c.ty || c.tx || tint(c));
+      g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+    }
+    if (cut === stack.length) lay(w, h, R, S);
+    if (links.length || rings.length) plugs(w, h, R, S);
+  }
+  // Until its picture arrives a window holds the picture's own average colour, a picture not listed here that of its project.
+  const MEAN = {
+    "ug6p/form-11": "847665", "ug6p/cliff-11": "403a33", "wind/tool": "231f1e", "reliquary/forest": "24211b", "mycelium/factory-model": "282728",
+    "specimen/whole": "c5c8d6", "respace/live-wall": "484a47", "ug6p/form-12": "382d23", "omii/v2-street": "483d34", "choga/norbu-r02": "817e7a",
+    "mycelium/r-entrance": "2b2728", "specimen/bend": "7c7a84", "ug6p/form-13": "6a5c4f", "wind/smoke-aperture": "997e68", "omii/v2-module": "8d8f96",
+    "choga/norbu-r01": "3b2f23", "perception/street3-gaze": "d4d8d8", "respace/live-analysis": "272825", "ug6p/form-16": "5c5753",
+    "omii/v2-battery": "808186", "omii/plan-view": "cccccc", "choga/zlaba-r01": "958c88", "wind/smoke-close": "7f807b", "wind/exploded": "171718",
+    "ug6/U03": "32302f", "ug6p/cliff-13": "554f49", "ug6/U04": "45433d", "reliquary/detail": "574f4b", "perception/room-gaze": "242723",
+    "perception/street3-full": "c9c9c9", "mycelium/r-kiln": "150b09", "mycelium/r-lab": "1d1310", "specimen/closed": "9195a2",
+    "specimen/tentacle": "a1a3b3", "respace/sheet": "8d9396", "respace/beside": "373732"
+  };
+  const mean = c => MEAN[c.f] || (TINT[WORKS[c.i].code] || "#ececec").slice(1);
+  const socks = new Float32Array(12), tint = c => { const k = mean(c); if (!tints[k]) { const n = parseInt(k, 16); tints[k] = texture(new Uint8Array([n >> 16, n >> 8 & 255, n & 255, 255]), false, 1, 1); } return tints[k]; };
+  const blank = c => { c.tier = c.ask = -1; c.lo = c.hi = c.vt = c.tx = c.ty = null; c.tk = 1; };
+  const free = c => { if (gx) [c.lo, c.hi, c.vt].forEach(t => t && gx.deleteTexture(t)); blank(c); };
+
+  /* Pictures: the wall's small copies first; a window that grows past its copy gets a larger one, faded in over it,
+     and gives it back once it has been small for a while. The two loops play on their windows as they do on the wall. */
+  const wide = (c, t) => t === 0 ? Math.min(c.iw, 640) : t === 1 ? (hasSmall(c.iw) ? SMALL : c.iw) : Math.min(c.iw, 2048);
+  const file = (c, t) => t === 0 ? `img/gallery/${c.f.replace(/\//g, "-")}.jpg` : `img/${c.f}${t === 1 && hasSmall(c.iw) ? "-" + SMALL : ""}.jpg`;
+  const got = [];
+  async function load(c, t) {
+    c.ask = t; const s = sig; let b;
+    try {
+      try {
+        const r = await fetch(file(c, t)); if (!r.ok) throw new Error(r.status);
+        const d = await r.blob();
+        b = t === 2 && c.iw > 2048 ? await createImageBitmap(d, { resizeWidth: 2048, resizeHeight: Math.round(2048 * c.ih / c.iw), resizeQuality: "high" }) : await createImageBitmap(d);
+      } catch (e) { b = new Image(); b.src = file(c, t); await b.decode(); }
+    } catch (e) { return; }
+    if (s !== sig) { b.close?.(); return; }
+    got.push({ c, t, b }); wake(); if (!shown) take(1);
+  }
+  const calm = () => !fly && Math.abs(want - cam.c) < 60 && Math.hypot(vel.x, vel.y) < 300 && !(held && moved);
+  let heavy = 0;
+  function take(n) {
+    if (!gx || lost) return;
+    const rest = calm();
+    for (let k = 0; k < got.length && n > 0; k++) {
+      const { c, t, b } = got[k]; if (t > 0 && shown && !rest) continue;
+      got.splice(k--, 1); n--;
+      let x; try { x = texture(b, true); } catch (e) { flatten(); return; }
+      b.close?.();
+      if (t === 0) { c.lo = x; if (!c.tx) { if (shown) { c.ty = x; c.tk = 0; } else c.tx = x; } }
+      else { const old = c.hi; if (c.ty && c.ty !== c.vt) c.tx = c.ty === old ? c.lo : c.ty; c.hi = x; c.ty = x; c.tk = 0; if (old) { if (c.tx === old) c.tx = c.lo; gx.deleteTexture(old); } }
+      c.tier = Math.max(c.tier, t);
+    }
+  }
+  function pics() {
+    let busy = false, one = calm() && !cards.some(c => c.m.d) ? 1 : 0; take(m0() ? 3 : 1);
+    for (const c of all) {
+      // A loop's next picture, one window at a time and only while the camera rests; a device slow at it keeps a still.
+      if (one && c.vid && c.fresh && c.vis && c.vid.readyState >= 2) {
+        c.fresh = false; one = 0; const t = performance.now();
+        try {
+          if (!c.vt) { c.vt = texture(c.vid, true); c.ty = c.vt; c.tk = 0; }
+          else { const g = gx; g.bindTexture(g.TEXTURE_2D, c.vt); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, c.vid); g.generateMipmap(g.TEXTURE_2D); }
+          if (performance.now() - t > 9 && ++heavy > 5) loops(false);
+        } catch (e) { c.vid = null; }
+      }
+      if (c.ty) { c.tk = Math.min(1, c.tk + dtl / .32); if (c.tk >= 1) { c.tx = c.ty; c.ty = null; } busy = true; }
+      if (c.vt || c.tier < 0) continue;
+      const px = c.vis && c.A > .3 ? c.W * dpr / c.uv[2] : 0;
+      let t = 0; while (t < 2 && px > wide(c, t) * 1.12 && wide(c, t + 1) > wide(c, t) * 1.1) t++;
+      if (t > c.ask) load(c, t);
+      if (c.hi && !c.ty && px < wide(c, 0) * .9) { if (!c.rest) c.rest = now; else if (now - c.rest > 5) { gx.deleteTexture(c.hi); c.hi = null; c.tx = c.lo; c.tier = c.ask = 0; c.rest = 0; } } else c.rest = 0;
+    }
+    return busy || got.some(q => q.t === 0);
+  }
+  const m0 = () => cards.some(c => !c.lo);
+  // Everything a first look needs, made while the visitor is still on their way to it.
+  function warm() { idle(); start(); if (gx) cards.forEach(c => { if (c.ask < 0) load(c, 0); }); }
+  // Where everything stands, worked out while there is time.
+  const idle = go => { if (shown) return; build(); fit(); if (go) start(); };
+  function loops(play) {
+    cards.forEach(c => {
+      const v = c.vid; if (!v) return; const tok = c.vk = (c.vk || 0) + 1;
+      if (!play || heavy > 5 || res < 1) { v.pause(); return; }
+      glVio?.unobserve(v); v.preload = "auto"; v.play().catch(() => {});
+      const tick = () => { if (tok !== c.vk || !shown) return; c.fresh = true; wake(); next(); };
+      const next = () => v.requestVideoFrameCallback ? v.requestVideoFrameCallback(tick) : setTimeout(tick, 84);
+      next();
+    });
+  }
+
+  /* Without WebGL: each link is its own window. */
+  function flatten() { flat = true; gx = null; cv.hidden = true; box.classList.add("flat"); flatCards(); if (shown) { fit(); wake(); } }
+  function flatCards() {
+    cards.forEach(c => {
+      const [u, v, du, dv] = c.uv;
+      c.el.innerHTML = `<span class="wb"><span>${esc(WORKS[c.i].t)}</span></span><span class="wi" style="background:#${mean(c)}"><img src="${file(c, 0)}" alt="" draggable="false" style="width:${100 / du}%;height:${100 / dv}%;left:${-u / du * 100}%;top:${-v / dv * 100}%"></span>`;
+      c.el.classList.add("at"); c.im = c.el.querySelector("img"); c.big = false;
+    });
+  }
+  function drawFlat() {
+    cards.forEach(c => {
+      const s = c.el.style, k = c.W / c.w;
+      if (c.fw !== c.w) { c.fw = c.w; s.width = c.w + "px"; s.height = c.h + BAR + "px"; s.setProperty("--bar", BAR + "px"); }
+      s.visibility = c.vis ? "" : "hidden"; if (!c.vis) return;
+      s.transform = `translate3d(${c.X.toFixed(2)}px,${c.Y.toFixed(2)}px,0) scale(${k.toFixed(4)})`; s.opacity = c.A.toFixed(3); s.setProperty("--off", (1 - c.L).toFixed(3));
+      if (!c.big && c.W * devicePixelRatio > 760) { c.big = true; const n = new Image(); n.src = file(c, 1); n.decode().then(() => { c.im.src = n.src; }).catch(() => {}); }
+    });
+  }
+
+  /* Hands: drag across with one finger or the mouse, pinch or scroll to go through, click or tap to open. */
+  const pts = new Map(); let held = null, moved = false, pinched = null;
+  const mid = () => { const a = [...pts.values()], b = a[1] || a[0]; return { x: (a[0].x + b.x) / 2, y: (a[0].y + b.y) / 2, r: a[1] ? Math.max(20, Math.hypot(a[0].x - b.x, a[0].y - b.y)) : 0 }; };
+  function grab(e) {
+    const p = mid(), c = hit(p.x, p.y);
+    aim = null; held = { c, x: p.x, y: p.y, r: p.r, x0: p.x, y0: p.y, z: deep(c), lo: nearest(c), slack: e && e.pointerType === "touch" ? 9 : 4, log: [] };
+    fly = null; want = cam.c; vel.x = vel.y = 0; wake();
+  }
+  box.addEventListener("pointerdown", e => {
+    if (!on && finish) { finish(); return; }
+    if (!on || dive || e.button > 0 || pts.size > 1) return;
+    keys = false; if (!pts.size) moved = false;
+    if (e.pointerType !== "touch") { ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true; }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size > 1) { moved = true; try { box.setPointerCapture(e.pointerId); } catch (x) {} }
+    grab(e);
+  });
+  box.addEventListener("pointermove", e => {
+    if (!on) return;
+    if (e.pointerType !== "touch") { if (ptr.x === e.clientX && ptr.y === e.clientY && ptr.in) return; ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true; keys = false; wake(); }
+    const p = pts.get(e.pointerId); if (!p || !held) return;
+    p.x = e.clientX; p.y = e.clientY; const m = mid();
+    if (!moved) {
+      if (Math.hypot(m.x - held.x0, m.y - held.y0) < held.slack) return;
+      moved = true; pts.forEach((v, id) => { try { box.setPointerCapture(id); } catch (x) {} }); held.x = m.x; held.y = m.y;
+    }
+    box.classList.add("drag");
+    const k = Math.max(cam.c - held.z, 80) / F, dx = -(m.x - held.x) * k, dy = -(m.y - held.y) * k; pan(dx, dy);
+    if (m.r && held.r) {
+      const D = Math.max(cam.c - held.z, 60) * held.r / m.r; ax = m.x - cx; ay = m.y - cy;
+      let c = held.z + D; if (c < cam.c) c = Math.max(c, Math.min(cam.c, held.lo));
+      // Past its smallest a held project gives a little, and comes back when the fingers leave.
+      const hi = farthest(); if (tie && c > hi) c = c < cam.c ? c : cam.c + (c - cam.c) * .25;
+      dollyTo(want = clamp(c, FAR + 60, tie ? hi * 1.2 : hi)); pinched = held.c;
+    }
+    held.x = m.x; held.y = m.y; held.r = m.r;
+    const t = e.timeStamp; held.log.push([t, dx, dy]); while (held.log.length > 1 && t - held.log[0][0] > 90) held.log.shift();
+    wake();
+  });
+  const drop = e => {
+    if (!pts.delete(e.pointerId)) return;
+    if (pts.size) { const was = moved; grab(e); moved = was; return; }
+    const h = held; held = null; box.classList.remove("drag"); if (!h) return;
+    if (tie) { want = Math.min(want, farthest()); ax = ay = 0; }
+    if (pinched && pinched.vis && pinched.D < pinched.lim * 1.7) { aim = pinched; pinched = null; wake(); return; }
+    pinched = null;
+    if (moved && e.type === "pointerup" && !reduce && h.log.length > 1) {
+      const t = Math.max(e.timeStamp - h.log[0][0], 16) / 1000, sx = h.log.slice(1).reduce((n, q) => n + q[1], 0), sy = h.log.slice(1).reduce((n, q) => n + q[2], 0);
+      if (e.timeStamp - h.log[h.log.length - 1][0] < 60) { vel.x = clamp(sx / t, -6000, 6000); vel.y = clamp(sy / t, -6000, 6000); }
+    }
+    wake();
+  };
+  box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", drop);
+  box.addEventListener("pointerleave", e => { if (e.pointerType !== "touch" && !held) { ptr.in = false; wake(); } });
+  box.addEventListener("dragstart", e => e.preventDefault());
+  box.addEventListener("click", e => {
+    if (moved) { moved = false; e.preventDefault(); return; }
+    if (!plain(e)) return;
+    const c = tie && e.target.closest(".gs-t") ? tie.c : (e.target.closest("a") || {})._c || hit(e.clientX, e.clientY);
+    if (c || e.target.closest("a")) e.preventDefault();
+    if (!on || dive) return;
+    if (flat) { if (c) go(c); return; }
+    // The window may have moved from under a second quick click: that still means the same one.
+    if (tie && performance.now() / 1000 - tie.t0 < .6 && tie.px && Math.hypot(e.clientX - tie.px, e.clientY - tie.py) < 14) { go(tie.c); return; }
+    if (c && tie && c.tie === tie) go(c);
+    else if (c) hold(c, "", e.clientX, e.clientY);
+    else loose("back");
+  });
+  // A wheel or two fingers up and down go through the room, sideways across it; a pinch on a trackpad goes through too.
+  const wheel = e => {
+    if (!on && finish) { finish(); gl.scrollTop += e.deltaY; return; }
+    e.preventDefault(); if (!on || dive) return;
+    const u = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? vh : 1, dx = e.deltaX * u, dy = e.deltaY * u;
+    // With shift held it goes along a line that is longer than the screen.
+    if (tie && tie.long && e.shiftKey) { fly = aim = null; pan((dx || dy) * (cam.c - tie.z) / F, 0); wake(); return; }
+    if (dx && Math.abs(dx) > Math.abs(dy) * .6 && !e.ctrlKey && !e.shiftKey) { fly = aim = null; pan(dx * (tie ? cam.c - tie.z : cam.c + 260) / F, 0); wake(); }
+    const d = e.shiftKey && !dy ? dx : dy; if (d && (e.ctrlKey || Math.abs(d) >= Math.abs(dx) * .6 || e.shiftKey)) zoom(e.clientX, e.clientY, Math.exp(clamp(d, -240, 240) * (e.ctrlKey ? .009 : .00115)));
+  };
+  let gs0 = 1;
+  const pinch0 = e => { e.preventDefault(); gs0 = 1; }, pinch = e => { e.preventDefault(); if (!on || dive || pts.size) return; zoom(e.clientX, e.clientY, clamp(gs0 / e.scale, .5, 2)); gs0 = e.scale; };
+  function ears(add) {
+    const f = add ? "addEventListener" : "removeEventListener", o = { passive: false };
+    gl[f]("wheel", wheel, o); gl[f]("gesturestart", pinch0, o); gl[f]("gesturechange", pinch, o);
+  }
+  gl.addEventListener("keydown", e => {
+    if (!on || dive || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "Escape" && tie) { loose("back"); e.stopPropagation(); return; }
+    if (e.key === "Tab" || e.key === "Enter") { keys = true; return; }
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], k = (tie ? cam.c - tie.z : cam.c + 260) / F;
+    if (d) { e.preventDefault(); fly = aim = null; if (reduce) pan(d[0] * 160 * k, d[1] * 160 * k); else { vel.x = clamp(vel.x + d[0] * 560 * k, -2400, 2400); vel.y = clamp(vel.y + d[1] * 560 * k, -2400, 2400); } wake(); }
+    else if (e.key === "+" || e.key === "=") zoom(cx, cy, .74); else if (e.key === "-" || e.key === "_") zoom(cx, cy, 1.35);
+    // 0: a held project to the size it came in, otherwise to the middle of the room.
+    else if (e.key === "0") { if (tie && Math.abs(want - tie.cam.c) + Math.hypot(cam.x - tie.cam.x, cam.y - tie.cam.y) > 8) { if (reduce) { cam.x = tie.cam.x; cam.y = tie.cam.y; cam.c = want = tie.cam.c; wake(); } else glide(tie.cam.x, tie.cam.y, tie.cam.c, .7, dolly); } else home(); }
+  });
+  // Tab goes from window to window and the camera follows.
+  box.addEventListener("focusin", e => {
+    const c = e.target._c; if (!c || !keys || !on) return;
+    hv = c; if (tie) { wake(); return; }
+    const D = clamp(cam.c - c.z, c.lim * 1.3, c.lim * 2.1);
+    if (reduce) { cam.c = want = c.z + D; cam.x = c.x; cam.y = c.y; wake(); } else flyTo(c, D, .7, dolly);
+  });
+  box.addEventListener("focusout", e => { if (keys && !box.contains(e.relatedTarget)) { hv = null; wake(); } });
+
+  /* Going up to a window opens its project: the rest falls away, the page comes in over it. Closing the project
+     steps back from the same window to where the visitor stood. */
+  function go(c) {
+    saved = { x: cam.x, y: cam.y, c: want, tie: tie && { k: tie.c.k, back: tie.back, cam: tie.cam, at: tie.at } }; hv = null; parted = true;
+    if (reduce) { leave(c); return; }
+    dive = c; gl.classList.add("gs-go"); box.classList.add("dim"); dotsT = 0; if (tie) { quiet(tie); links.forEach(l => { l.out = l.out || now; }); }
+    flyTo(c, c.lim * 1.02, .62, dolly, 0, vh / 2 - cy);
+    setTimeout(() => { if (dive === c && !gl.hidden && on) leave(c); }, 430);
+  }
+  function leave(c) {
+    glLast = String(c.k); sheet.classList.toggle("gs-in", !flat && !reduce);
+    closeGallery(true, true); openSheet(c.i, c.a || cards.find(q => q.i === c.i).a);
+  }
+
+  /* Coming and going */
+  function walls() {
+    const R = devicePixelRatio || 1, n = v => Math.round(v * R) / R;
+    cards.forEach(c => { const r = c.a.querySelector(".im").getBoundingClientRect(), l = n(r.left), t = n(r.top), w = n(r.right) - l, h = n(r.bottom) - t; c.from = { x: l + w / 2, y: t + h / 2, w, h }; });
+  }
+  const wave = (c, most) => clamp(Math.hypot(c.from.x - vw * .3, c.from.y - 90) / Math.hypot(vw, vh), 0, 1) * most;
+  function stage() {
+    const bar = gl.offsetWidth - gl.clientWidth;
+    on = shown = true; dive = null; settle = finish = null; ears(false); ears(true); pts.clear(); held = null; ptr.in = false; keys = false; hv = lit = null;
+    gl.classList.add("sp"); gl.classList.remove("gs-go", "gs-hand"); box.classList.remove("dim", "drag", "over"); gl.style.paddingRight = bar ? bar + "px" : "";
+    box.hidden = false; cv.hidden = flat; glWall.inert = true; dotsT = tone.t = 1; now = performance.now() / 1000;
+  }
+  // finish: puts the grid back at once, while the pictures are still on their way to it.
+  let turn = 0, finish = null;
+  // how: "wall" from the grid, "enter" as the gallery opens, "back" from a project, "still" just as it was left.
+  async function open(how) {
+    const me = ++turn;
+    if (how === "wall" && shown) { stage(); fit(true); cards.forEach(c => { c.m.n = 1; c.m.at = now; }); loops(true); wake(); return; }
+    warm();
+    if (how === "wall" && !flat && !reduce) {
+      // Wait a moment for the pictures in view, so that they leave the wall as themselves.
+      walls(); const inView = cards.filter(c => c.from.y - c.from.h / 2 < innerHeight && c.from.y + c.from.h / 2 > 0), t0 = performance.now();
+      while (inView.some(c => !c.lo) && performance.now() - t0 < 700 && !flat) { await new Promise(r => setTimeout(r, 16)); take(4); if (me !== turn || gl.hidden) return; }
+      take(24);
+    }
+    rvGal?.disconnect(); glWall.querySelectorAll(".rv").forEach(a => a.classList.remove("rv"));
+    if (how === "wall") walls();
+    stage(); fit();
+    tone.v = how === "wall" && !flat && !reduce ? 0 : 1; tone.d = 0; day = null; turnWords();
+    // A project that was held when it was opened is held again.
+    const kept = (how === "back" || how === "still") && saved && saved.tie && !flat && cards.concat(...Object.values(kin)).find(c => c.k === saved.tie.k);
+    if (kept) { cards.forEach(c => { c.m = { v: 1, d: 0, t: 1, n: null, at: 0 }; }); hold(kept, how === "back" && !reduce ? "back" : "still"); }
+    if (how === "back" && saved && !flat && !reduce) {
+      cards.forEach(c => { c.m = { v: 1, d: 0, t: 1, n: null, at: 0 }; c.e0 = 0; c.in = 1; c.push = 0; });
+      const c = all.find(c => String(c.k) === glLast);
+      if (c) { cam.c = want = c.z + c.lim * 1.02; cam.x = c.x; cam.y = c.y - (vh / 2 - cy) * (cam.c - c.z) / F; all.forEach(q => { q.gone = q === c ? 0 : 1; }); dots = 0;
+        const D = saved.c - c.z, k = F / Math.max(D, 120); flyTo(c, Math.max(D, 120), .95, dolly, (c.x - saved.x) * k, (c.y - saved.y) * k); }
+    } else {
+      const left = how === "still" || how === "back", s = left && saved || { x: 0, y: 0, c: F }; fly = null; vel.x = vel.y = look.x = look.y = 0; cam.x = s.x; cam.y = s.y; cam.c = want = s.c;
+      const still = left || reduce, wall = how === "wall" && !flat && !still;
+      dots = still ? 1 : 0;
+      cards.forEach(c => {
+        c.gone = 0; c.up = 0; c.in = 1; c.push = 0; c.e0 = 0; if (!kept) { c.lit = 1; c.own = 0; }
+        c.m = wall ? { v: 0, d: 0, t: 0, n: 1, at: now + wave(c, .26) } : { v: 1, d: 0, t: 1, n: null, at: 0 };
+        // Out of the white, the middle first.
+        if (!still && !wall) { c.in = 0; c.push = -620; c.e0 = now + (how === "enter" ? .16 : 0) + .4 * Math.hypot(c.x / room.W, c.y / room.H) + .08 * (c.k % 3); }
+      });
+    }
+    veil = dots; loops(true); step(0); talk(); if (gx) { pics(); draw(); } else drawFlat(); linkUp(); wake();
+  }
+  function hide() {
+    on = shown = false; settle = finish = null; cancelAnimationFrame(raf); raf = 0; ears(false); dive = null; fly = null; loops(false); loose("now");
+    gl.classList.remove("sp", "gs-go", "gs-hand"); gl.style.paddingRight = ""; box.hidden = true; cv.hidden = true; glWall.inert = false;
+  }
+  // Back to the grid: the pictures return to their places on the wall, which is shown again once they are there.
+  function shut(quick) {
+    turn++; if (!shown) { glTone(false); return; }
+    const me = turn, end = () => { hide(); glTone(false); if (!gl.hidden) glWall.querySelectorAll("video").forEach(v => { glVio?.unobserve(v); glVio?.observe(v); }); };
+    if (quick || flat || reduce) { end(); return; }
+    finish = end;
+    on = false; hv = null; held = null; pts.clear(); box.classList.add("dim"); box.classList.remove("over", "drag"); dotsT = tone.t = 0; fly = null; want = cam.c; vel.x = vel.y = 0;
+    now = performance.now() / 1000; walls();
+    loose("wall"); cards.forEach(c => { c.e0 = 0; c.in = 1; c.push = 0; c.m.n = 0; c.m.at = now + wave(c, .2); });
+    // The wall shows over the canvas first and takes its place when its own pictures are ready, so that none blinks.
+    settle = () => {
+      gl.classList.add("gs-hand");
+      const near = [...glWall.querySelectorAll("a:not(.gone) img")].filter(im => { const q = im.getBoundingClientRect(); return q.width && q.bottom > 0 && q.top < vh; });
+      Promise.race([Promise.allSettled(near.map(im => im.decode())), new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(() => { if (me === turn) end(); }));
+    };
+    wake();
+  }
+  // The gallery is closing: at once, or, on the way to a project, once its page has covered the room.
+  function close(under) {
+    turn++; if (!shown) return;
+    if (on && !dive && !parted) saved = tie ? { ...tie.back } : { x: cam.x, y: cam.y, c: want };
+    parted = false;
+    if (under && dive && !flat) { on = false; ears(false); loops(false); box.hidden = true; const me = turn; setTimeout(() => { sheet.classList.remove("gs-in"); if (me === turn) hide(); }, 560); }
+    else hide();
+  }
+  cv.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; setTimeout(() => { if (lost) flatten(); }, 3000); });
+  cv.addEventListener("webglcontextrestored", () => { lost = false; if (flat) return; try { make(); all.forEach(c => load(c, 0)); wake(); } catch (e) { flatten(); } });
+  addEventListener("resize", () => { if (shown) { fit(on && !reduce); if (!on) walls(); wake(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && shown) { loops(true); wake(); } });
+
+  /* Holding a project: its pictures come together in front of the room and a line joins them, socket to socket. mem is the
+     group with the window clicked first, cam where the camera stands for it, back where it stood before, z the depth of
+     the group, at where on the screen the window was clicked, box how far the group reaches. */
+  // More of a project's pictures, from its own page, for the ones with few on the wall; they come out from behind the window.
+  const KIN = { CLF: ["ug6/U03", "ug6p/cliff-13", "ug6/U04"], RLQ: ["reliquary/detail"], PRC: ["perception/room-gaze", "perception/street3-full"],
+    MYC: ["mycelium/r-kiln", "mycelium/r-lab"], SPC: ["specimen/closed", "specimen/tentacle"], RSP: ["respace/sheet", "respace/beside"] };
+  // What each picture is called while its project is held; after each stroke, what it is called in a window too narrow for that.
+  const NAMES = {
+    "ug6p/form-11": "Arrival", "ug6p/form-12": "Slatted canopy/Canopy", "ug6p/form-13": "Wind tunnel roof/Roof", "ug6p/form-16": "Dune in July/Dune",
+    "ug6p/cliff-11": "The Cliff Centre/Centre", "ug6/U03": "Wind dam", "ug6p/cliff-13": "Cliff cart", "ug6/U04": "Guest room",
+    "wind/tool": "Aerodynamic tool/The tool", "wind/smoke-aperture": "Aperture", "wind/smoke-close": "Smoke on timber/Smoke", "wind/exploded": "From above//Above",
+    "omii/v2-street": "In the street/Street", "omii/v2-module": "Shoulder module/Shoulder", "omii/v2-battery": "Battery module/Battery", "omii/plan-view": "Plan view//Plan",
+    "choga/norbu-r02": "NORBU R02//NORBU", "choga/norbu-r01": "NORBU R01//NORBU", "choga/zlaba-r01": "ZLABA R01//ZLABA",
+    "reliquary/forest": "Night forest", "reliquary/detail": "Rings in cradles/Rings",
+    "perception/street3-gaze": "Street heatmap/Street", "perception/room-gaze": "Kitchen heatmap/Kitchen", "perception/street3-full": "Full street scan/Full scan//Scan",
+    "mycelium/factory-model": "Final model, 1:50/Final model", "mycelium/r-entrance": "Soil entrance/Entrance", "mycelium/r-kiln": "Kiln", "mycelium/r-lab": "Mycelium lab/Lab",
+    "specimen/whole": "On its stand//Stand", "specimen/bend": "Tentacle bending/Bending", "specimen/closed": "Hood closed/Hood", "specimen/tentacle": "One tentacle/Tentacle/Arm",
+    "respace/live-wall": "Plan over time//Over time", "respace/live-analysis": "Live analysis/Analysis", "respace/sheet": "Floor plan/Plan", "respace/beside": "On the wall/Wall" };
+  // The same for the projects' own titles, for a picture that has no name here.
+  const SHORT = { DUN: "Geomorphology", CLF: "/The Cliff", WND: "The Wind Blows//The Wind", PRC: "Perception", MYC: "Mycelium", RSP: "Re-Space", SPC: "/Specimen" };
+  // The names a window can go by, from long to short (those after an empty one only where nothing else fits), and the one that
+  // fits when it is w wide; open: with "Open" beside it, which stands alone where there is no room for both.
+  const callable = c => { const W = WORKS[c.i]; return NAMES[c.f] ? NAMES[c.f].split("/") : SHORT[W.code] ? [W.t, ...SHORT[W.code].split("/")] : [W.t]; };
+  const inBar = s => rows[s] ? rows[s][1] * HBAR * .52 / FS : 0;
+  const called = (c, w, open) => { const a = callable(c); return a.find(s => s && HBAR * (open ? 1.55 : 1.2) + (open ? inBar("Open") : 0) + inBar(s) <= w) || (open ? "" : a[a.length - 1]); };
+  const figure = (i, f) => [WORKS[i].hero, ...WORKS[i].chapters.flatMap(h => h.imgs.flatMap(r => r.f || []))].find(x => x[0] === f);
+  const more = i => kin[i] = kin[i] || (KIN[WORKS[i].code] || []).filter(f => !glFx(f).hide).map((f, n) => { const c = pane(`${i}-${n}`, i, figure(i, f), {}, null, false); c.ex = true; c.in = 0; return c; });
+  const family = c => [c, ...cards.filter(q => q.i === c.i && q !== c), ...more(c.i).filter(q => q !== c)].slice(0, 5);
+  /* A little about each picture, in its bar after the name while it is held: what it is made of, how large, how long. One
+     or two to a picture, each from long to short. */
+  const SPEC = {
+    "ug6p/form-11": ["Unreal Engine 5.4"], "ug6p/form-12": ["Metal canopy|Metal", "Late light"], "ug6p/form-13": ["First floor", "Before the sand"], "ug6p/form-16": ["5–8 m every 2 months|5–8 m / 2 months"],
+    "ug6p/cliff-11": ["0.5 m every 2 months|0.5 m / 2 months"], "ug6/U03": ["Drives turbines|Turbines", "Electricity"], "ug6p/cliff-13": ["100, 80, 30 % wind|3 openings"], "ug6/U04": ["Eroded in 24 months|24 months", "10:00"],
+    "wind/tool": ["CNC-milled timber|Timber", "Built in 18 steps"], "wind/smoke-aperture": ["Smoke test", "Timber panels"], "wind/smoke-close": ["Close up"], "wind/exploded": ["x and y tracks|x, y tracks"],
+    "omii/v2-street": ["Backpack", "Senses behind"], "omii/v2-module": ["Vibration", "One per strap"], "omii/v2-battery": ["Detachable"],
+    "choga/norbu-r02": ["White ceramic, silver-plated bronze|Ceramic, bronze|Ceramic", "Ring"], "choga/norbu-r01": ["Pearl ceramic, bronze|Ceramic, bronze|Ceramic", "Ring"], "choga/zlaba-r01": ["Silver-plated bronze|Bronze", "Ring"],
+    "reliquary/forest": ["Sand, ceramic, aluminium, wood|Four materials", "SS 2025"], "reliquary/detail": ["Mirror finish", "SS 2025"], "perception/street3-gaze": ["3 min scan|3 min", "Frames A to D"],
+    "perception/room-gaze": ["30 s scan|30 s", "0.2–4 s gaze"], "perception/street3-full": ["LiDAR", "Frames A to D"], "mycelium/factory-model": ["Timber, plaster, mycelium|Mycelium"], "mycelium/r-entrance": ["Poplar, East London|Poplar"],
+    "mycelium/r-kiln": ["Level B1|B1"], "mycelium/r-lab": ["Level B1|B1"], "specimen/whole": ["66 × 53 cm", "9 servos"], "specimen/bend": ["2 servos per tentacle|2 servos", "Any direction"],
+    "specimen/closed": ["4 steel wires, 1.5 mm|4 wires", "Polythene"], "specimen/tentacle": ["TPU 90A", "15 ribs"], "respace/live-wall": ["New plan every 5 min|Every 5 min"], "respace/live-analysis": ["320 × 180 px|320 × 180", "18 nodes"],
+    "respace/sheet": ["A2 sheet|A2", "9 visitors, 31 crossings|9 visitors"], "respace/beside": ["A2 sheet|A2", "EH-TW740"] };
+  const untag = c => { if (c.tag) { c.tag.el.remove(); c.tag = null; c.fo = 0; } };
+  let meter = null;
+  const wide1 = s => { if (!meter) meter = document.createElement("canvas").getContext("2d"); meter.font = `400 ${HBAR * .52}px ${getComputedStyle(gl).fontFamily}`; return meter.measureText(s.replace(/\d/g, "0")).width; };
+  // As much of it as has room beside the name in a window w wide; the name may give way to a shorter one for it. main: the
+  // picture clicked, with "Open" in its bar throughout; in the others it makes room when they are pointed at.
+  function tag(c, w, main) {
+    if (c.tag) c.tag.el.remove(); c.tag = null;
+    const [a, b] = (SPEC[c.f] || []).map(s => s.split("|")), open = inBar("Open") + 11, end = w - 12 - (main ? open : 0); let best = null; if (!a) return;
+    const sets = [b && [a[0], b[0]], b && a[1] && [a[1], b[0]], ...a.map(s => [s]), ...(b || []).map(s => [s])].filter(Boolean);
+    callable(c).some(nm => {
+      if (!nm || HBAR * (main ? 1.55 : 1.2) + (main ? inBar("Open") : 0) + inBar(nm) > w) return !nm;
+      const x = 22 + inBar(nm), to = q => x + sum(q.map(wide1)) + 12 * (q.length - 1), q = sets.find(q => to(q) <= end); if (q) { c.nm = nm; best = { q, x, to: to(q) }; } return q;
+    });
+    if (!best) return;
+    const el = document.createElement("span"); el.className = "gs-p"; el.setAttribute("aria-hidden", "true"); el.style.opacity = 0;
+    el.innerHTML = best.q.map(s => `<span>${esc(s)}</span>`).join(""); el.style.paddingLeft = best.x.toFixed(1) + "px";
+    box.append(el); c.tag = { el, need: best.to + w - end, more: main ? 0 : open, t: tie };
+  }
+  function tags(n) {
+    for (const c of all) if (c.tag) {
+      const t = c.tag, k = c.B / HBAR, s = t.el.style;
+      const o = c.vis ? c.fo * c.A * ss(88, 124, c.Y + c.B / 2) * ss(-5, -1, c.W / k - t.need) * (t.more && c.W / k < t.need + t.more ? 1 - c.wd : 1) * c.L : 0;
+      if (o !== t.o) { t.o = o; s.opacity = o.toFixed(3); } if (!o) continue;
+      s.transform = `translate(${n(c.X)}px,${n(c.Y)}px)` + (Math.abs(k - 1) > .002 ? ` scale(${k.toFixed(4)})` : "");
+    }
+  }
+  // The part of the screen a group may use, inside the page's margins and below its title row.
+  // low: a phone on its side.
+  const area = () => { const p = vw < 600, low = !p && vh < 520, m = p ? 16 : Math.max(24, vw * .028); return { p, low, x0: m, x1: vw - m, y0: p || low ? 128 : 138, y1: vh - (parseFloat(getComputedStyle(box).getPropertyValue("--low")) || 0) - (p || low ? 20 : 30) }; };
+
+  function hold(c, how = "", px = 0, py = 0) {
+    const was = tie, same = was && was.c === c, kept = !was && (how === "back" || how === "still") && saved && saved.tie, still = how === "still" || how === "back" || reduce;
+    const c0 = was ? was.cam.c : kept ? kept.cam.c : clamp(Math.max(want, F) + BACK, F, OUT), e = edge(c0, null);
+    const at = same ? was.at : kept ? kept.at : { x: c.X + c.W / 2, y: c.Y + (c.H + c.B) / 2 };
+    const st = was ? was.cam : kept ? kept.cam : { x: clamp(cam.x, -e.x, e.x), y: clamp(cam.y, -e.y, e.y), c: c0 };
+    const back = was ? was.back : kept ? kept.back : fly && fly.line ? { x: fly.x1, y: fly.y1, c: fly.c1 } : { x: cam.x, y: cam.y, c: want }, z = c0 - F;
+    if (was) quiet(was);
+    const mem = family(c), t = tell(c), A = area(), r = rng(c.i * 7 + 3);
+    // Where each would stand on the screen if it only followed the camera; pictures from the project page start out around the one clicked.
+    const home = mem.map((q, n) => { if (q === c) return at; if (q.ex) { const a = n * 2.4 + r() * 1.2; return { x: at.x + Math.cos(a) * vw * .26, y: at.y + Math.sin(a) * vh * .3 }; } const s = F / (c0 - q.z0); return { x: cx + (q.to.x - st.x) * s, y: cy + (q.to.y - st.y) * s }; });
+    const plan = hang(mem, A, home[0].x, t), had = new Set(was ? was.mem : []), uses = (q, s) => plan.L.some(l => l.a === q && l.sa === s || l.b === q && l.sb === s);
+    // The movement starts here: finding the places can take a slow phone a few frames, which it should not skip.
+    now = performance.now() / 1000;
+    tie = { c, mem, cam: st, back, at, z, t0: now, px, py, b: still ? 1 : 0, long: !!plan.long, area: A, box: [plan.box[0] - cx, plan.box[1] - cy, plan.box[2] - cx, plan.box[3] - cy], txt: null };
+    // out: how small it may be made: until all of it is in view with room to spare.
+    tie.out = clamp(Math.min((A.x1 - A.x0) / (plan.box[2] - plan.box[0]), (A.y1 - A.y0) / (plan.box[3] - plan.box[1])) * .97, .25, .6);
+    had.forEach(q => { if (!mem.includes(q)) let1(q, was); });
+    const far = mem.map((q, n) => Math.hypot(plan.P[n][0] - plan.P[0][0], plan.P[n][1] - plan.P[0][1])), rank = far.map(d => far.filter(f => f < d).length);
+    mem.forEach((q, n) => {
+      const [X, Y, w, dz = 0] = plan.P[n], zz = z + dz, s = F / (c0 - zz), h = w / q.ar;
+      q.gp = { x: st.x + (X + w / 2 - cx) / s, y: st.y + (Y + HBAR * Math.pow(s, .6) + h / 2 - cy) / s, z: zz + n * .01, w: w / s };
+      if (q.ex && !had.has(q)) {
+        if (!all.includes(q)) { all.push(q); stack.push(q); box.append(q.el); q.in = 0; stand(q, { x: c.x, y: c.y, z: c.z - .5, w: Math.min(c.w, c.h * q.ar) * .86 }); }
+        q.out = false; if (q.ask < 0) load(q, 0);
+      }
+      q.rp = uses(q, "r"); q.nm = called(q, w, q === c); q.tie = tie; tag(q, w, q === c); q.on = q === c || still ? 1 : 0; q.sw = 7.4; q.go = still || q === c ? 0 : now + .04 + .05 * rank[n]; reach(q, q.gp);
+      if (still) { stand(q, q.gp); q.hd = q.lit = q.own = 1; q.fo = q.tag ? 1 : 0; q.gone = 0; q.wd = 0; q.ts = q.nm; q.ds = q.rp ? 1 : 0; q.tv = 1; if (q.ex) q.in = 1; }
+    });
+    if (still) all.forEach(q => { if (q.tie !== tie) q.lit = PALE; });
+    mem.forEach(q => write(q.nm));
+    links.forEach(l => { l.out = l.out || now; }); if (still) links = [];
+    links.push(...plan.L.map(l => ({ al: 1, out: 0, P: [], ...l, at: now + l.at, p: still ? 1 : 0, hit: still, oa: still ? now - 9 : 0, ob: still ? now - 9 : 0, na: +still, nb: +still })));
+    const T = plan.T, el = t.el;
+    // On one line the height of the group on the screen follows from its size, and the words follow its lower edge.
+    const h = c.gp.w / c.ar; tie.lift = s => c.gp.y - (plan.top(s) + HBAR * Math.pow(s, .6) + h * s / 2 - cy) / s; tie.over = plan.over; if (T.fix) { T.foot = [c.gp.y + h / 2, T.under]; T.at = T.least; }
+    tie.txt = { ...T, el, wx: st.x + T.x - cx, wy: st.y + T.y - cy, X: T.x, Y: T.y, W: T.w, H: T.h };
+    tie.step = new Map([[c, 0]]); for (let k = 0; k < 9; k++) links.forEach(l => { if (!l.out && l.b && tie.step.has(l.a) && !tie.step.has(l.b)) tie.step.set(l.b, tie.step.get(l.a) + 1); });
+    tie.steps = Math.max(...tie.step.values()); tie.run = Math.max(now + .9, ...links.map(l => still || l.out ? 0 : l.at + l.d + .3));
+    el.style.width = T.w + "px"; el.classList.toggle("on", still); el.style.visibility = "";
+    if (how === "back") el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 620, easing: "ease-out", fill: "backwards" });
+    else if (!still) {
+      el.animate([{ opacity: 0 }, { opacity: .78 }], { duration: 520, delay: 360, easing: "ease-out", fill: "backwards", pseudoElement: "::before" });
+      const at0 = 460; [...el.querySelectorAll("[data-l]")].forEach((q, n) => lines(q, at0 + n * 80)); blocks([...el.querySelectorAll("[data-b] > *")], at0 + 160, 70);
+    }
+    tabs();
+    if (how === "still" || reduce) { fly = null; cam.x = st.x; cam.y = st.y; cam.c = want = c0; vel.x = vel.y = 0; }
+    else if (how !== "back" && how !== "fit" && (!was || !same || Math.abs(want - c0) > 1)) glide(st.x, st.y, c0, was ? .7 : .95, dolly);
+    order1(); wake();
+  }
+  // One window goes back to its own place; the ones that only came for the group go in behind the window they came from.
+  function let1(c, t) {
+    c.tie = null; c.gp = null; c.on = 0; c.sw = 7.6; c.go = 0;
+    if (c.ex) { c.out = true; c.to = { x: t.c.to.x, y: t.c.to.y, z: t.c.z0 - 1, w: Math.min(t.c.to.w, t.c.to.w / t.c.ar * c.ar) * .8 }; } else reach(c, c.to);
+  }
+  // how: "back" with the camera to where it stood, "stay" while the visitor moves it, "wall" on the way to the grid, "now" at once.
+  function loose(how) {
+    const t = tie; if (!t) return false;
+    tie = null; now = performance.now() / 1000; t.mem.forEach(c => let1(c, t)); quiet(t, how === "now");
+    if (how === "now" || reduce) {
+      links = []; rings = []; all.filter(c => c.ex).forEach(c => { untag(c); c.in = 0; c.out = false; c.el.remove(); });
+      all = [...cards]; stack = [...cards]; cards.forEach(c => { untag(c); if (c.to) stand(c, c.to); c.hd = 0; c.ts = WORKS[c.i].t; c.tv = 1; c.ws = String(WORKS[c.i].y); c.wd = 0; }); order1();
+    } else links.forEach(l => { l.out = l.out || now; });
+    if (how === "back") { if (reduce) { cam.x = t.back.x; cam.y = t.back.y; cam.c = want = t.back.c; } else glide(t.back.x, t.back.y, t.back.c, .85, dolly); }
+    tabs(); wake(); return true;
+  }
+  // From back to front; the pictures of a project held come before everything else.
+  const order1 = () => { const k = c => tie && c.tie === tie ? 1 : 0; stack.sort((a, b) => k(a) - k(b) || a.z - b.z); };
+  // Tab stays within the group while one is held.
+  const tabs = () => all.forEach(c => { c.el.tabIndex = tie && c.tie !== tie ? -1 : 0; });
+
+  /* The introduction, in the page's own type. It stands where the group stands; while the group forms it holds still. */
+  function tell(c) {
+    const w = WORKS[c.i], el = document.createElement("div"), mt = Object.fromEntries(w.meta || []), when = `${esc([w.c, ...(w.also || [])].join(", "))}, <span class="num">${esc(w.y)}</span>`;
+    const facts = ["My role", "Team", "School", "Studio", "Type", "Location"].filter(k => mt[k]).slice(0, 2).map(k => `<div><dt>${esc(k === "My role" ? "Role" : k)}</dt><dd>${esc(mt[k])}</dd></div>`).join("");
+    el.className = "gs-t"; el.style.visibility = "hidden"; el.setAttribute("aria-live", "polite");
+    el.innerHTML = `<a href="${href(SLUGS[c.i])}" tabindex="-1" draggable="false"><div><h3 data-l>${esc(w.t)}</h3><p class="m" data-l>${when}</p></div><p data-l>${esc(w.d)}</p><dl data-b>${facts}</dl></a>`;
+    box.append(el); return { el, size: w => { el.style.width = w + "px"; return el.offsetHeight; } };
+  }
+  function quiet(t, now1) {
+    const x = t.txt; if (!x) return; x.el.style.pointerEvents = "none"; x.el.removeAttribute("aria-live");
+    if (now1 || reduce || !x.el.animate) { x.el.remove(); return; }
+    x.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-out", fill: "forwards" }).finished.then(() => x.el.remove()).catch(() => x.el.remove());
+  }
+  function talk() {
+    const t = tie && tie.txt, R = devicePixelRatio || 1, n = v => Math.round(v * R) / R;
+    if (t) {
+      const k = tie.b, s = F / Math.max(mix(tie.cam.c, cam.c, k) - tie.z, 30);
+      if (t.foot) { t.Y = cy + (t.foot[0] - mix(tie.cam.y, cam.y, k)) * s + t.foot[1]; if (t.at) t.Y = Math.max(t.at, t.Y); }
+      else { t.s = Math.abs(s - 1) < .002 ? 1 : s; t.X = cx + (t.wx - mix(tie.cam.x, cam.x, k) - look.x) * t.s; t.Y = cy + (t.wy - mix(tie.cam.y, cam.y, k) - look.y) * t.s; t.W = t.w * t.s; t.H = t.h * t.s; }
+    }
+    route(); tags(n);
+    if (!t) return;
+    if (t.foot) { const o = 1 - ss(.1, .9, (t.Y + t.H - vh + 6) / t.H); if (o !== t.o) { t.o = o; t.el.style.opacity = o < 1 ? o.toFixed(3) : ""; t.el.style.pointerEvents = o < .3 ? "none" : ""; } }
+    t.el.style.transform = `translate(${n(t.X)}px,${n(t.Y)}px)` + (t.s && t.s !== 1 ? ` scale(${t.s.toFixed(4)})` : "");
+  }
+
+  // At rest, straight lines stand on whole points of the screen, so that they are as thin and sharp as they can be.
+  let rested = true;
+  const crisp = v => { if (!rested) return v; const R = dpr, o = Math.round(1.1 * R) % 2 / 2; return (Math.round(v * R - o) + o) / R; };
+
+  /* The line, in parts, each from a socket in the side of one window to one in the next, or on to the edge of the screen,
+     worked out from where the windows are now, and all drawn on as one stroke of the pen. The light in a window's bar comes
+     out to the socket on its right side; the left one grows its own. A socket opens a moment before the line is there; as
+     the line arrives its light turns dark and a ring runs out. */
+  const port = (c, s) => [s === "r" ? c.X + c.W : c.X, crisp(c.Y + c.B / 2)];
+  const SO = .26, pop = t => { t = clamp(t, 0, 1) - 1; return 1 + 2.1 * t * t * t + 1.1 * t * t; };
+  function wires(dt) {
+    let busy = false;
+    if (tie && tie.b < 1 && !fly) { tie.b = Math.min(1, tie.b + dt / .3); busy = true; }
+    for (const l of links) {
+      if (l.out) { l.al = 1 - ss(0, .2, now - l.out); busy = true; continue; }
+      if (l.p < 1) {
+        // One stroke for all of them, each its own part of it, from f0 to f1.
+        busy = true; const q = pen(clamp((now - l.at) / l.d, 0, 1)); l.p = clamp((q - l.f0) / (l.f1 - l.f0), 0, 1);
+        if (!l.oa && (l.f0 ? q > l.f0 - .015 : now > l.at - .14)) l.oa = now; if (!l.ob && l.p > .6) l.ob = now;
+      }
+      l.na = l.oa ? pop((now - l.oa) / SO) : 0; l.nb = l.ob ? pop((now - l.ob) / SO) : 0; if (now - Math.max(l.oa, l.ob) < SO + .05) busy = true;
+      if (l.p >= 1 && !l.hit) { l.hit = busy = true; const c = l.b; if (c) { c.on = 1; rings.push({ l, t: now }); } }
+    }
+    links = links.filter(l => !l.out || l.al > 0);
+    if (rings.length) { rings = rings.filter(q => now - q.t < .8); busy = true; }
+    return busy;
+  }
+  // Where the line runs now, and the sockets that are open: their places on the window, and how far.
+  function route() {
+    for (const c of all) c.np = c.rn = c.ln = 0;
+    const sock = (c, s, q, n) => {
+      if (n <= 0) return; if (s === "r") c.rn = Math.max(c.rn, n); else c.ln = Math.max(c.ln, n);
+      const x = q[0] - c.X, y = q[1] - c.Y; let k = 0; while (k < c.np && Math.hypot(c.ports[k][0] - x, c.ports[k][1] - y) > 1.5) k++;
+      if (k === 4) return; if (k === c.np) { c.np++; c.ports[k] = [x, y, n, s]; } else c.ports[k][2] = Math.max(c.ports[k][2], n);
+    };
+    for (const l of links) {
+      const p = port(l.a, l.sa), q = l.b ? port(l.b, l.sb) : l.end(p);
+      // As good as level is level.
+      if (Math.abs(p[1] - q[1]) < 1.6) q[1] = p[1];
+      l.P = [p, q]; sock(l.a, l.sa, p, l.na * l.al); if (l.b) sock(l.b, l.sb, q, l.nb * l.al);
+    }
+  }
+  const rib = new Float32Array(4096); let rn = 0;
+  // From p to q as a strip wide enough for its soft edge; returns its length.
+  function ribbon([p, q], R, hw) {
+    const e = hw + 1.5, x = (q[0] - p[0]) * R, y = (q[1] - p[1]) * R, L = Math.hypot(x, y), nx = L ? -y / L * e : 0, ny = L ? x / L * e : 0;
+    rib.set([p[0] * R + nx, p[1] * R + ny, e, 0, p[0] * R - nx, p[1] * R - ny, -e, 0, q[0] * R + nx, q[1] * R + ny, e, L, q[0] * R - nx, q[1] * R - ny, -e, L], rn); rn += 16;
+    return L;
+  }
+  const along = ([p, q], t) => [mix(p[0], q[0], t), mix(p[1], q[1], t)];
+  function lay(w, h, R, S) {
+    const g = gx; rn = 0;
+    if (links.length * 16 > rib.length) links.splice(0, links.length - rib.length / 16);
+    for (const l of links) { l.v0 = rn / 4; l.len = ribbon(l.P, R, .55 * R); l.tip = along(l.P, l.p); l.wt = 1 - Math.max(l.a.gone, l.b ? l.b.gone : 0); }
+    g.bindVertexArray(vl); g.bindBuffer(g.ARRAY_BUFFER, lb); g.bufferData(g.ARRAY_BUFFER, rib.subarray(0, rn), g.DYNAMIC_DRAW);
+    g.useProgram(pl); g.uniform4f(UL.uV, w, h, 0, 0); g.uniform4f(UL.uS, ...S);
+    links.forEach(l => { if (l.p > 0) { g.uniform4f(UL.uL, .55 * R, .1, l.al * l.wt, l.p >= 1 ? 1e6 : l.len * l.p); g.drawArrays(g.TRIANGLE_STRIP, l.v0, 4); } }); g.bindVertexArray(va);
+  }
+  // Whether a point lies behind one of the pictures held.
+  const under = (x, y) => !!tie && tie.mem.some(c => x > c.X + 2 && x < c.X + c.W - 2 && y > c.Y + 2 && y < c.Y + c.H - 2);
+  // Over the pictures: the lights in their sockets, the point each line is drawn with, the rings, and the light on its way.
+  function plugs(w, h, R, S) {
+    const g = gx; g.useProgram(pm); g.uniform4f(UM.uV, w, h, 0, 0); g.uniform4f(UM.uS, ...S);
+    const spot = (x, y, r, t, tone, al, v = -1) => { g.uniform4f(UM.uQ, x * R, y * R, r * R, t * R); g.uniform2f(UM.uT, tone, al); g.uniform2f(UM.uI, v < 0 ? 0 : 1, v); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); };
+    for (const c of stack) if (c.np && c.vis) for (let k = 0; k < c.np; k++) {
+      const [x, y, n, s] = c.ports[k], u = Math.min(1, n);
+      spot(c.X + (s === "r" ? mix(c.W - c.B * .555, x, n) : x), c.Y + (s === "r" ? mix(c.B / 2, y, n) : y), c.B * (s === "r" ? mix(.215 * c.ds, .165, u) : .165 * n), 0, mix(tone.v, mix(.77, .1, c.own), c.L), c.A, bright(c));
+    }
+    for (const l of links) if (l.p > 0 && l.p < 1 && !l.out && !under(...l.tip)) spot(...l.tip, 2.4, 0, .1, 1);
+    const t = lap(); if (t >= 0) for (const l of links) if (l.p >= 1 && !l.out) { const v = (t - (tie.step.get(l.a) + 1) * LEN) / .5 + 1; if (v <= 0 || v >= 1) continue; const at = along(l.P, ss(0, 1, v)); if (!under(...at)) spot(...at, HBAR * .13, 0, .1, l.al * l.wt, 1); }
+    for (const q of rings) { const k = (now - q.t) / .8, l = q.l, [x, y] = l.P[1]; spot(x, y, l.b.B * .155 + 13 * soft(k), 1.1, .1, .5 * (1 - ss(.15, 1, k)) * (1 - l.b.gone) * l.al); }
+  }
+
+  const sum = a => a.reduce((n, v) => n + v, 0), pen = bez(.5, .05, .3, 1);
+
+  /* One line across the screen, with the pictures hanging from it in their order, and the introduction below in the
+     page's columns; where the screen is too low for that it hangs from the line too, next to the picture clicked. Where the
+     pictures reach past the screen, the line is drawn along with a finger or a drag. */
+  function hang(m, A, at, t) {
+    const B = HBAR, W = A.x1 - A.x0, H = A.y1 - A.y0, f = m[0], g = A.p ? 26 : A.low ? 40 : 60, foot = A.p ? 24 : 36, low = .36 * W / f.ar; let tw = A.p ? W : vw - 2 * EDGE(), th = A.low ? 0 : t.size(tw);
+    const below = Math.min(H - th - foot - B - (A.p ? 8 : 30), H * (A.p ? .5 : .52), W * (A.p ? .74 : .44) / f.ar), next = Math.min(H - B - 14, H * .92, low), aside = !A.p && (A.low || below < 240 && next > below * 1.2);
+    if (aside) { t.el.classList.add("one"); tw = A.low ? 270 : 286; th = t.size(tw); while (th > H - B - 10 && tw < W * .6) th = t.size(tw += 14); }
+    const row = [...m].sort((a, b) => a.ex - b.ex || String(a.k).localeCompare(String(b.k), "en", { numeric: true })), n = row.indexOf(f), last = row.length - 1;
+    const h1 = aside ? next : below, size = c => c === f ? h1 * c.ar : Math.min(h1 * .68 * c.ar, W * (A.p ? .62 : .3)), ws = row.map(size), rest = aside ? 0 : th + foot, block = s => aside ? Math.max(B + h1, B + 10 + th) * s : (B + h1) * s + rest;
+    // Where the line stands while the group is made larger or smaller: level with its middle, and never under the header.
+    const top = s => A.y0 + Math.max(0, H - block(s)) * (A.p ? .5 : .45), y = Math.round(top(1)), peek = A.p ? 46 : A.low ? 70 : 150, xs = [];
+    const room = aside ? tw + 24 : 0, least = n ? g + peek : A.x0; xs[n] = Math.round(clamp(at - ws[n] / 2, least, Math.max(least, vw - ws[n] - room - (n < last ? g + peek : A.x0))));
+    for (let k = n + 1; k <= last; k++) xs[k] = xs[k - 1] + ws[k - 1] + g + (k === n + 1 ? room : 0); for (let k = n; k--;) xs[k] = xs[k + 1] - g - ws[k];
+    let dx = 0; const end = xs[last] + ws[last] + (n === last ? room : 0), total = end - xs[0];
+    // All of them, if they fit.
+    if (total <= W) dx = clamp(0, A.x0 - xs[0], A.x1 - end);
+    const X = xs.map(v => Math.round(v + dx)), L = [];
+    // From the picture clicked one stroke to either side, through one window after the other and on to the edge of the screen.
+    for (const [dir, sa, sb] of [[1, "r", "l"], [-1, "l", "r"]]) {
+      const from = k => dir > 0 ? X[k] + ws[k] : X[k], into = k => dir > 0 ? X[k] : X[k] + ws[k], stop = dir > 0 ? Math.max(vw + 24, X[last] + ws[last] + 60) : Math.min(-24, X[0] - 60), all1 = Math.abs(stop - from(n)), part = x => clamp(Math.abs(x - from(n)) / all1, 0, 1);
+      for (let k = n; k >= 0 && k <= last; k += dir) { const b = row[k + dir]; L.push({ a: row[k], b: b || null, sa, sb, end: p => [dir > 0 ? Math.max(vw + 24, p[0] + 1) : Math.min(-24, p[0] - 1), p[1]], f0: part(from(k)), f1: b ? part(into(k + dir)) : 1, at: .3, d: 1 }); }
+    }
+    return { P: m.map(c => [X[row.indexOf(c)], y, size(c)]), T: aside ? { x: X[n] + ws[n] + 24, y: y + HBAR + 8, w: tw, h: th } : { x: A.p ? A.x0 : EDGE(), y: Math.round(A.p ? A.y1 - th : y + B + h1 + foot), w: tw, h: th, fix: true, under: foot, least: A.p ? A.y1 - th : 0 },
+      long: total > W, box: [X[0], y, end + dx, y + (aside ? Math.max(B + h1, B + 10 + th) : B + h1)], top, over: s => Math.max(0, block(s) - H), L };
+  }
+  const EDGE = () => parseFloat(getComputedStyle(gl.querySelector(".gl-head")).paddingLeft) + gl.querySelector(".gl-head").getBoundingClientRect().left;
+
+  return { open, shut, close, warm, idle, home, loose: () => on && !dive && loose("back"), get on() { return on; }, get shown() { return shown; }, peek: () => ({ cam, want, cards, all, stack, flat, gx, room, vw, vh, cx, cy, raf, res, fly, hv, dive, tie, links, hold, loose, inBar, wake, tick, get now() { return now; } }) };
+})();
 
 /* The address follows what is open. Opening adds a step to the browser's history, so Back closes it; turning to
    the next project only renames the step, so Back still leads out to the works. */
@@ -2725,7 +3935,7 @@ function glPick(el) {
 function glEdit(on) {
   glEd = on; document.documentElement.classList.toggle("gl-ed", on);
   document.querySelectorAll(".gl-wall a.sel, .s-row figure.sel").forEach(x => x.classList.remove("sel")); glSel = null;
-  if (on && !gl.hidden && glView !== "grid") setView("grid");
+  if (on && !gl.hidden && glView !== "grid") setView("grid", true);
   glApply(); edRows(); glBar();
 }
 // Five quick clicks on the Gallery title or on a project's title open (or close) edit mode.
@@ -2783,7 +3993,7 @@ function pageTop(box, here) {
 }
 function pageGo(t, a) {
   const smooth = reduce ? "auto" : "smooth";
-  if (t === "gallery") { if (gl.hidden) openGallery(a); else gl.scrollTo({ top: 0, behavior: smooth }); return; }
+  if (t === "gallery") { if (gl.hidden) openGallery(a); else if (space.on) space.home(); else gl.scrollTo({ top: 0, behavior: smooth }); return; }
   if (t === "about") { if (ab.hidden) openAbout(a); else ab.scrollTo({ top: 0, behavior: smooth }); return; }
   // A place on the home page: close the page, then go there once the address has stepped back.
   if (!gl.hidden) closeGallery(); else if (!ab.hidden) closeAbout();
