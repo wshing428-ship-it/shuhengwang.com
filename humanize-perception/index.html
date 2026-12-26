@@ -712,11 +712,15 @@ html:root .gl-view .pill:hover { opacity: 1; }
 .gs.flat > a { width: auto; height: auto; overflow: visible; clip-path: none; transform-origin: 0 0; border-radius: 3px; box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 8px 18px -10px rgb(0 0 0 / .22); }
 .gs.flat.mv > a { will-change: transform; }
 .gs.flat > a::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: var(--off, 0); pointer-events: none; }
-.gs.flat .wb { position: absolute; inset: 0 0 auto; height: var(--bar, 17px); padding: 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; overflow: hidden; background: #f1f1f1; border-radius: 3px 3px 0 0; font-size: 9px; font-weight: 500; line-height: 1; color: var(--fg); white-space: nowrap; }
-.gs.flat .wb::after { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: #c4c4c4; }
+.gs.flat .wb { position: absolute; inset: 0 0 auto; height: var(--bar, 17px); padding: 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; overflow: hidden; background: #f1f1f1; border-radius: 3px 3px 0 0; font-size: 9px; font-weight: 500; line-height: 1; color: var(--fg); white-space: nowrap; transition: background-color .2s; }
+.gs.flat .wb::after { content: ""; flex: none; width: 6px; height: 6px; border-radius: 1px; background: #c4c4c4; transition: background-color .3s, box-shadow .3s; }
+@media (hover: hover) {
+  .gs.flat > a:is(:hover, :focus-visible) .wb { background: #e2e2e2; }
+  .gs.flat > a:is(:hover, :focus-visible) .wb::after { background: #fff; box-shadow: 0 0 6px 2px #fff; transition-duration: .05s; }
+}
 .gs.flat .wi { position: absolute; inset: var(--bar, 17px) 0 0; overflow: hidden; border-radius: 0 0 3px 3px; background: var(--panel); }
 .gs.flat .wi img { position: absolute; max-width: none; }
-@media (prefers-reduced-motion: reduce) { .gs.flat::before, .gl .pg-top, .gl-head, .gl-head .num, .gl-view .pill { transition: none; } .sheet.gs-in { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gs.flat::before, .gs.flat .wb, .gs.flat .wb::after, .gl .pg-top, .gl-head, .gl-head .num, .gl-view .pill { transition: none; } .sheet.gs-in { animation: none; } }
 @media print { .gs, .gs-c { display: none; } .gl.sp { background: var(--bg); } .gl.sp .gl-wall { visibility: visible; } }
 /* Picture edit mode (five quick clicks on the Gallery title or a project title): pick a picture, change its
    shape, size and crop, or take it off. Changes stay in this browser until they are copied out and built in. */
@@ -2636,7 +2640,7 @@ gl.addEventListener("keydown", e => {
    wheel or a pinch moves through it, dragging moves across it. A click hangs a project's pictures on one line and says
    in a few words what it is; a click on one of them then goes up to it and opens the project. One canvas draws it
    (WebGL 2); where that is missing the windows are the links themselves, moved by the same camera. While nothing moves
-   only the small lights on the windows go on, a few pictures a second, and nothing else runs. */
+   nothing runs. */
 const space = (() => {
   const box = $("gs"), cv = $("gs-c");
   // Depths in px: a window at 0 is drawn one to one when the camera is F away from it. Windows stand between FAR and
@@ -2701,7 +2705,6 @@ const space = (() => {
     box.append(...cards.map(c => c.el));
     if (flat) flatCards();
   }
-  const r1 = (k, i) => { const a = Math.sin((typeof k === "number" ? k : 40 + i) * 12.9898 + i * 4.1 + 1) * 43758.5453; return a - Math.floor(a); };
   // One window: k its name, i its project, x the picture as the pages list it, e its crop, a its place on the wall.
   function pane(k, i, [f, iw, ih, cap, alt, , vid], e, a, first) {
     const n = iw / ih, ar = e.ar || n, zm = e.z || 1, ox = (e.x ?? 50) / 100, oy = (e.y ?? 50) / 100, el = document.createElement("a");
@@ -2710,7 +2713,7 @@ const space = (() => {
     el.href = href(SLUGS[i]); el.draggable = false; el.dataset.k = k; el.setAttribute("aria-label", `${WORKS[i].t}: ${alt ?? cap}`);
     const c = { k, i, f, iw, ih, ar, uv: [u, v, du, dv], first, el, a, vid: vid && a ? a.querySelector("video") : null, m: { v: 1, d: 0, t: 1, n: null, at: 0 },
       x: 0, y: 0, z: 0, z0: 0, w: 1, h: 1, from: null, lit: 1, own: 0, up: 0, gone: 0, e0: 0, in: 1, push: 0, tier: -1, ask: -1, rest: 0, lo: null, hi: null, vt: null, tx: null, ty: null, tk: 1, fresh: false,
-      v: { x: 0, y: 0, z: 0, w: 0 }, to: null, gp: null, go: 0, sw: 9, tie: null, on: 0, hd: 0, ex: false, out: false, ts: WORKS[i].t, nm: "", tv: 1, ws: String(WORKS[i].y), wd: 0, rp: false, ds: 1, ports: [], np: 0, rn: 0, ln: 0, fo: 0, tag: null, seed: r1(k, i) };
+      v: { x: 0, y: 0, z: 0, w: 0 }, to: null, gp: null, go: 0, sw: 9, tie: null, on: 0, hd: 0, ex: false, out: false, ts: WORKS[i].t, nm: "", tv: 1, ws: String(WORKS[i].y), wd: 0, rp: false, ds: 1, ports: [], np: 0, rn: 0, ln: 0, fo: 0, tag: null, glow: 0, gt: 0, g0: 0, bk: 0 };
     el._c = c; return c;
   }
   /* Where the windows stand as the view opens. Each starts from its own place on the wall, so the pictures only step
@@ -2918,9 +2921,9 @@ const space = (() => {
       const z = c.z; if (travel(c, dt)) { busy = true; if (c.z !== z) order = true; }
       if (c.e0) { const t = (now - c.e0) / 1.3; c.in = ss(0, .55, t); c.push = -620 * (1 - soft(clamp(t, 0, 1))); if (t >= 1) { c.e0 = 0; c.in = 1; c.push = 0; } busy = true; }
       const mem = !!tie && c.tie === tie, kind = lit && lit.i === c.i, ut = hv === c && !dive && (still || keys) ? 1 : 0, gt = dive && dive !== c ? 1 : 0;
-      const lt = tie ? mem ? 1 : kind ? lit === c ? .66 : .36 : PALE : !lit || kind ? 1 : DIM, nt = mem ? c.on : kind ? 1 : 0;
+      const lt = tie ? mem ? 1 : kind ? lit === c ? .66 : .36 : PALE : !lit || kind ? 1 : DIM;
       const by = (a, t, tau) => { if (Math.abs(c[a] - t) > .004) { c[a] = to(c[a], t, tau, dt); busy = true; } else c[a] = t; };
-      by("own", nt, .1); by("lit", lt, tie ? lt > c.lit ? .16 : .11 : lt > c.lit ? .22 : .18); by("up", ut, .1); by("gone", gt, gt ? .11 : .2); by("hd", mem ? 1 : 0, .14);
+      by("own", mem ? c.on : 0, .1); by("lit", lt, tie ? lt > c.lit ? .16 : .11 : lt > c.lit ? .22 : .18); by("up", ut, .1); by("gone", gt, gt ? .11 : .2); by("hd", mem ? 1 : 0, .14);
       // The bar's words: while a project is held its pictures carry their own names, and "Open" where the year would be.
       const tt = mem ? c.nm : WORKS[c.i].t, wt = mem ? "Open" : String(WORKS[c.i].y);
       if (c.ts === tt) by("tv", tie && !mem && !kind ? 0 : 1, .14); else if (c.tv > .03) { by("tv", 0, .06); busy = true; } else { c.ts = tt; busy = true; }
@@ -2928,6 +2931,9 @@ const space = (() => {
       // The dot in a bar gives way to the ones in its sockets.
       by("ds", mem && !c.rp ? 0 : 1, .07);
       if (c.ex) { by("in", c.out ? 0 : 1, c.out ? .13 : .07); }
+      if (shine(c, kind && !mem, dt)) busy = true;
+      // A lit bar is a shade deeper, so that white stands out from it.
+      by("bk", !c.gt || now < c.g0 ? 0 : c.gt === 2 ? 1 : .6, .1);
       // What is said about it comes once its line is there, and goes first.
       if (c.tag) { const t = mem && c.tag.t === tie && c.on && !dive ? 1 : 0; if (t && now < tie.t0 + .42) busy = true; else by("fo", t, t ? .13 : .045); if (!mem && !c.fo) untag(c); }
       pose(c);
@@ -2939,6 +2945,11 @@ const space = (() => {
     // does not flicker; on the move everything is lit.
     if (!keys) { const c = ptr.in && !held && !dive && on ? over(ptr.x, ptr.y) : null; if (c !== hv) { hv = c; box.classList.toggle("over", !!c); } }
     const on1 = still || keys ? hv : null;
+    const l1 = hand(still); if (l1 !== lamp) { lamp = l1; busy = true; }
+    if (tie) {
+      const c = tie.from === undefined ? now < tie.run ? undefined : tie.c : lamp && lamp.tie === tie ? lamp : null;
+      if (c === undefined) busy = true; else if (c !== tie.from) { tie.from = c; if (c && !reduce) { send(c); busy = true; } }
+    }
     if (lit !== on1) { busy = true; if (!litAt) litAt = now + (on1 ? lit ? 0 : .07 : .12); if (now >= litAt) { lit = on1; litAt = 0; } } else litAt = 0;
     return busy;
   }
@@ -2961,18 +2972,9 @@ const space = (() => {
     rested = !moving; pace(ms, moving); talk(); draw(); linkUp();
     if (flat) box.classList.toggle("mv", busy);
     if (settle) { const s = settle; if (!busy) { settle = null; s(); } }
-    if (busy && shown) raf = requestAnimationFrame(frame); else { glint(); rest1(); }
+    if (busy && shown) raf = requestAnimationFrame(frame); else rest1();
   }
-  function wake() { stir = performance.now(); if (shown && !raf) { last = performance.now() - 16; raf = requestAnimationFrame(frame); } }
-  // The lights on the windows go on while all else rests, about twenty pictures a second; after a minute and a half
-  // without a visitor's hand they stop as well.
-  let stir = 0, tick = 0, late = 0;
-  const lights = () => !!gx && !lost && !reduce && shown && !raf && performance.now() - stir < 9e4;
-  function glint() {
-    if (tick || !lights()) return; const w = res < 1 || late > 5 ? 120 : 34, t0 = performance.now();
-    // Pictures that keep coming late are too much for the device: then there are only a few.
-    tick = setTimeout(() => requestAnimationFrame(t => { tick = 0; if (!lights()) return; late = clamp(late + (performance.now() - t0 > w + 45 ? 1 : -.25), 0, 9); now = t / 1000; draw(); glint(); }), w);
-  }
+  function wake() { if (shown && !raf) { last = performance.now() - 16; raf = requestAnimationFrame(frame); } }
   let settle = null;
   // A device that cannot keep up gets a coarser canvas on the move (res), once or twice, rather than a slow one, and
   // stills in place of the loops; once it rests the canvas is drawn again as fine as the screen. If coarser makes no
@@ -3006,21 +3008,41 @@ const space = (() => {
     laid = want;
   }
 
-  /* The small light in each bar: it flashes now and then, once or twice in a row, each in its own time, on fast and out
-     slowly, and stays on while its project is pointed at. While a project is held it sits in the sockets, and the light
-     goes along the lines, from the picture clicked to the next ones, over and over; step: after how many lines. */
-  const rnd = n => { const a = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return a - Math.floor(a); }, burst = (f, a, b) => f < 0 ? 0 : ss(0, .1, f) * (1 - ss(a, b, f)), pulse = u => u < 0 ? 0 : ss(0, .14, u) * (1 - ss(.3, 1.5, u));
-  const flash = n => { if (reduce) return 0; const T = 1.7 + 2.1 * rnd(n), q = now % 900 / T + rnd(n + 7.3), k = Math.floor(q) % 97, f = (q - Math.floor(q)) * T, two = rnd(n + k * 2.3) > .6 ? 1 : 0; return rnd(n + k * 1.7) < .2 ? 0 : Math.max(two * burst(f, .1, .34), burst(f - .42 * two, .32, 1.35)); };
-  const LEN = .85, lap = () => { const t = now - (tie ? tie.run : 1e9); return t < 0 || dive || reduce ? -1 : t % (tie.steps * LEN + 2.6); };
-  const relay = c => { const t = lap(), q = t < 0 ? undefined : tie.step.get(c), u = t / LEN - q; return u >= 0 && u < 1.7 ? u : -1; };
-  const bright = c => Math.max(tie && !dive && c.tie === tie ? pulse(relay(c)) : 0, (1 - c.hd) * Math.max(flash(c.seed * 91), c.own));
+  /* The small light in each bar answers the hand. In the window pointed at it comes on with a short flicker, a moment
+     later and softer in the project's other windows, and it fades out slowly as the hand goes. While a project is held the
+     light sits in the sockets, and from every picture pointed at one leaves along the line to either side, once; the
+     sockets it passes flash. With a finger it is the window touched, and then the picture tapped. On the move no other
+     window lights up. */
+  let finger = false, lamp = null, runs = [];
+  const hand = still => !on || dive ? null : held ? !moved ? held.c : finger && tie ? tie.c : null : tie && (finger && !keys || tie.from === undefined) ? tie.c : still || keys || hv === lamp ? hv : null;
+  const FLICK = [[0, 0], [.04, 1], [.1, .12], [.15, .9], [.21, .35], [.32, 1]];
+  const flick = u => { let k = 1; while (u > FLICK[k][0]) if (++k === FLICK.length) return 1; const [a, p] = FLICK[k - 1], [b, q] = FLICK[k]; return mix(p, q, clamp((u - a) / (b - a), 0, 1)); };
+  // One window's light, a step of time on: gt 2 pointed at, 1 of the same project, 0 neither; g0 since when.
+  function shine(c, kin1, dt) {
+    const t1 = c === lamp ? 2 : kin1 ? 1 : 0, by = lamp || lit;
+    if (t1 > c.gt) c.g0 = now + (t1 === 2 || !by ? 0 : .03 + .2 * Math.min(1, Math.hypot(c.X + c.W / 2 - by.X - by.W / 2, c.Y - by.Y) / vw));
+    c.gt = t1; const u = now - c.g0, t = !t1 || u < 0 ? 0 : t1 === 1 ? .6 : reduce ? 1 : flick(u);
+    c.glow = Math.abs(c.glow - t) < .004 || reduce ? t : to(c.glow, t, t1 === 2 ? .012 : t1 ? .09 : .17, dt);
+    return c.glow !== t || t1 > 0 && u < .34;
+  }
+  // A light on its way along the line from picture c: S the lines it takes, hit when it reaches the other pictures.
+  function send(c) {
+    if (runs.some(r => r.c === c && r.g === tie && now - r.t < .9)) return;
+    const row = tie.row, S = [], hit = new Map(); let end = 0;
+    for (const dir of [1, -1]) for (let k = row.indexOf(c), t = .14; row[k]; k += dir) {
+      const a = row[k], b = row[k + dir] || null, l = links.find(l => !l.out && (l.a === a && l.b === b && l.sa === (dir > 0 ? "r" : "l") || b && l.a === b && l.b === a)); if (!l) break;
+      const p = port(l.a, l.sa), q = l.b ? port(l.b, l.sb) : l.end(p), d = clamp(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1000, .22, .5); S.push({ l, t, d, back: l.a !== a }); t += d; if (b) hit.set(b, t); end = Math.max(end, t + .7); t += .1;
+    }
+    runs.push({ c, g: tie, t: now, S, hit, end });
+  }
+  const pass = u => u < 0 ? 0 : ss(0, .05, u) * (1 - ss(.1, .65, u));
+  const bright = c => runs.reduce((v, r) => r.g === tie && r.hit.has(c) ? Math.max(v, pass(now - r.t - r.hit.get(c))) : v, c.glow);
 
   /* Drawing: each window is one rectangle with its bar, title, light, picture, edge and shadow worked out per pixel. */
   let gx = null, pw = null, pd = null, pl = null, pm = null, va = null, vl = null, lb = null, U = {}, V = {}, UL = {}, UM = {}, sheetT = null, rows = {}, tints = {}, flat = false, lost = false;
   // Towards the top of the screen everything fades into the room, so that the header's words stay readable. uS: tone, strength, height, scale.
   const VEIL = "\n  o.rgb = mix(o.rgb, vec3(uS.x) * o.a, uS.y * (1. - smoothstep(82., 126., (uS.z - gl_FragCoord.y) / uS.w)));";
   const BOX = `
-const vec3 GLOW = vec3(.70, .85, 1.);
 float box(vec2 q, vec2 b, float r) { q = abs(q) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }`;
   const VW = `#version 300 es
 uniform vec4 uR, uV; out vec2 p;
@@ -3029,7 +3051,7 @@ void main() { p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * (uR.zw + 2. * uV.z) 
 precision highp float;
 in vec2 p; out vec4 o;
 uniform vec4 uR, uB, uC, uU, uT, uY, uK, uS, uV;
-uniform vec2 uF; uniform vec3 uO, uX, uN[4]; uniform float uL;
+uniform vec2 uF, uL; uniform vec3 uO, uX, uN[4];
 uniform sampler2D tA, tB, tF;${BOX}
 float word(vec4 t, float x) {
   vec2 q = vec2((p.x - x) / t.z, (p.y - uB.x * .5) / t.z);
@@ -3048,10 +3070,10 @@ void main() {
   float end = mix(dx - r - pad * .5 + uX.z, yx - pad * .5, uC.w);
   float fade = max(1., bh * .7 * smoothstep(-bh * .3, 0., pad + uX.y + uT.y * uT.z - end));
   float t = word(uT, pad + uX.y) * clamp((end - p.x) / fade, 0., 1.) * uO.y + word(uY, yx) * uC.w * uO.z;
-  // The light: a small square, grey when dark, white when on, with a glow on the bar round it.
+  // The light: a small square, grey when dark, white when on, and the bar round it catches some of its light.
   float there = step(.02, uX.x), l = box(p - vec2(dx, bh * .5), vec2(r * uX.x), .34 * r * uX.x), far = max(l, 0.) / bh;
-  vec3 k = mix(vec3(uK.x), GLOW, uL * there * (.68 * exp(-far * 8.) + .14 * exp(-far * 3.)));
-  k = mix(mix(k, vec3(.1), min(t, 1.)), mix(vec3(uO.x), vec3(1.), smoothstep(.06, .4, uL)), clamp(.5 - l, 0., 1.) * there);
+  vec3 k = mix(vec3(uK.x), vec3(1.), uL.y * exp(-far * 4.));
+  k = mix(mix(k, vec3(.1), min(t, 1.)), mix(vec3(uO.x), vec3(1.), smoothstep(.06, .4, uL.x)), clamp(.5 - l, 0., 1.) * there);
   c = mix(c, k, bar);
   c -= uB.z * clamp(max(1.5, 1.1 * uK.y) + d, 0., 1.) * a;
   float s = 1. - smoothstep(-uK.z * .3, uK.z, box(p - h - vec2(0., uK.z * .32), h - uK.z * .14, uB.y + uK.z * .3));
@@ -3074,15 +3096,16 @@ void main() { q = aP.zw; vec2 c = aP.xy / uV.xy * 2. - 1.; gl_Position = vec4(c.
 precision highp float;
 in vec2 q; out vec4 o; uniform vec4 uL, uS;
 void main() { o = vec4(vec3(uL.y), 1.) * clamp(uL.x + .5 - abs(q.x), 0., 1.) * clamp(uL.w - q.y + .5, 0., 1.) * uL.z;${VEIL} }`;
-  // Points and rings: uQ the middle, the radius and, for a ring, its width; uT tone and strength. uI: a light, how bright.
+  // Points and rings: uQ the middle, the radius and, for a ring, its width; uT tone and strength. uI: a light, how bright;
+  // in the open it keeps a dark rim, or it could not be seen on white.
   const VM = `#version 300 es
 uniform vec4 uQ, uV; uniform vec2 uI; out vec2 p;
-void main() { p = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * (uQ.z * (1. + 7. * uI.x) + uQ.w + 1.5); vec2 c = (uQ.xy + p) / uV.xy * 2. - 1.; gl_Position = vec4(c.x, -c.y, 0., 1.); }`;
+void main() { p = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * (uQ.z + uQ.w + 1.5); vec2 c = (uQ.xy + p) / uV.xy * 2. - 1.; gl_Position = vec4(c.x, -c.y, 0., 1.); }`;
   const FM = `#version 300 es
 precision highp float;
 in vec2 p; out vec4 o; uniform vec4 uQ, uS; uniform vec2 uT, uI;${BOX}
 void main() {
-  if (uI.x > .5) { float r = uQ.z, l = box(p, vec2(r), .34 * r), m = clamp(.5 - l, 0., 1.), v = uI.y; float g = (1. - m) * v * (.6 * exp(-max(l, 0.) / (.8 * r)) + .4 * exp(-max(l, 0.) / (2. * r))); o = (vec4(mix(vec3(uT.x), vec3(1.), smoothstep(.06, .4, v)), 1.) * m + vec4(GLOW, 1.) * g) * uT.y;${VEIL} return; }
+  if (uI.x > .5) { float l = box(p, uQ.zz, .34 * uQ.z), rim = max(1.1 * uS.w, .3 * uQ.z); o = vec4(mix(vec3(uT.x), vec3(1.), smoothstep(.06, .4, uI.y) * clamp(.5 - l - rim, 0., 1.)), 1.) * clamp(.5 - l, 0., 1.) * uT.y;${VEIL} return; }
   float d = length(p); o = vec4(vec3(uT.x), 1.) * (uQ.w > 0. ? clamp(uQ.w * .5 + .5 - abs(d - uQ.z), 0., 1.) : clamp(uQ.z + .5 - d, 0., 1.)) * uT.y;${VEIL} }`;
   function start() {
     if (gx || flat) return;
@@ -3168,13 +3191,13 @@ void main() {
     for (let n = 0; n < stack.length; n++) {
       const c = stack[n]; if (n === cut) { lay(w, h, R, S); g.useProgram(pw); }
       if (!c.vis) continue;
-      const b = c.B * R, bl = Math.max(1, 30 * Math.pow(F / c.D, .7) * R), a = rows[c.ts], y = rows[c.ws], fs = c.B * .52 * R / FS;
+      const v = bright(c), b = c.B * R, bl = Math.max(1, 30 * Math.pow(F / c.D, .7) * R), a = rows[c.ts], y = rows[c.ws], fs = c.B * .52 * R / FS;
       const lod = Math.max(0, Math.log2(1 / Math.max(fs, 1e-4)) - .4);
       g.uniform4f(U.uR, c.X * R, c.Y * R, c.W * R, c.H * R); g.uniform4f(U.uV, w, h, c.sh ? bl * 1.3 : 1, 0);
       socks.fill(-1e4); for (let k = 0; k < c.np; k++) { const q = c.ports[k]; socks[k * 3] = q[0] * R; socks[k * 3 + 1] = q[1] * R; socks[k * 3 + 2] = SOCK * c.B * q[2] * R; } g.uniform3fv(U["uN[0]"], socks);
-      g.uniform3f(U.uX, c.rn > 0 ? 0 : c.ds, .2 * b * c.ln, .47 * b * Math.max(c.rn, 1 - c.ds)); g.uniform1f(U.uL, bright(c));
+      g.uniform3f(U.uX, c.rn > 0 ? 0 : c.ds, .2 * b * c.ln, .47 * b * Math.max(c.rn, 1 - c.ds)); g.uniform2f(U.uL, v, v * Math.max(0, 1 - Math.max(c.rn, 1 - c.ds)));
       g.uniform4f(U.uB, b, c.R * R, .08 * c.sh, b * .4); g.uniform3f(U.uO, .77, c.tv, c.ws === "Open" ? .9 : .62); g.uniform4f(U.uC, c.L, c.A, c.ty ? c.tk : 0, c.wd); g.uniform4f(U.uU, ...c.uv);
-      g.uniform4f(U.uT, a[0], a[1], fs, lod); g.uniform4f(U.uY, y[0], y[1], fs, lod); g.uniform4f(U.uK, mix(.945, .905, c.up), R, bl, .17 * c.sh * c.L);
+      g.uniform4f(U.uT, a[0], a[1], fs, lod); g.uniform4f(U.uY, y[0], y[1], fs, lod); g.uniform4f(U.uK, mix(.945, .885, c.bk), R, bl, .17 * c.sh * c.L);
       g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, c.tx || tint(c)); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, c.ty || c.tx || tint(c));
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     }
@@ -3297,13 +3320,13 @@ void main() {
     if (!on && finish) { finish(); return; }
     if (!on || dive || e.button > 0 || pts.size > 1) return;
     keys = false; if (!pts.size) moved = false;
-    if (e.pointerType !== "touch") { ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true; }
+    finger = e.pointerType === "touch"; if (!finger) { ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true; }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size > 1) { moved = true; try { box.setPointerCapture(e.pointerId); } catch (x) {} }
     grab(e);
   });
   box.addEventListener("pointermove", e => {
     if (!on) return;
-    if (e.pointerType !== "touch") { if (ptr.x === e.clientX && ptr.y === e.clientY && ptr.in) return; ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true; keys = false; wake(); }
+    if (e.pointerType !== "touch") { if (ptr.x === e.clientX && ptr.y === e.clientY && ptr.in) return; ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true; keys = finger = false; wake(); }
     const p = pts.get(e.pointerId); if (!p || !held) return;
     p.x = e.clientX; p.y = e.clientY; const m = mid();
     if (!moved) {
@@ -3409,7 +3432,7 @@ void main() {
   const wave = (c, most) => clamp(Math.hypot(c.from.x - vw * .3, c.from.y - 90) / Math.hypot(vw, vh), 0, 1) * most;
   function stage() {
     const bar = gl.offsetWidth - gl.clientWidth;
-    on = shown = true; dive = null; settle = finish = null; ears(false); ears(true); pts.clear(); held = null; ptr.in = false; keys = false; hv = lit = null;
+    on = shown = true; dive = null; settle = finish = null; ears(false); ears(true); pts.clear(); held = null; ptr.in = false; keys = false; hv = lit = lamp = null; runs = []; all.forEach(c => { c.glow = c.gt = c.bk = 0; });
     gl.classList.add("sp"); gl.classList.remove("gs-go", "gs-hand"); box.classList.remove("dim", "drag", "over"); gl.style.paddingRight = bar ? bar + "px" : "";
     box.hidden = false; cv.hidden = flat; glWall.inert = true; dotsT = tone.t = 1; now = performance.now() / 1000;
   }
@@ -3592,8 +3615,8 @@ void main() {
     // On one line the height of the group on the screen follows from its size, and the words follow its lower edge.
     const h = c.gp.w / c.ar; tie.lift = s => c.gp.y - (plan.top(s) + HBAR * Math.pow(s, .6) + h * s / 2 - cy) / s; tie.over = plan.over; if (T.fix) { T.foot = [c.gp.y + h / 2, T.under]; T.at = T.least; }
     tie.txt = { ...T, el, wx: st.x + T.x - cx, wy: st.y + T.y - cy, X: T.x, Y: T.y, W: T.w, H: T.h };
-    tie.step = new Map([[c, 0]]); for (let k = 0; k < 9; k++) links.forEach(l => { if (!l.out && l.b && tie.step.has(l.a) && !tie.step.has(l.b)) tie.step.set(l.b, tie.step.get(l.a) + 1); });
-    tie.steps = Math.max(...tie.step.values()); tie.run = Math.max(now + .9, ...links.map(l => still || l.out ? 0 : l.at + l.d + .3));
+    // The first light sets out from the picture clicked once the line is there; from: the picture the last one came from.
+    tie.row = plan.row; tie.from = how || reduce ? was ? lamp : null : undefined; tie.run = Math.max(now + .9, ...links.map(l => still || l.out ? 0 : l.at + l.d + .3));
     el.style.width = T.w + "px"; el.classList.toggle("on", still); el.style.visibility = "";
     if (how === "back") el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 620, easing: "ease-out", fill: "backwards" });
     else if (!still) {
@@ -3677,6 +3700,7 @@ void main() {
     }
     links = links.filter(l => !l.out || l.al > 0);
     if (rings.length) { rings = rings.filter(q => now - q.t < .8); busy = true; }
+    if (runs.length) { runs = runs.filter(r => r.g === tie && now - r.t < r.end); busy = true; }
     return busy;
   }
   // Where the line runs now, and the sockets that are open: their places on the window, and how far.
@@ -3717,11 +3741,11 @@ void main() {
     const g = gx; g.useProgram(pm); g.uniform4f(UM.uV, w, h, 0, 0); g.uniform4f(UM.uS, ...S);
     const spot = (x, y, r, t, tone, al, v = -1) => { g.uniform4f(UM.uQ, x * R, y * R, r * R, t * R); g.uniform2f(UM.uT, tone, al); g.uniform2f(UM.uI, v < 0 ? 0 : 1, v); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); };
     for (const c of stack) if (c.np && c.vis) for (let k = 0; k < c.np; k++) {
-      const [x, y, n, s] = c.ports[k], u = Math.min(1, n);
-      spot(c.X + (s === "r" ? mix(c.W - c.B * .555, x, n) : x), c.Y + (s === "r" ? mix(c.B / 2, y, n) : y), c.B * (s === "r" ? mix(.215 * c.ds, .165, u) : .165 * n), 0, mix(tone.v, mix(.77, .1, c.own), c.L), c.A, bright(c));
+      const [x, y, n, s] = c.ports[k], u = Math.min(1, n), v = bright(c);
+      spot(c.X + (s === "r" ? mix(c.W - c.B * .555, x, n) : x), c.Y + (s === "r" ? mix(c.B / 2, y, n) : y), c.B * (s === "r" ? mix(.215 * c.ds, .165, u) : .165 * n), 0, mix(tone.v, mix(mix(.77, .1, c.own), 1, v * (1 - u)), c.L), c.A, v);
     }
     for (const l of links) if (l.p > 0 && l.p < 1 && !l.out && !under(...l.tip)) spot(...l.tip, 2.4, 0, .1, 1);
-    const t = lap(); if (t >= 0) for (const l of links) if (l.p >= 1 && !l.out) { const v = (t - (tie.step.get(l.a) + 1) * LEN) / .5 + 1; if (v <= 0 || v >= 1) continue; const at = along(l.P, ss(0, 1, v)); if (!under(...at)) spot(...at, HBAR * .13, 0, .1, l.al * l.wt, 1); }
+for (const r of runs) for (const { l, t, d, back } of r.S) { const v = (now - r.t - t) / d; if (v <= 0 || v >= 1 || l.out) continue; const at = along(l.P, ss(0, 1, back ? 1 - v : v)); if (!under(...at)) spot(...at, HBAR * .13, 0, .1, l.al * l.wt, 1); }
     for (const q of rings) { const k = (now - q.t) / .8, l = q.l, [x, y] = l.P[1]; spot(x, y, l.b.B * .155 + 13 * soft(k), 1.1, .1, .5 * (1 - ss(.15, 1, k)) * (1 - l.b.gone) * l.al); }
   }
 
@@ -3750,11 +3774,11 @@ void main() {
       for (let k = n; k >= 0 && k <= last; k += dir) { const b = row[k + dir]; L.push({ a: row[k], b: b || null, sa, sb, end: p => [dir > 0 ? Math.max(vw + 24, p[0] + 1) : Math.min(-24, p[0] - 1), p[1]], f0: part(from(k)), f1: b ? part(into(k + dir)) : 1, at: .3, d: 1 }); }
     }
     return { P: m.map(c => [X[row.indexOf(c)], y, size(c)]), T: aside ? { x: X[n] + ws[n] + 24, y: y + HBAR + 8, w: tw, h: th } : { x: A.p ? A.x0 : EDGE(), y: Math.round(A.p ? A.y1 - th : y + B + h1 + foot), w: tw, h: th, fix: true, under: foot, least: A.p ? A.y1 - th : 0 },
-      long: total > W, box: [X[0], y, end + dx, y + (aside ? Math.max(B + h1, B + 10 + th) : B + h1)], top, over: s => Math.max(0, block(s) - H), L };
+      long: total > W, box: [X[0], y, end + dx, y + (aside ? Math.max(B + h1, B + 10 + th) : B + h1)], top, over: s => Math.max(0, block(s) - H), L, row };
   }
   const EDGE = () => parseFloat(getComputedStyle(gl.querySelector(".gl-head")).paddingLeft) + gl.querySelector(".gl-head").getBoundingClientRect().left;
 
-  return { open, shut, close, warm, idle, home, loose: () => on && !dive && loose("back"), get on() { return on; }, get shown() { return shown; }, peek: () => ({ cam, want, cards, all, stack, flat, gx, room, vw, vh, cx, cy, raf, res, fly, hv, dive, tie, links, hold, loose, inBar, wake, tick, get now() { return now; } }) };
+  return { open, shut, close, warm, idle, home, loose: () => on && !dive && loose("back"), get on() { return on; }, get shown() { return shown; }, peek: () => ({ cam, want, cards, all, stack, flat, gx, room, vw, vh, cx, cy, raf, res, fly, hv, dive, tie, links, runs, lamp, bright, hold, loose, inBar, wake, get now() { return now; } }) };
 })();
 
 /* The address follows what is open. Opening adds a step to the browser's history, so Back closes it; turning to
