@@ -21,7 +21,7 @@
 <style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400&display=swap">
 <style>
 /* One 12-column grid governs everything: the header (name / nav), the works, the index columns, the
    information block and the footer all start on the same four edges. The works pair a sticky preview
@@ -319,22 +319,6 @@ footer .f2 { grid-column: 4 / span 6; display: flex; gap: 6px; flex-wrap: wrap; 
 .s-end blockquote { grid-column: 4 / span 8; margin: 0; font-size: clamp(22px, 2.2vw, 36px); line-height: 1.18; letter-spacing: -0.028em; max-width: 22em; text-wrap: pretty; text-indent: -0.42em; }
 .s-more { justify-self: start; max-width: 100%; }
 .s-more > span:nth-child(3) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* Next project: the foot of a sheet shows where it leads, set like the opening of the sheet it opens: the
-   label on columns 1–3, the title and its grey second line on 4–9, the cover on 10–12. */
-.s-next { width: 100%; padding-block: 28px calc(40px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); align-items: start; }
-.s-next .k { grid-column: 1 / span 3; align-self: baseline; display: inline-flex; gap: 8px; align-items: center; }
-.s-next .k .ic { transition: transform .3s var(--ease); }
-.s-next .t { grid-column: 4 / span 6; align-self: baseline; display: grid; padding-right: 16px; font-size: var(--t-disp); line-height: 1.08; letter-spacing: -0.032em; font-weight: 500; text-wrap: balance; }
-.s-next .t .sub { font-weight: 400; color: var(--mute); }
-.s-next .im { grid-column: 10 / span 3; display: block; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 2px; background: var(--panel); margin-top: calc(var(--t-disp) * .17); }
-.s-next .im img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
-.s-next .im img.fx.in { transition: opacity .45s ease-out, transform .9s var(--ease); }
-.s-next:focus-visible { outline-offset: -2px; }
-@media (hover: hover) {
-  .s-next:hover .im img { transform: scale(1.03); }
-  .s-next:hover .k .ic { transform: translateX(4px); }
-}
-
 @media (hover: none) { .s-close .m { display: none; } }
 
 @media (max-width: 1023px) {
@@ -408,9 +392,6 @@ footer .f2 { grid-column: 4 / span 6; display: flex; gap: 6px; flex-wrap: wrap; 
   .s-end { margin-top: 112px; }
   .s-end h3 { grid-column: 1 / -1; margin-bottom: 18px; }
   .s-end blockquote { grid-column: 1 / -1; text-indent: 0; }
-  .s-next { padding-top: 20px; row-gap: 12px; }
-  .s-next .k, .s-next .t { grid-column: 1 / -1; padding-right: 0; }
-  .s-next .im { grid-column: 1 / span 6; margin-top: 12px; }
 }
 @media (min-width: 861px) and (max-width: 1023px) {
   /* The nav, the preview line and the second cover column share one edge. */
@@ -448,13 +429,12 @@ footer .f2 { grid-column: 4 / span 6; display: flex; gap: 6px; flex-wrap: wrap; 
   .s-row.r4 .pr figure { flex: var(--ar) 1 0; min-width: 0; }
   .s-facts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .s-facts div { grid-template-columns: 96px minmax(0, 1fr); gap: 0 12px; padding-right: 0; }
-  .s-next .im { grid-column: 1 / -1; }
 }
 /* Phones read the running text a step larger. */
 @media (max-width: 599px) { :root { --t-read: 15px; } }
 /* Touch: a control dims under the finger, and the area that takes the touch reaches about 44px around each
    word without the word looking any bigger. */
-@media (hover: none) { .tile:active, .irow:active, .s-next:active, .pill:active:not(.vbtn), .s-toc button:active { opacity: .6; } }
+@media (hover: none) { .tile:active, .irow:active, .pill:active:not(.vbtn), .s-toc button:active { opacity: .6; } }
 @media (pointer: coarse) {
   .pill:not(.vbtn), .logo a { position: relative; }
   .pill:not(.vbtn)::after, .logo a::after { content: ""; position: absolute; inset: -7px -6px; }
@@ -494,8 +474,8 @@ footer .f2 { grid-column: 4 / span 6; display: flex; gap: 6px; flex-wrap: wrap; 
   html { scroll-behavior: auto; }
   .sheet { animation: none; }
   .s-chap, .s-chap.on, .s-chb, .s-toc button { transition: none; }
-  .ph img, .cap, .cap .t, .irow, .pill, .peek, .vbtn, img.fx.in, .ph img.fx.in, .s-next .im img, .s-next .k .ic { transition: none; }
-  .tile:hover .ph img, .tile:hover .ph video, .s-next:hover .im img, .s-next:hover .k .ic { transform: none; }
+  .ph img, .cap, .cap .t, .irow, .pill, .peek, .vbtn, img.fx.in, .ph img.fx.in { transition: none; }
+  .tile:hover .ph img, .tile:hover .ph video { transform: none; }
   .menu { animation: none; }
 }
 
@@ -754,6 +734,99 @@ html.gl-ed .gl-wall a .cap .t::before { content: attr(data-mark); color: #ffb86b
 .ed-bar .hint { color: #8c8c8c; }
 .ed-bar textarea { width: 100%; height: 90px; background: #000; color: #f0f0f0; border: 1px solid #333; border-radius: 6px; font: 12px/1.4 var(--mono); padding: 8px; }
 html.gl-ed .gl .s-body, html.gl-ed .sheet .s-body { padding-bottom: 300px; }
+/* VI v2: project sheet, laid out after the rules in VI.md. One 12-column grid: headings on columns 1-5, reading
+   text on 6-12, pictures on the full width (1-12) or on the text column. Pictures have 12px corners (8px on phones). */
+html:root {
+  --body: #4a4a4a; --r: 12px;
+  --t-h1: clamp(34px, 3.6vw, 60px); --t-h2: clamp(22px, 1.95vw, 32px); --t-meta: clamp(13px, .95vw, 15px); --t-eye: clamp(12px, .85vw, 13px);
+  /* Eight distances, each with its own jobs. 1: label to value. 2: picture to caption, number to title. 3: eyebrow to
+     title, paragraph to paragraph, hairline to title. 4: facts to facts. 5: picture row to picture row, text to facts.
+     6: title to facts, text to pictures. 7: from one part of the opening to the next, pictures back to text.
+     8: chapter to chapter. The large four move one step down on tablets and phones. */
+  --sp1: 4px; --sp2: 8px; --sp3: 16px; --sp4: 24px; --sp5: 32px; --sp6: 48px; --sp7: 72px; --sp8: 120px;
+  /* Half of Geist's ascent less its descent: sets lines of two sizes on one baseline. */
+  --bl: .355;
+}
+@media (max-width: 860px) { html:root { --sp5: 24px; --sp6: 32px; --sp7: 48px; --sp8: 72px; } }
+@media (max-width: 599px) { html:root { --r: 8px; --t-h1: 32px; --t-h2: 22px; } }
+html:root #sheet .s-body { padding-top: 8px; padding-bottom: var(--sp8); }
+/* Opening: the picture, the category and title, the facts in four columns, the intro beside the contents. */
+html:root #sheet .s-open { align-items: start; }
+html:root #sheet .s-open > .s-row.s-hero { grid-column: 1 / -1; grid-row: 1; margin-top: 0; }
+html:root #sheet .s-head { grid-column: 1 / span 10; grid-row: 2; margin-top: var(--sp7); }
+html:root #sheet .s-eye { color: var(--mute); font-size: var(--t-eye); margin-bottom: var(--sp3); }
+html:root #sheet .s-head h2, html:root #sheet .s-head .sub { font-size: var(--t-h1); font-weight: 300; line-height: 1.08; letter-spacing: -0.03em; }
+html:root #sheet .s-head .sub { color: var(--mute); }
+html:root #sheet .s-meta { grid-column: 1 / -1; grid-row: 3; margin-top: var(--sp6); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp4) var(--gap); }
+html:root #sheet :is(.s-meta, .s-facts) div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp1); align-content: start; padding-right: 16px; }
+html:root #sheet :is(.s-meta, .s-facts) dt { color: var(--mute); font-size: var(--t-eye); }
+html:root #sheet :is(.s-meta, .s-facts) dd { color: var(--body); font-size: var(--t-meta); line-height: 1.45; text-wrap: pretty; }
+html:root #sheet .s-intro { grid-column: 1 / span 7; grid-row: 4; margin-top: var(--sp7); font-size: var(--t-lede); line-height: 1.45; letter-spacing: -0.01em; max-width: 36em; }
+html:root #sheet .s-toc { grid-column: 9 / span 4; grid-row: 4; margin-top: var(--sp7); padding-top: calc((var(--t-lede) - var(--t-base)) * (.725 + var(--bl))); }
+/* Pictures: rows, frames and captions. */
+html:root #sheet .s-flow > .s-row:first-child { margin-top: var(--sp7); }
+html:root #sheet .s-row { gap: var(--gap); }
+html:root #sheet .s-row + .s-row { margin-top: var(--sp5); }
+html:root #sheet .s-row figure { gap: var(--sp2); }
+html:root #sheet .s-row :is(.im, .vid) { position: relative; overflow: hidden; border-radius: var(--r); }
+html:root #sheet .s-row :is(img, video) { border-radius: var(--r); }
+/* A pale picture keeps a hairline over its edge; a drawing on white sits in a hairline frame with a margin. */
+html:root #sheet .s-row .im:is(.ln, .pp) { background: #fff; }
+html:root #sheet .s-row .im:is(.ln, .pp)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+html:root #sheet .s-row .im.pp { aspect-ratio: var(--ar); }
+html:root #sheet .s-row .im.pp img { width: 100%; height: 100%; object-fit: contain; padding: 3%; border-radius: 0; }
+html:root #sheet .s-row .tr > :is(img, video) { transform: scale(var(--z)); }
+/* The opening picture is as wide as the page and cut to 16:9 where it is taller; an upright one shares the row with
+   the first landscape final, and neither is cut. */
+@media (min-width: 600px) {
+  html:root #sheet .s-hero:not(.s-pair) :is(.im, .vid) { aspect-ratio: max(var(--ar), 1.7778); }
+  html:root #sheet .s-hero:not(.s-pair) :is(img, video) { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: var(--hp); }
+}
+html:root #sheet .s-row figcaption { font-size: var(--t-cap); line-height: 1.5; color: var(--mute); max-width: 92ch; }
+html:root #sheet .s-row figcaption b { margin-right: 6px; font-weight: 400; color: var(--fg); }
+/* Process and its chapters: a hairline, the number and title on columns 1-5, the text on 6-12 with its first line on
+   the title's baseline. */
+html:root #sheet .s-proc { margin-top: var(--sp8); padding-top: var(--sp3); }
+html:root #sheet .s-ptog { font-size: var(--t-h2); font-weight: 300; letter-spacing: -0.015em; height: auto; line-height: 1.18; }
+html:root #sheet .s-ptog .num { font-family: var(--mono); font-size: var(--t-note); letter-spacing: 0.01em; }
+html:root #sheet .s-ch { margin-top: var(--sp8); padding-top: var(--sp3); border-top: 1px solid var(--line); align-items: start; }
+html:root #sheet .s-pbody > .s-ch:first-child { margin-top: var(--sp6); padding-top: 0; border-top: 0; }
+html:root #sheet .s-ch h3 { grid-column: 1 / span 5; display: grid; gap: var(--sp2); padding-right: 24px; font-size: var(--t-h2); font-weight: 300; line-height: 1.18; letter-spacing: -0.015em; }
+html:root #sheet .s-ch h3 .mono { font-size: var(--t-note); letter-spacing: 0.01em; }
+html:root #sheet .s-p { grid-column: 6 / span 7; max-width: 38em; color: var(--body); line-height: 1.62; }
+html:root #sheet .s-ch > .s-p:nth-child(2) { padding-top: calc(var(--t-note) * 1.18 + var(--sp2) + (var(--t-h2) * 1.18 - var(--t-read) * 1.62) / 2 + (var(--t-h2) - var(--t-read)) * var(--bl)); }
+html:root #sheet .s-p + .s-p { margin-top: var(--sp3); }
+html:root #sheet .s-p + .s-row, html:root #sheet .s-facts + .s-row { margin-top: var(--sp6); }
+html:root #sheet .s-row + .s-p { margin-top: var(--sp7); }
+html:root #sheet .s-facts { grid-column: 6 / -1; margin-top: var(--sp5); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp4) var(--gap); }
+html:root #sheet .s-facts + .s-p { margin-top: var(--sp6); }
+/* Next projects: three square tiles, title and category under each. */
+.s-more3 { padding-block: 0 calc(var(--sp6) + env(safe-area-inset-bottom, 0px)); }
+.s-mh { color: var(--mute); font-size: var(--t-eye); margin-bottom: var(--sp3); }
+.s-mg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.s-nt { display: grid; gap: var(--sp2); align-content: start; min-width: 0; }
+.s-nt .ph { aspect-ratio: 1 / 1; border-radius: var(--r); }
+.s-nt .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
+.s-nt .cp { display: grid; gap: 2px; font-size: var(--t-cap); color: var(--mute); }
+.s-nt .cp b { font-weight: 400; color: var(--fg); font-size: var(--t-base); }
+.s-nt:focus-visible { outline-offset: 4px; border-radius: var(--r); }
+@media (hover: hover) { .s-nt:hover .ph img { transform: scale(1.025); } }
+@media (hover: none) { .s-nt:active { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .s-nt .ph img { transition: none; } .s-nt:hover .ph img { transform: none; } }
+/* Tablets and phones: one column of text, facts two by two. */
+@media (max-width: 860px) {
+  html:root #sheet :is(.s-head, .s-intro, .s-toc, .s-ch h3, .s-p, .s-facts) { grid-column: 1 / -1; }
+  html:root #sheet .s-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html:root #sheet .s-toc { grid-row: 5; margin-top: var(--sp6); padding-top: 0; }
+  html:root #sheet .s-ch h3 { padding-right: 0; margin-bottom: 0; }
+  html:root #sheet .s-ch > .s-p:nth-child(2) { padding-top: 0; margin-top: var(--sp3); }
+}
+@media (max-width: 599px) {
+  html:root #sheet .s-row { gap: var(--sp5); }
+  html:root #sheet .s-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .s-mg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .s-mg .s-nt:nth-child(3) { display: none; }
+}
 </style>
 <noscript><style>html[data-deep] body > header.top, html[data-deep] #top, html[data-deep] #contact { visibility: visible; animation: none; }</style></noscript>
 </head>
@@ -824,22 +897,20 @@ html.gl-ed .gl .s-body, html.gl-ed .sheet .s-body { padding-bottom: 300px; }
   <div class="s-body wrap">
     <div class="s-open g12" id="s-open">
       <div class="s-head">
+        <p class="s-eye" id="s-eye"></p>
         <h2 id="s-title"></h2>
         <p class="sub" id="s-sub" hidden></p>
-        <p class="s-intro" id="s-d"></p>
       </div>
-      <div class="s-side">
-        <dl class="s-meta" id="s-dl"></dl>
-        <nav class="s-toc" id="s-toc" aria-labelledby="s-toch" hidden><h3 id="s-toch">Process</h3><ol id="s-tocl"></ol></nav>
-      </div>
+      <dl class="s-meta" id="s-dl"></dl>
+      <p class="s-intro" id="s-d"></p>
+      <nav class="s-toc" id="s-toc" aria-labelledby="s-toch" hidden><h3 id="s-toch">Process</h3><ol id="s-tocl"></ol></nav>
     </div>
     <div class="s-flow g12" id="s-imgs"></div>
   </div>
-  <button class="s-next wrap g12" id="s-foot" type="button">
-    <span class="k m">Next project <svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9M7 2.5L10.5 6 7 9.5"/></svg></span>
-    <span class="t"><span class="mono m" id="s-fcode"></span><span id="s-ft"></span><span class="sub" id="s-fs"></span></span>
-    <span class="im"><img id="s-fi" alt="" width="960" height="480" loading="lazy" decoding="async"></span>
-  </button>
+  <nav class="s-more3 wrap" id="s-foot" aria-labelledby="s-mh">
+    <p class="s-mh" id="s-mh">Next projects</p>
+    <div class="s-mg" id="s-mg"></div>
+  </nav>
 </div>
 
 <canvas class="gs-c" id="gs-c" aria-hidden="true" hidden></canvas>
@@ -1450,10 +1521,10 @@ const WORKS = [
         ],
         facts: [["Where", "WEVE 2050, 38 Neal Street, London"], ["When", "5 August – 5 September 2026"], ["Reward", "20% off the matching series"]],
         imgs: [
-          { f: [["choga/inv-1", 740, 1336, "1 The sealed record and the first question.", "A cream phone page titled Archaeological Invitation, with redacted fields, a pixel question mark and three answers"],
-                ["choga/inv-2", 740, 1336, "2 Fields open as the questions are answered.", "The same page with more fields filled in and the third question"],
-                ["choga/inv-3", 740, 1336, "3 The series revealed; the record waits for the site marker.", "The page with a grey dithered object and a camera panel to scan the shop’s marker"],
-                ["choga/inv-4", 740, 1336, "4 After the scan: the discovery report and its record code.", "The page retitled Future Relic Discovery Report, with the series name, a record code and a QR code"]] },
+          { f: [["choga/inv-1", 740, 1336, "The sealed record and the first question.", "A cream phone page titled Archaeological Invitation, with redacted fields, a pixel question mark and three answers"],
+                ["choga/inv-2", 740, 1336, "Fields open as the questions are answered.", "The same page with more fields filled in and the third question"],
+                ["choga/inv-3", 740, 1336, "The series revealed; the record waits for the site marker.", "The page with a grey dithered object and a camera panel to scan the shop’s marker"],
+                ["choga/inv-4", 740, 1336, "After the scan: the discovery report and its record code.", "The page retitled Future Relic Discovery Report, with the series name, a record code and a QR code"]] },
           1,
           { w: 9, f: [["choga/inv-flow", 500, 902, "The invitation from the first question to the report.", "Screen recording of the phone page answering questions, revealing a dithered object and turning into a report", 0, 1],
                       ["choga/qr-relief", 1400, 900, "A study for the site marker: the QR code as an eroded relief, generated as a printable model.", "Render of a sand-coloured slab whose surface is a weathered QR code pattern", 1]] },
@@ -1473,7 +1544,7 @@ const WORKS = [
         ] },
       { n: "07", title: "Ceramic and metal",
         text: [
-          "To bring ceramic into the modern life CHOGA imagines, the studio also works at the scale of an installation, exploring what ceramic and metal can do together. A standing figure is built from glazed ceramic shards in pale pink and celadon green, held on a polished metal frame of rods and rings, with fine wires running down to its base.",
+          "To bring ceramic into the modern life CHOGA imagines, the studio also works at the scale of an installation, exploring what ceramic and metal can do together. A standing figure is composed of glazed ceramic shards in pale pink and celadon green, held on a polished metal frame of rods and rings, with fine wires running down to its base.",
           "The renders study the same figure in three ways: whole and lit against a pale grey studio, close up inside the frame, and as a clear version of the same form.",
         ],
         facts: [["Materials", "Glazed ceramic, polished metal"], ["Shown in", "Renders"]],
@@ -2007,9 +2078,9 @@ function sheetText() {
   let n = lines($("s-title"), 120);
   n += lines($("s-sub"), 120 + n * 80);
   lines($("s-d"), 200 + n * 80);
-  blocks([...$("s-dl").children, $("s-toc")], 420, 60);
+  blocks([$("s-eye"), ...$("s-dl").children, $("s-toc")], 420, 60);
   lrWatch(lrSheet, sheet.querySelectorAll(".s-ch h3, .s-p"), "l");
-  lrWatch(lrSheet, sheet.querySelectorAll(".s-facts, .s-proc .s-ptog, .s-next .t"), "b");
+  lrWatch(lrSheet, sheet.querySelectorAll(".s-facts, .s-proc .s-ptog, .s-mh, .s-nt .cp"), "b");
 }
 function abText() {
   lrAb?.disconnect();
@@ -2219,14 +2290,28 @@ function edMedia(el, e, keepAr) {
   el.style.transformOrigin = `${e.x ?? 50}% ${e.y ?? 50}%`;
   el.style.transform = e.z > 1 ? `scale(${e.z})` : "";
 }
+/* Pictures by their edge. PAPER: drawings and cut-outs on pure white, set inside a hairline frame with a margin.
+   READ: sheets with small lettering, which keep the full page although they are less wide than 1.7.
+   PALE: screens and photographs light enough at the edge to need a hairline, like drawings on tinted paper.
+   TRIM: files that carry a frame or a rounded corner of their own, shown a touch larger so it falls outside. */
+const PAPER = new Set(["ug6p/dune-06", "ug6p/dune-11", "ug6p/cliff-12", "ug6p/cliff-15", "wind/device-drawing", "omii/sketch", "omii/field-of-view", "omii/radar-coverage", "omii/exploded-front", "omii/exploded-side", "omii/storyboard", "omii/v2-tactile", "omii/v2-steps", "omii/v2-sketches", "choga/stud-white", "mycelium/factory-section", "mycelium/brick-test", "specimen/manual", "specimen/spines", "specimen/exploded", "specimen/parts", "specimen/steps-1", "specimen/steps-2", "respace/map-time", "respace/map-stay", "respace/zine-3", "respace/line-model", "respace/sketch", "respace/plan-1", "respace/plan-2", "respace/issue-1", "respace/issue-3", "respace/issue-5", "respace/issue-7"]);
+const READ = new Set(["specimen/steps-1", "specimen/steps-2"]);
+const PALE = new Set(["mycelium/phone-model", "mycelium/phone-guide", "mycelium/phone-projects", "mycelium/desktop-ui", "omii/v2-assembly"]);
+const TRIM = { "perception/street2-gaze": 1.016, "perception/street2-full": 1.016, "perception/street3-gaze": 1.016, "perception/street3-full": 1.016, "perception/street2-a": 1.022, "perception/street2-b": 1.022, "perception/street2-c": 1.022, "perception/street2-d": 1.022, "perception/lidar-ui": 1.024, "mycelium/form-gyroid": 1.056, "mycelium/form-corner": 1.056, "mycelium/form-overhang": 1.056, "mycelium/form-double": 1.056, "mycelium/form-lifted": 1.056, "mycelium/form-hole": 1.056, "mycelium/desktop-ui": 1.01, "ug6p/dune-10": 1.012, "respace/app-event": 1.012, "respace/app-score": 1.01, "respace/app-traces": 1.008, "choga/inv-flow": 1.018 };
+// The point an opening picture is cut around where it is taller than 16:9.
+const HFOC = { WND: "50% 78%", PRC: "50% 12%", MYC: "50% 20%" };
 let nFig = 0;
+// Captions: a grey sentence. Pictures in Process also carry a number in ink; the hero and the finals stay quiet.
+let figNo = {};
+const figCap = (f, cap) => cap ? `<figcaption>${figNo[f] ? `<b>Figure ${figNo[f]}</b> ` : ""}${esc(cap)}</figcaption>` : "";
 function figure([f, iw, ih, cap, alt, ln, vid], sizes) {
   const first = nFig++ === 0, e = edOf("pages", f), cut = e.ar || e.z || e.x != null, ear = e.ar || iw / ih;
+  const paper = ln && !cut && PAPER.has(f), z = !cut && TRIM[f], fr = `${paper ? " pp" : ln || PALE.has(f) ? " ln" : ""}${z ? " tr" : ""}`;
   const fc = (base) => { const c = [base, e.hide ? "gone" : "", glEd && Object.keys(e).length ? "ed" : ""].filter(Boolean).join(" "); return `${c ? ` class="${c}"` : ""} data-f="${f}"`; };
   const set = hasSmall(iw) ? ` srcset="img/${f}-${SMALL}.jpg ${SMALL}w, img/${f}.jpg ${iw}w" sizes="${sizes || "100vw"}"` : "";
-  const st = `--ar:${ear.toFixed(4)};--iw:${iw}px`;
-  if (vid) return `<figure${fc(ear < 0.8 ? "tall" : "")} style="${st}"><div class="vid${reduce ? " off" : ""}"><video muted loop playsinline preload="none" poster="img/${f}.jpg" width="${iw}" height="${ih}"${cut ? ` style="object-position:${e.x ?? 50}% ${e.y ?? 50}%;transform-origin:${e.x ?? 50}% ${e.y ?? 50}%${e.z > 1 ? `;transform:scale(${e.z})` : ""}"` : ""} aria-label="${esc(alt || cap)}"><source src="img/${f}.webm" type="video/webm"><source src="img/${f}.mp4" type="video/mp4"></video><button class="pill vbtn" type="button">${reduce ? "Play" : "Pause"}</button></div><figcaption>${esc(cap)}</figcaption></figure>`;
-  return `<figure${fc(ln && ear < 0.8 ? "tall" : "")} style="${st}"><span class="im${ln ? " ln" : ""}"><img${ln ? ' class="ln"' : ""}${cut ? ` style="aspect-ratio:${ear};object-fit:cover;object-position:${e.x ?? 50}% ${e.y ?? 50}%;transform-origin:${e.x ?? 50}% ${e.y ?? 50}%${e.z > 1 ? `;transform:scale(${e.z})` : ""}"` : ""} src="img/${f}.jpg"${set} alt="${esc(alt ?? cap)}" width="${iw}" height="${ih}" decoding="async"${first ? ' fetchpriority="high"' : ' loading="lazy"'}></span><figcaption>${esc(cap)}</figcaption></figure>`;
+  const st = `--ar:${ear.toFixed(4)};--iw:${iw}px${z ? `;--z:${z}` : ""}`;
+  if (vid) return `<figure${fc(ear < 0.8 ? "tall" : "")} style="${st}"><div class="vid${z ? " tr" : ""}${reduce ? " off" : ""}"><video muted loop playsinline preload="none" poster="img/${f}.jpg" width="${iw}" height="${ih}"${cut ? ` style="object-position:${e.x ?? 50}% ${e.y ?? 50}%;transform-origin:${e.x ?? 50}% ${e.y ?? 50}%${e.z > 1 ? `;transform:scale(${e.z})` : ""}"` : ""} aria-label="${esc(alt || cap)}"><source src="img/${f}.webm" type="video/webm"><source src="img/${f}.mp4" type="video/mp4"></video><button class="pill vbtn" type="button">${reduce ? "Play" : "Pause"}</button></div>${figCap(f, cap)}</figure>`;
+  return `<figure${fc(ln && ear < 0.8 ? "tall" : "")} style="${st}"><span class="im${fr}"><img${cut ? ` style="aspect-ratio:${ear};object-fit:cover;object-position:${e.x ?? 50}% ${e.y ?? 50}%;transform-origin:${e.x ?? 50}% ${e.y ?? 50}%${e.z > 1 ? `;transform:scale(${e.z})` : ""}"` : ""} src="img/${f}.jpg"${set} alt="${esc(alt ?? cap)}" width="${iw}" height="${ih}" decoding="async"${first ? ' fetchpriority="high"' : ' loading="lazy"'}></span>${figCap(f, cap)}</figure>`;
 }
 /* Loops play while at least a third of them is on screen and stop when the sheet closes or scrolls past.
    With reduced motion they wait on their poster until the pill starts them; a paused loop stays paused. */
@@ -2237,7 +2322,7 @@ const vio = "IntersectionObserver" in window ? new IntersectionObserver(es => es
 function sheetRise() {
   if (!rvSheet) return;
   rvSheet.disconnect(); sheet.querySelectorAll(".rv").forEach(el => el.classList.remove("rv"));
-  rise(rvSheet, sheet.querySelectorAll(".s-row figure, .s-next .im"), true);
+  rise(rvSheet, sheet.querySelectorAll(".s-row figure, .s-nt .ph"), true);
 }
 function wireVids() {
   vio?.disconnect();
@@ -2252,37 +2337,54 @@ document.addEventListener("click", e => {
 function row(o) {
   const ri = ROWS.push(o) - 1, f = glEd ? o.f : o.f.filter(x => !edOf("pages", x[0]).hide);
   if (!f.length) return `<div class="s-row" data-r="${ri}" hidden></div>`;
-  const rw = Math.max(0, ...o.f.map(x => edOf("pages", x[0]).w || 0)), w = rw || o.w || 12, full = !rw && !!o.full;
-  const sum = f.reduce((s, x) => s + (edOf("pages", x[0]).ar || x[1] / x[2]), 0), s = w === 12 ? 1 : 13 - w;
+  const rw = Math.max(0, ...o.f.map(x => edOf("pages", x[0]).w || 0)), full = !rw && !!o.full;
+  const w = rw ? (rw === 12 ? 12 : rw > 6 ? 7 : 4) : full || !o.w || o.w === 12 ? 12 : 7;
+  const sum = f.reduce((s, x) => s + (edOf("pages", x[0]).ar || x[1] / x[2]), 0), s = w === 12 ? 1 : 6;
   const mh = Math.min(...f.map(x => x[2]));
   // How wide a figure is shown, for the browser to pick a file: its share of the row on desktops and tablets;
   // on phones the whole width, or its share of a pair.
   const vw = x => `${Math.max(1, Math.round(x))}vw`, ar = ([p, iw, ih]) => edOf("pages", p).ar || iw / ih;
   const fig = grp => x => figure(x, `(min-width: 861px) ${vw(w / 12 * ar(x) / sum * 100)}, (min-width: 600px) ${vw(ar(x) / sum * 100)}, ${vw(ar(x) / grp.reduce((s, y) => s + ar(y), 0) * 100)}`);
   const figs = f.length === 4 ? `<div class="pr">${f.slice(0, 2).map(fig(f.slice(0, 2))).join("")}</div><div class="pr">${f.slice(2).map(fig(f.slice(2))).join("")}</div>` : f.map(x => fig([x])(x)).join("");
-  return `<div class="s-row r${f.length}${full && sum >= 1 ? " s-full" : ""}" data-r="${ri}" data-s="${s}" data-k="${w}" data-sum="${sum.toFixed(4)}" data-mh="${mh}" data-n="${f.length - 1}" style="--sum:${sum.toFixed(3)};--n:${f.length - 1};grid-column:${s} / span ${w}">${figs}</div>`;
+  return `<div class="s-row r${f.length}${full && sum >= 1 ? " s-full" : ""}${o.hero ? ` s-hero${f.length > 1 ? " s-pair" : ""}` : ""}"${rw ? ' data-fix="1"' : ""}${o.f.some(x => READ.has(x[0])) ? ' data-read="1"' : ""} data-r="${ri}" data-s="${s}" data-k="${w}" data-sum="${sum.toFixed(4)}" data-mh="${mh}" data-n="${f.length - 1}" style="${o.hero ? `--hp:${o.hero};` : ""}--sum:${sum.toFixed(3)};--n:${f.length - 1};grid-column:${s} / span ${w}">${figs}</div>`;
 }
-/* Keeps every row on whole grid columns: a row that would be taller than the screen gives up a column at a
-   time from its right edge. Tablets and phones run every row across the full width; phones stack them. */
+/* Three widths for a row of pictures: the page (columns 1-12), the text column (6-12) or, for upright pictures,
+   four columns or three from the same edge. The row's shape decides (--sum, the proportions of its pictures added
+   up); only a very short window, or a file too small for the width, moves a row one step down. The opening row and
+   the finals always take the page. Tablets run every row across the page; phones stack them. */
 function snap() {
   if (sheet.hidden) return;
-  const narrow = innerWidth <= 860, stack = innerWidth < 600;
-  const maxH = document.documentElement.clientHeight - (narrow ? 88 : 50) - 132;
+  const narrow = innerWidth <= 860, stack = innerWidth < 600, vh = document.documentElement.clientHeight;
   sheet.querySelectorAll(".s-row[data-k]").forEach(r => {
     const g = parseFloat(getComputedStyle(r.parentElement).columnGap) || 16, col = (r.parentElement.clientWidth - 11 * g) / 12;
-    const sum = +r.dataset.sum, n = +r.dataset.n, s = narrow ? 1 : +r.dataset.s;
-    let k = narrow ? 12 : +r.dataset.k;
-    const full = r.classList.contains("s-full");
-    if (!stack && !full) while (k > 4 && (k * col + (k - 1) * g - n * g) / sum > maxH) k--;
-    // A row also stops at the width where its smallest picture is shown at its own pixel size.
-    r.style.gridColumn = `${s} / span ${k}`; r.style.maxWidth = stack || full ? "none" : `${Math.round(+r.dataset.mh * sum + n * g)}px`;
+    const sum = +r.dataset.sum, n = +r.dataset.n, mh = +r.dataset.mh, full = r.classList.contains("s-full");
+    const wide = k => k * col + (k - 1) * g, high = k => (wide(k) - n * g) / sum;
+    let k = 12, s = 1, max = "none";
+    if (!full && !narrow) {
+      const set = r.dataset.fix ? [+r.dataset.k] : r.dataset.k === "12" && (sum >= 1.7 || r.dataset.read) ? [12, 7, 4] : sum >= 0.95 ? [7, 4] : sum >= 0.62 ? [4] : [3];
+      k = set.find(k => high(k) <= vh * 1.15 && wide(k) <= (mh * sum + n * g) * 1.5) || set[set.length - 1];
+      s = k === 12 ? 1 : 6;
+    } else if (!full && !stack) {
+      while (k > 4 && high(k) > vh - 220) k--;
+      max = `${Math.round(mh * sum + n * g)}px`;
+    }
+    r.style.gridColumn = `${s} / span ${k}`; r.style.maxWidth = max;
   });
 }
 // Long form: each chapter (a hairline, number, title, first paragraph, facts) and its flow of rows and later
 // paragraphs, then the closing words. The hero sits in the opening spread.
+const upright = f => f[1] / f[2] < 1.2;
+function mateOf(w) {
+  if (!w.hero || !upright(w.hero) || !w.chapters) return [];
+  const names = (FIN[w.code] || []).flat(), all = w.chapters.flatMap(ch => ch.imgs.flatMap(r => r.f || []));
+  const m = names.map(n => all.find(x => x[0] === n)).find(x => x && x[1] / x[2] > 1.4);
+  return m ? [m] : [];
+}
 function longForm(w) {
-  const figs = {}; w.chapters.forEach(ch => ch.imgs.forEach(r => r.f && r.f.forEach(x => { figs[x[0]] = x; })));
-  const fin = (FIN[w.code] || []).map(ns => ns.map(n => figs[n]).filter(Boolean)).filter(f => f.length), used = new Set(fin.flat().map(x => x[0]));
+  const mate = mateOf(w).map(x => x[0]), figs = {}; w.chapters.forEach(ch => ch.imgs.forEach(r => r.f && r.f.forEach(x => { figs[x[0]] = x; })));
+  const fin = (FIN[w.code] || []).map(ns => ns.filter(n => !mate.includes(n)).map(n => figs[n]).filter(Boolean)).filter(f => f.length), used = new Set([...mate, ...fin.flat().map(x => x[0])]);
+  figNo = {}; let fn = 0;
+  w.chapters.forEach(ch => ch.imgs.forEach(r => r.f && r.f.forEach(x => { if (!used.has(x[0]) && !edOf("pages", x[0]).hide) figNo[x[0]] = ++fn; })));
   // Landscape pictures each take a row of their own; square and upright ones keep their group, so the row still spans the page.
   let h = fin.flatMap(f => f.every(x => x[1] > x[2] * 1.15) ? f.map(x => [x]) : [f]).map(f => row({ f, full: true })).join("");
   const chs = w.chapters.map(ch => {
@@ -2316,8 +2418,10 @@ function fill(i) {
   $("s-n").textContent = `${pad(k + 1)} / ${pad(list.length)}`;
   $("s-title").textContent = w.t;
   $("s-sub").textContent = w.s || ""; $("s-sub").hidden = !w.s;
-  const meta = w.meta || [["Category", w.c], ["Year", w.y], ["Images", nImgs(w)]];
-  $("s-dl").innerHTML = meta.map(([dt, dd]) => `<dt>${esc(dt)}</dt><dd>${esc(dd)}</dd>`).join("");
+  // The category stands over the title, so it is not repeated among the facts.
+  const meta = (w.meta || [["Year", w.y], ["Images", nImgs(w)]]).filter(([dt]) => dt !== "Category");
+  $("s-dl").innerHTML = meta.map(([dt, dd]) => `<div><dt>${esc(dt)}</dt><dd>${esc(dd)}</dd></div>`).join("");
+  $("s-eye").textContent = [w.c, ...(w.also || [])].join(" · ");
   const intro = (w.intro || w.d || "").replace(/(\d) (?=m\b)/g, "$1 ");
   $("s-d").textContent = intro; $("s-d").hidden = !intro;
   // Contents: in the opening spread and in the bar's chapter menu.
@@ -2325,18 +2429,19 @@ function fill(i) {
   $("s-tocl").innerHTML = chl.map(c => `<li><button type="button" data-n="${c.n}"><span class="mono num">${c.n}</span><span>${esc(c.title)}</span></button></li>`).join("");
   $("s-chm").innerHTML = chl.map(c => `<button type="button" role="menuitem" data-n="${c.n}"><span class="mono num">${c.n}</span><span>${esc(c.title)}</span></button>`).join("");
   $("s-toc").hidden = !chl.length; chMenu(false);
-  nFig = 0; ROWS = [];
+  nFig = 0; ROWS = []; figNo = {};
   $("s-open").querySelector(".s-row")?.remove();
-  if (w.hero) $("s-open").insertAdjacentHTML("beforeend", row({ f: [w.hero] }));
+  if (w.hero) $("s-open").insertAdjacentHTML("afterbegin", row({ f: [w.hero, ...mateOf(w)], full: true, hero: HFOC[w.code] || "50% 50%" }));
   let html = w.chapters ? longForm(w) : shortForm(w);
   // Thin sheet (one image): a quiet end link sits under the picture and stands in for the footer bar.
   const many = list.length > 1, thin = !w.chapters && w.imgs.length === 1 && many;
   if (thin) html += `<button class="pill s-more" type="button"><span class="m">Next</span><span class="mono m">${nxt.code}</span><span>${nxt.t}</span><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9M7 2.5L10.5 6 7 9.5"/></svg></button>`;
   $("s-imgs").innerHTML = html;
-  $("s-foot").hidden = thin || !many;
-  $("s-fcode").textContent = nxt.code; $("s-ft").textContent = nxt.t;
-  $("s-fs").textContent = nxt.s || ""; $("s-fs").hidden = !nxt.s;
-  $("s-fi").src = coverSrc(nxt);
+  $("s-foot").hidden = thin;
+  // Three works follow: first those of the filtered set in order, then the rest of the site.
+  const nx = [...list.slice(k + 1), ...list.slice(0, k), ...WORKS.map((x, j) => ({ ...x, i: (i + 1 + j) % WORKS.length })).map(x => ({ ...WORKS[x.i], i: x.i }))]
+    .filter((x, j, a) => x.i !== i && a.findIndex(y => y.i === x.i) === j).slice(0, 3);
+  $("s-mg").innerHTML = nx.map(x => `<a class="s-nt" href="${href(SLUGS[x.i])}" draggable="false" data-i="${x.i}"><span class="ph"${TINT[x.code] ? ` style="--tint:${TINT[x.code]}"` : ""}><img src="${wallSrc(x)}" alt="" loading="lazy" decoding="async"></span><span class="cp"><b>${esc(x.t)}</b><span>${esc([x.c, ...(x.also || [])].join(" · "))}</span></span></a>`).join("");
   fx(sheet);
   [$("s-prev"), $("s-next")].forEach(b => b.disabled = !many);
   sheet.scrollTop = 0;
@@ -2447,7 +2552,12 @@ function closeSheet(quiet) {
 $("s-close").onclick = () => closeSheet();
 $("s-prev").onclick = () => step(-1);
 $("s-next").onclick = () => step(1);
-$("s-foot").onclick = () => { step(1); $("s-close").focus({ preventScroll: true }); };
+$("s-foot").onclick = e => {
+  const a = e.target.closest(".s-nt"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  const i = +a.dataset.i; if (!walk.some(x => x.i === i)) walk = WORKS.map((w, j) => ({ ...w, i: j }));
+  fill(i); addr(SLUGS[i], "replace"); $("s-close").focus({ preventScroll: true });
+};
 $("s-imgs").addEventListener("click", e => { if (e.target.closest(".s-more")) { step(1); $("s-close").focus({ preventScroll: true }); } });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
@@ -3914,7 +4024,7 @@ function glBar() {
   const pr = on => `aria-pressed="${on}"`;
   const size = sec === "gallery"
     ? `<span class="k">大小</span>${[1, 2].map(v => `<button type="button" data-a="sp" data-v="${v}" ${pr((e.sp || spDef(f)) === v)}>${v} 格宽</button>`).join("")}<span class="hint">（网格里占几列）</span>`
-    : `<span class="k">行宽</span>${[["原样", 0], ["整页宽", 12], ["9 格", 9], ["6 格", 6]].map(([l, v]) => `<button type="button" data-a="w" data-v="${v}" ${pr((e.w || 0) === v)}>${l}</button>`).join("")}<span class="hint">（这张图所在的一整行一起变）</span>`;
+    : `<span class="k">行宽</span>${[["原样", 0], ["整页宽", 12], ["正文栏 7 格", 7], ["竖图 4 格", 4]].map(([l, v]) => `<button type="button" data-a="w" data-v="${v}" ${pr((e.w || 0) === v)}>${l}</button>`).join("")}<span class="hint">（这张图所在的一整行一起变）</span>`;
   edB.innerHTML = top + `
   <div class="row"><span class="nm">${sec === "gallery" ? "Gallery" : "项目页"} · ${esc(w ? w.t : "")} · ${esc(f)}</span><button type="button" data-a="reset">还原这张</button>
     <button type="button" data-a="hide" class="warn">${e.hide ? "恢复这张" : "删掉这张"}</button></div>
