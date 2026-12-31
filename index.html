@@ -744,8 +744,16 @@ html:root #sheet .s-p + .s-row, html:root #sheet .s-facts + .s-row { margin-top:
 html:root #sheet .s-row + .s-p { margin-top: var(--sp7); }
 html:root #sheet .s-facts { grid-column: 6 / -1; margin-top: var(--sp5); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp4) var(--gap); }
 html:root #sheet .s-facts + .s-p { margin-top: var(--sp6); }
-/* Next projects: three square tiles, title and category under each. */
+/* Next projects: three small square tiles in the middle of the page, two columns each, title and category under them. */
 .s-more3 { padding-block: 0 calc(var(--sp6) + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 861px) {
+  .s-more3:not([hidden]) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+  .s-more3 .s-mh { grid-column: 1 / span 3; }
+  .s-more3 .s-mg { grid-column: 4 / -1; }
+  /* The finals stand in the middle of the page, further apart than the pictures of Process. */
+  html:root #sheet .s-row.s-fin + .s-row.s-fin { margin-top: var(--sp7); }
+}
+@media (min-width: 1280px) { .s-more3 .s-mg { grid-column: 4 / span 6; } }
 .s-mh { color: var(--mute); font-size: var(--t-eye); margin-bottom: var(--sp3); }
 .s-mg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
 .s-nt { display: grid; gap: var(--sp2); align-content: start; min-width: 0; }
@@ -1900,13 +1908,13 @@ const CATS = ["All works", ...new Set(WORKS.map(w => w.c))];
 // chapters, which sit folded under Process until a reader opens them.
 const FIN = {
   DUN: [["ug6p/form-11"], ["ug6p/form-12"], ["ug6p/form-13", "ug6p/form-14"], ["ug6/U02"], ["ug6p/form-15", "ug6p/form-16"], ["ug6p/form-10"]],
-  CLF: [["ug6p/cliff-13"], ["ug6p/cliff-11"], ["ug6/U04"], ["ug6p/cliff-10"], ["ug6p/cliff-15"]],
+  CLF: [["ug6p/cliff-11"], ["ug6p/cliff-13", "ug6/U04"], ["ug6p/cliff-10"], ["ug6p/cliff-15"]],
   WND: [["wind/tool-grey"], ["wind/smoke-top"], ["wind/smoke-aperture", "wind/smoke-laminar", "wind/smoke-turbulence"], ["wind/smoke-close", "wind/wind-form"], ["wind/exploded"]],
   OMI: [["omii/v2-street", "omii/v2-module", "omii/v2-battery"]],
   CHG: [["choga/norbu-r02", "choga/norbu-r01", "choga/norbu-er01"], ["choga/risgra-r01", "choga/zlaba-r01", "choga/zlaba-bc01"], ["choga/bowl", "choga/packaging"], ["choga/stud-white", "choga/flower-gem"], ["choga/obj-norbu", "choga/obj-zlaba"]],
   RLQ: [["reliquary/detail"]],
   PRC: [["perception/street2-gaze", "perception/street2-full"], ["perception/street3-gaze", "perception/street3-full"], ["perception/room-scan", "perception/room-gaze"]],
-  MYC: [["mycelium/r-entrance"], ["mycelium/r-kiln", "mycelium/r-lab"], ["mycelium/r-storage"], ["mycelium/r-stair"], ["mycelium/print-egg", "mycelium/print-bone"]],
+  MYC: [["mycelium/r-entrance"], ["mycelium/r-kiln", "mycelium/r-lab"], ["mycelium/r-storage", "mycelium/r-stair"], ["mycelium/print-egg", "mycelium/print-bone"]],
   SPC: [["specimen/bend"], ["specimen/triangle", "specimen/closed"], ["specimen/square", "specimen/tentacle"]],
   RSP: [["respace/live-wall"], ["respace/mast", "respace/beside"], ["respace/issue-1", "respace/issue-3", "respace/issue-5", "respace/issue-7"], ["respace/live-analysis"]],
 };
@@ -2308,24 +2316,31 @@ function row(o) {
   // How wide a figure is shown, for the browser to pick a file: its share of the row on desktops and tablets;
   // on phones the whole width, or its share of a pair.
   const vw = x => `${Math.max(1, Math.round(x))}vw`, ar = ([p, iw, ih]) => edOf("pages", p).ar || iw / ih;
-  const fig = grp => x => figure(x, `(min-width: 861px) ${vw(w / 12 * ar(x) / sum * 100)}, (min-width: 600px) ${vw(ar(x) / sum * 100)}, ${vw(ar(x) / grp.reduce((s, y) => s + ar(y), 0) * 100)}`);
+  const fig = grp => x => figure(x, `${full && o.fin ? `(min-width: 2000px) ${vw(8 / 12 * ar(x) / sum * 100)}, (min-width: 1280px) ${vw(10 / 12 * ar(x) / sum * 100)}, ` : ""}(min-width: 861px) ${vw(w / 12 * ar(x) / sum * 100)}, (min-width: 600px) ${vw(ar(x) / sum * 100)}, ${vw(ar(x) / grp.reduce((s, y) => s + ar(y), 0) * 100)}`);
   const figs = f.length === 4 ? `<div class="pr">${f.slice(0, 2).map(fig(f.slice(0, 2))).join("")}</div><div class="pr">${f.slice(2).map(fig(f.slice(2))).join("")}</div>` : f.map(x => fig([x])(x)).join("");
-  return `<div class="s-row r${f.length}${full && sum >= 1 ? " s-full" : ""}${o.hero ? ` s-hero${f.length > 1 ? " s-pair" : ""}` : ""}"${rw ? ' data-fix="1"' : ""}${o.f.some(x => READ.has(x[0])) ? ' data-read="1"' : ""} data-r="${ri}" data-s="${s}" data-k="${w}" data-sum="${sum.toFixed(4)}" data-mh="${mh}" data-n="${f.length - 1}" style="${o.hero ? `--hp:${o.hero};` : ""}--sum:${sum.toFixed(3)};--n:${f.length - 1};grid-column:${s} / span ${w}">${figs}</div>`;
+  return `<div class="s-row r${f.length}${full && sum >= 1 ? " s-full" : ""}${full && o.fin ? " s-fin" : ""}${o.hero ? ` s-hero${f.length > 1 ? " s-pair" : ""}` : ""}"${rw ? ' data-fix="1"' : ""}${o.f.some(x => READ.has(x[0])) ? ' data-read="1"' : ""} data-r="${ri}" data-s="${s}" data-k="${w}" data-sum="${sum.toFixed(4)}" data-mh="${mh}" data-n="${f.length - 1}" style="${o.hero ? `--hp:${o.hero};` : ""}--sum:${sum.toFixed(3)};--n:${f.length - 1};grid-column:${s} / span ${w}">${figs}</div>`;
 }
 /* Three widths for a row of pictures: the page (columns 1-12), the text column (6-12) or, for upright pictures,
    four columns or three from the same edge. The row's shape decides (--sum, the proportions of its pictures added
-   up); only a very short window, or a file too small for the width, moves a row one step down. The opening row and
-   the finals always take the page. Tablets run every row across the page; phones stack them. */
+   up); only a very short window, or a file too small for the width, moves a row one step down. The opening row always
+   takes the page. The finals stand in the middle of it, on ten columns, and on eight where the window is very wide
+   (2000px and more), so that no picture after the first is blown up to the size of a large monitor; there the rows of
+   Process keep to the text column too. An upright row taller than the window goes two columns in. Tablets run every row
+   across the page; phones stack them. */
 function snap() {
   if (sheet.hidden) return;
-  const narrow = innerWidth <= 860, stack = innerWidth < 600, vh = document.documentElement.clientHeight;
+  const narrow = innerWidth <= 860, stack = innerWidth < 600, big = innerWidth >= 2000, vh = document.documentElement.clientHeight;
   sheet.querySelectorAll(".s-row[data-k]").forEach(r => {
     const g = parseFloat(getComputedStyle(r.parentElement).columnGap) || 16, col = (r.parentElement.clientWidth - 11 * g) / 12;
-    const sum = +r.dataset.sum, n = +r.dataset.n, mh = +r.dataset.mh, full = r.classList.contains("s-full");
+    const sum = +r.dataset.sum, n = +r.dataset.n, mh = +r.dataset.mh, full = r.classList.contains("s-full"), mid = r.classList.contains("s-fin");
     const wide = k => k * col + (k - 1) * g, high = k => (wide(k) - n * g) / sum;
     let k = 12, s = 1, max = "none";
-    if (!full && !narrow) {
-      const set = r.dataset.fix ? [+r.dataset.k] : r.dataset.k === "12" && (sum >= 1.7 || r.dataset.read) ? [12, 7, 4] : sum >= 0.95 ? [7, 4] : sum >= 0.62 ? [4] : [3];
+    if (mid && !narrow) {
+      const set = big ? [8, 6, 4] : innerWidth >= 1280 ? [10, 8, 6] : [12, 10, 8];
+      k = set.find(k => high(k) <= vh * (sum < 1.4 ? .9 : 1.15) && wide(k) <= (mh * sum + n * g) * 1.5) || set[set.length - 1];
+      s = (12 - k) / 2 + 1;
+    } else if (!full && !narrow) {
+      const set = r.dataset.fix ? [+r.dataset.k] : r.dataset.k === "12" && (sum >= 1.7 || r.dataset.read) ? big ? [7, 4] : [12, 7, 4] : sum >= 0.95 ? [7, 4] : sum >= 0.62 ? [4] : [3];
       k = set.find(k => high(k) <= vh * 1.15 && wide(k) <= (mh * sum + n * g) * 1.5) || set[set.length - 1];
       s = k === 12 ? 1 : 6;
     } else if (!full && !stack) {
@@ -2349,8 +2364,7 @@ function longForm(w) {
   const fin = (FIN[w.code] || []).map(ns => ns.filter(n => !mate.includes(n)).map(n => figs[n]).filter(Boolean)).filter(f => f.length), used = new Set([...mate, ...fin.flat().map(x => x[0])]);
   figNo = {}; let fn = 0;
   w.chapters.forEach(ch => ch.imgs.forEach(r => r.f && r.f.forEach(x => { if (!used.has(x[0]) && !edOf("pages", x[0]).hide) figNo[x[0]] = ++fn; })));
-  // Landscape pictures each take a row of their own; square and upright ones keep their group, so the row still spans the page.
-  let h = fin.flatMap(f => f.every(x => x[1] > x[2] * 1.15) ? f.map(x => [x]) : [f]).map(f => row({ f, full: true })).join("");
+  let h = fin.map(f => row({ f, full: true, fin: true })).join("");
   const chs = w.chapters.map(ch => {
     const id = `ch-${ch.n}`;
     const facts = ch.facts && ch.facts.length ? `<dl class="s-facts">${ch.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
