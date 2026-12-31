@@ -799,6 +799,23 @@ html:root #ab .cv-e p, html:root #ab .cv-e .v { color: var(--body); }
   html:root #ab .s-ch h3 { margin-bottom: var(--sp4); }
 }
 @media (min-width: 600px) and (max-width: 860px) { html:root #ab .s-meta { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* The foot of the window: what scrolls under it goes out softly into the page, white, or black on the gallery's wall.
+   Over the last stretch of a page the script takes the fade back, so that the last lines stand clear. In Space the room
+   itself does the same as it is drawn (VEIL). */
+:root { --ft: var(--sp8); --veil: 255 255 255; }
+.gl:not(.lt) { --veil: 0 0 0; }
+.ft, .gs.flat::after { height: var(--ft); pointer-events: none;
+  background: linear-gradient(to top, rgb(var(--veil)), rgb(var(--veil) / .729) 10%, rgb(var(--veil) / .512) 20%, rgb(var(--veil) / .343) 30%, rgb(var(--veil) / .216) 40%, rgb(var(--veil) / .125) 50%, rgb(var(--veil) / .064) 60%, rgb(var(--veil) / .027) 70%, rgb(var(--veil) / .008) 80%, rgb(var(--veil) / .001) 90%, rgb(var(--veil) / 0)); }
+.ft { position: sticky; bottom: 0; z-index: 1; flex: none; margin-top: calc(-1 * var(--ft)); opacity: 0; transition: opacity .2s linear; }
+body > .ft { position: fixed; inset: auto 0 0; z-index: 4; margin: 0; }
+.gl .ft { z-index: 3; }
+.gl.sp:not(.gs-hand) .ft { visibility: hidden; }
+.gs.flat::after { content: ""; position: absolute; inset: auto 0 0; z-index: 40; }
+/* Tab and the arrow keys bring things up clear of it. */
+html, .sheet { scroll-padding-bottom: var(--ft); }
+@media (prefers-contrast: more) { .ft, .gs.flat::after { display: none; } }
+@media (forced-colors: active) { .ft, .gs.flat::after { display: none; } }
+@media print { .ft, .gs.flat::after { display: none; } }
 </style>
 <noscript><style>html[data-deep] body > header.top, html[data-deep] #top, html[data-deep] #contact { visibility: visible; animation: none; }</style></noscript>
 </head>
@@ -2868,8 +2885,9 @@ const space = (() => {
   // The nearest the camera comes to a window: it then fills about two thirds of the screen.
   const reach = (c, p) => { c.lim = F / Math.min((vw < 600 ? .9 : .7) * vw / p.w, .7 * (vh - 110) / (p.w / c.ar)); };
   const stand = (c, p) => { Object.assign(c, p); c.h = c.w / c.ar; c.v.x = c.v.y = c.v.z = c.v.w = 0; };
+  let low = 1;
   function fit(glide) {
-    vw = innerWidth; vh = box.clientHeight || innerHeight; HBAR = vw < 600 ? 21 : 20; size(); arrange(glide);
+    low = Math.max(1, gl.querySelector(".ft")?.offsetHeight || 0); vw = innerWidth; vh = box.clientHeight || innerHeight; HBAR = vw < 600 ? 21 : 20; size(); arrange(glide);
     if (tie) hold(tie.c, glide ? "fit" : "still");
   }
 
@@ -3117,7 +3135,8 @@ const space = (() => {
   /* Drawing: each window is one rectangle with its bar, title, light, picture, edge and shadow worked out per pixel. */
   let gx = null, pw = null, pd = null, pl = null, pm = null, va = null, vl = null, lb = null, U = {}, V = {}, UL = {}, UM = {}, sheetT = null, rows = {}, tints = {}, flat = false, lost = false;
   // Towards the top of the screen everything fades into the room, so that the header's words stay readable. uS: tone, strength, height, scale.
-  const VEIL = "\n  o.rgb = mix(o.rgb, vec3(uS.x) * o.a, uS.y * (1. - smoothstep(82., 126., (uS.z - gl_FragCoord.y) / uS.w)));";
+  // Towards the foot it does too, as on every page of the site (.ft): uW, how far up that reaches.
+  const VEIL = "\n  o.rgb = mix(o.rgb, vec3(uS.x) * o.a, uS.y * (1. - smoothstep(82., 126., (uS.z - gl_FragCoord.y) / uS.w)));\n  { float f = max(0., 1. - gl_FragCoord.y / uW); o.rgb = mix(o.rgb, vec3(uS.x) * o.a, f * f * f); }";
   const BOX = `
 float box(vec2 q, vec2 b, float r) { q = abs(q) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }`;
   const VW = `#version 300 es
@@ -3127,7 +3146,7 @@ void main() { p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * (uR.zw + 2. * uV.z) 
 precision highp float;
 in vec2 p; out vec4 o;
 uniform vec4 uR, uB, uC, uU, uT, uY, uK, uS, uV;
-uniform vec2 uF, uL; uniform vec3 uO, uX, uN[4];
+uniform vec2 uF, uL; uniform vec3 uO, uX, uN[4]; uniform float uW;
 uniform sampler2D tA, tB, tF;${BOX}
 float word(vec4 t, float x) {
   vec2 q = vec2((p.x - x) / t.z, (p.y - uB.x * .5) / t.z);
@@ -3162,7 +3181,7 @@ void main() { int n = int(uG.z); vec2 w = (uG.xy + vec2(gl_VertexID % n, gl_Vert
   vec2 c = q / uV.xy * 2. - 1.; gl_Position = vec4(c.x, -c.y, 0., 1.); gl_PointSize = uP.w + 1.; }`;
   const FD = `#version 300 es
 precision highp float;
-out vec4 o; uniform vec4 uP, uS; uniform vec2 uM;
+out vec4 o; uniform vec4 uP, uS; uniform vec2 uM; uniform float uW;
 void main() { float r = uP.w * .5, d = length(gl_PointCoord - .5) * (uP.w + 1.); o = vec4(vec3(uM.x), 1.) * clamp(r + .5 - d, 0., 1.) * uM.y;${VEIL} }`;
   // The lines: strips along a path, q the distance across and along it; uL half the width, the tone, the strength, how far drawn.
   const VL = `#version 300 es
@@ -3170,7 +3189,7 @@ layout(location = 0) in vec4 aP; uniform vec4 uV; out vec2 q;
 void main() { q = aP.zw; vec2 c = aP.xy / uV.xy * 2. - 1.; gl_Position = vec4(c.x, -c.y, 0., 1.); }`;
   const FL = `#version 300 es
 precision highp float;
-in vec2 q; out vec4 o; uniform vec4 uL, uS;
+in vec2 q; out vec4 o; uniform vec4 uL, uS; uniform float uW;
 void main() { o = vec4(vec3(uL.y), 1.) * clamp(uL.x + .5 - abs(q.x), 0., 1.) * clamp(uL.w - q.y + .5, 0., 1.) * uL.z;${VEIL} }`;
   // Points and rings: uQ the middle, the radius and, for a ring, its width; uT tone and strength. uI: a light, how bright;
   // in the open it keeps a dark rim, or it could not be seen on white.
@@ -3179,7 +3198,7 @@ uniform vec4 uQ, uV; uniform vec2 uI; out vec2 p;
 void main() { p = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * (uQ.z + uQ.w + 1.5); vec2 c = (uQ.xy + p) / uV.xy * 2. - 1.; gl_Position = vec4(c.x, -c.y, 0., 1.); }`;
   const FM = `#version 300 es
 precision highp float;
-in vec2 p; out vec4 o; uniform vec4 uQ, uS; uniform vec2 uT, uI;${BOX}
+in vec2 p; out vec4 o; uniform vec4 uQ, uS; uniform vec2 uT, uI; uniform float uW;${BOX}
 void main() {
   if (uI.x > .5) { float l = box(p, uQ.zz, .34 * uQ.z), rim = max(1.1 * uS.w, .3 * uQ.z); o = vec4(mix(vec3(uT.x), vec3(1.), smoothstep(.06, .4, uI.y) * clamp(.5 - l - rim, 0., 1.)), 1.) * clamp(.5 - l, 0., 1.) * uT.y;${VEIL} return; }
   float d = length(p); o = vec4(vec3(uT.x), 1.) * (uQ.w > 0. ? clamp(uQ.w * .5 + .5 - abs(d - uQ.z), 0., 1.) : clamp(uQ.z + .5 - d, 0., 1.)) * uT.y;${VEIL} }`;
@@ -3258,9 +3277,9 @@ void main() {
       const D = cam.c - WALL, s = F / D, gap = 31, x0 = cam.x + look.x - cx / s, y0 = cam.y + look.y - cy / s;
       const i0 = Math.floor(x0 / gap), j0 = Math.floor(y0 / gap), nx = Math.ceil(vw / s / gap) + 2, ny = Math.ceil(vh / s / gap) + 2;
       g.useProgram(pd); g.uniform4f(V.uG, i0, j0, nx, gap); g.uniform4f(V.uP, cam.x + look.x, cam.y + look.y, s * R, 1.35 * Math.pow(s / .61, .5) * R);
-      g.uniform4f(V.uV, w, h, cx * R, cy * R); g.uniform2f(V.uM, Math.max(0, tone.v - .2), dots); g.uniform4f(V.uS, ...S); g.drawArrays(g.POINTS, 0, nx * ny);
+      g.uniform4f(V.uV, w, h, cx * R, cy * R); g.uniform2f(V.uM, Math.max(0, tone.v - .2), dots); g.uniform4f(V.uS, ...S); g.uniform1f(V.uW, low * R); g.drawArrays(g.POINTS, 0, nx * ny);
     }
-    g.useProgram(pw); g.uniform2f(U.uF, sheetT.w, sheetT.h); g.uniform4f(U.uS, ...S);
+    g.useProgram(pw); g.uniform2f(U.uF, sheetT.w, sheetT.h); g.uniform4f(U.uS, ...S); g.uniform1f(U.uW, low * R);
     g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, sheetT.t);
     // The lines lie under the pictures they join and over everything else.
     let cut = -1; if (links.length) for (cut = stack.length; cut && links.some(l => l.a === stack[cut - 1] || l.b === stack[cut - 1]);) cut--;
@@ -3807,14 +3826,14 @@ void main() {
     if (links.length * 16 > rib.length) links.splice(0, links.length - rib.length / 16);
     for (const l of links) { l.v0 = rn / 4; l.len = ribbon(l.P, R, .55 * R); l.tip = along(l.P, l.p); l.wt = 1 - Math.max(l.a.gone, l.b ? l.b.gone : 0); }
     g.bindVertexArray(vl); g.bindBuffer(g.ARRAY_BUFFER, lb); g.bufferData(g.ARRAY_BUFFER, rib.subarray(0, rn), g.DYNAMIC_DRAW);
-    g.useProgram(pl); g.uniform4f(UL.uV, w, h, 0, 0); g.uniform4f(UL.uS, ...S);
+    g.useProgram(pl); g.uniform4f(UL.uV, w, h, 0, 0); g.uniform4f(UL.uS, ...S); g.uniform1f(UL.uW, low * R);
     links.forEach(l => { if (l.p > 0) { g.uniform4f(UL.uL, .55 * R, .1, l.al * l.wt, l.p >= 1 ? 1e6 : l.len * l.p); g.drawArrays(g.TRIANGLE_STRIP, l.v0, 4); } }); g.bindVertexArray(va);
   }
   // Whether a point lies behind one of the pictures held.
   const under = (x, y) => !!tie && tie.mem.some(c => x > c.X + 2 && x < c.X + c.W - 2 && y > c.Y + 2 && y < c.Y + c.H - 2);
   // Over the pictures: the lights in their sockets, the point each line is drawn with, the rings, and the light on its way.
   function plugs(w, h, R, S) {
-    const g = gx; g.useProgram(pm); g.uniform4f(UM.uV, w, h, 0, 0); g.uniform4f(UM.uS, ...S);
+    const g = gx; g.useProgram(pm); g.uniform4f(UM.uV, w, h, 0, 0); g.uniform4f(UM.uS, ...S); g.uniform1f(UM.uW, low * R);
     const spot = (x, y, r, t, tone, al, v = -1) => { g.uniform4f(UM.uQ, x * R, y * R, r * R, t * R); g.uniform2f(UM.uT, tone, al); g.uniform2f(UM.uI, v < 0 ? 0 : 1, v); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); };
     for (const c of stack) if (c.np && c.vis) for (let k = 0; k < c.np; k++) {
       const [x, y, n, s] = c.ports[k], u = Math.min(1, n), v = bright(c);
@@ -4097,6 +4116,22 @@ function pageGo(t, a) {
   if (leaving) addEventListener("popstate", () => requestAnimationFrame(() => requestAnimationFrame(to)), { once: true }); else to();
 }
 pageTop(gl, "gallery"); pageTop(ab, "about");
+
+/* The foot of the window (.ft): the fade is whole while there is more to come, goes over the last stretch of a page and is
+   not there at all where a page fits its window. */
+[document.documentElement, sheet, ab, gl].forEach(box => {
+  const page = box === document.documentElement, el = document.createElement("div"); let was = 0;
+  el.className = "ft"; el.setAttribute("aria-hidden", "true"); (page ? document.body : box).append(el);
+  const set = () => {
+    // On phones the window grows as the browser's bars go, and only innerHeight follows it.
+    const h = el.offsetHeight, left = page ? box.scrollHeight - innerHeight - scrollY : box.scrollHeight - box.clientHeight - box.scrollTop;
+    const v = h ? Math.round(Math.min(1, Math.max(0, left / h)) * 100) / 100 : 0;
+    if (v !== was) el.style.opacity = was = v;
+  };
+  (page ? window : box).addEventListener("scroll", set, { passive: true }); addEventListener("resize", set);
+  if ("ResizeObserver" in window) { const o = new ResizeObserver(set); [box, ...(page ? [$("top"), $("contact")] : box.children)].forEach(x => { if (x !== el) o.observe(x); }); }
+  set();
+});
 
 renderGrid();
 try { if (route()) show(route()); } finally { document.documentElement.removeAttribute("data-deep"); }
