@@ -696,20 +696,41 @@ html:root {
 html:root #sheet .s-body { padding-top: 8px; padding-bottom: var(--sp8); }
 /* Opening: the picture, the category and title, the facts in four columns, the intro beside the contents. */
 html:root #sheet .s-open { align-items: start; }
-html:root #sheet .s-open > .s-row.s-hero { grid-column: 1 / -1; grid-row: 1; margin-top: 0; }
+/* One axis: text on columns 4-9, pictures around it on 2-11, and only titles at the left edge. A very wide window sets
+   both a step narrower, on 5-8 and 3-10. */
+html:root #sheet { --edge: 1 / span 3; --mid: 4 / span 6; --pic: 1 / -1; }
+@media (min-width: 1280px) { html:root #sheet { --pic: 2 / span 10; } }
+@media (min-width: 2000px) {
+  html:root #sheet { --edge: 1 / span 4; --mid: 5 / span 4; --pic: 3 / span 8; }
+  html:root #sheet .s-nav { grid-column: 5 / span 2; }
+}
+html:root #sheet .s-open > .s-row.s-hero { grid-row: 1; margin-top: 0; }
 html:root #sheet .s-head { grid-column: 1 / span 10; grid-row: 2; margin-top: var(--sp7); }
 html:root #sheet .s-eye { color: var(--mute); font-size: var(--t-eye); margin-bottom: var(--sp3); }
 html:root #sheet .s-head h2, html:root #sheet .s-head .sub { font-size: var(--t-h1); font-weight: 300; line-height: 1.08; letter-spacing: -0.03em; }
 html:root #sheet .s-head .sub { color: var(--mute); }
-html:root #sheet .s-meta { grid-column: 1 / -1; grid-row: 3; margin-top: var(--sp6); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp4) var(--gap); }
+html:root #sheet .s-meta { grid-column: var(--pic); grid-row: 3; margin-top: var(--sp6); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp4) var(--gap); }
 html:root #sheet :is(.s-meta, .s-facts) div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp1); align-content: start; padding-right: 16px; }
 html:root #sheet :is(.s-meta, .s-facts) dt { color: var(--mute); font-size: var(--t-eye); }
 html:root #sheet :is(.s-meta, .s-facts) dd { color: var(--body); font-size: var(--t-meta); line-height: 1.45; text-wrap: pretty; }
-html:root #sheet .s-intro { grid-column: 1 / span 7; grid-row: 4; margin-top: var(--sp7); font-size: var(--t-lede); line-height: 1.45; letter-spacing: -0.01em; max-width: 36em; }
-html:root #sheet .s-toc { grid-column: 9 / span 4; grid-row: 4; margin-top: var(--sp7); padding-top: calc((var(--t-lede) - var(--t-base)) * (.725 + var(--bl))); }
+html:root #sheet .s-intro { grid-column: var(--mid); grid-row: 4; margin-top: var(--sp7); font-size: var(--t-lede); line-height: 1.45; letter-spacing: -0.01em; max-width: 36em; }
+html:root #sheet .s-toc { grid-column: var(--edge); grid-row: 4; margin-top: var(--sp7); padding-top: calc((var(--t-lede) - var(--t-base)) * (.725 + var(--bl))); }
+/* The four columns of facts are as wide as the pictures: the second starts and the third ends with the text. The word
+   Process keeps to the edge, its contents start with the pictures. */
+@media (min-width: 1280px) {
+  html:root #sheet .s-toc { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); }
+  html:root #sheet .s-toc ol { grid-column: 2 / -1; }
+}
+@media (min-width: 1280px) and (max-width: 1999.98px) {
+  html:root #sheet .s-meta { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  html:root #sheet .s-meta > div { grid-column: span 3; }
+  html:root #sheet .s-meta > div:is(:nth-child(4n), :nth-child(4n + 1)) { grid-column: span 2; }
+}
+@media (min-width: 2000px) { html:root #sheet .s-toc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Pictures: rows, frames and captions. */
 html:root #sheet .s-flow > .s-row:first-child { margin-top: var(--sp7); }
 html:root #sheet .s-row { gap: var(--gap); }
+@media (min-width: 861px) { html:root #sheet .s-row { justify-self: center; } }
 html:root #sheet .s-row + .s-row { margin-top: var(--sp5); }
 html:root #sheet .s-row figure { gap: var(--sp2); }
 html:root #sheet .s-row :is(.im, .vid) { position: relative; overflow: hidden; border-radius: var(--r); }
@@ -728,22 +749,27 @@ html:root #sheet .s-row .tr > :is(img, video) { transform: scale(var(--z)); }
 }
 html:root #sheet .s-row figcaption { font-size: var(--t-cap); line-height: 1.5; color: var(--mute); max-width: 92ch; }
 html:root #sheet .s-row figcaption b { margin-right: 6px; font-weight: 400; color: var(--fg); }
-/* Process and its chapters: a hairline, the number and title on columns 1-5, the text on 6-12 with its first line on
-   the title's baseline. */
+/* Process and its chapters: a hairline, the number and title at the left edge, the text in the middle with its first
+   line on the title's baseline. */
 html:root #sheet .s-proc { margin-top: var(--sp8); padding-top: var(--sp3); }
 html:root #sheet .s-ptog { font-size: var(--t-h2); font-weight: 300; letter-spacing: -0.015em; height: auto; line-height: 1.18; }
 html:root #sheet .s-ptog .num { font-family: var(--mono); font-size: var(--t-note); letter-spacing: 0.01em; }
 html:root #sheet .s-ch { margin-top: var(--sp8); padding-top: var(--sp3); border-top: 1px solid var(--line); align-items: start; }
 html:root #sheet .s-pbody > .s-ch:first-child { margin-top: var(--sp6); padding-top: 0; border-top: 0; }
-html:root #sheet .s-ch h3 { grid-column: 1 / span 5; display: grid; gap: var(--sp2); padding-right: 24px; font-size: var(--t-h2); font-weight: 300; line-height: 1.18; letter-spacing: -0.015em; }
+html:root #sheet .s-ch h3 { grid-column: var(--edge); display: grid; gap: var(--sp2); padding-right: 24px; font-size: var(--t-h2); font-weight: 300; line-height: 1.18; letter-spacing: -0.015em; }
 html:root #sheet .s-ch h3 .mono { font-size: var(--t-note); letter-spacing: 0.01em; }
-html:root #sheet .s-p { grid-column: 6 / span 7; max-width: 38em; color: var(--body); line-height: 1.62; }
+html:root #sheet .s-p { grid-column: var(--mid); max-width: 38em; color: var(--body); line-height: 1.62; }
 html:root #sheet .s-ch > .s-p:nth-child(2) { padding-top: calc(var(--t-note) * 1.18 + var(--sp2) + (var(--t-h2) * 1.18 - var(--t-read) * 1.62) / 2 + (var(--t-h2) - var(--t-read)) * var(--bl)); }
 html:root #sheet .s-p + .s-p { margin-top: var(--sp3); }
 html:root #sheet .s-p + .s-row, html:root #sheet .s-facts + .s-row { margin-top: var(--sp6); }
 html:root #sheet .s-row + .s-p { margin-top: var(--sp7); }
-html:root #sheet .s-facts { grid-column: 6 / -1; margin-top: var(--sp5); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp4) var(--gap); }
+html:root #sheet .s-facts { grid-column: var(--mid); margin-top: var(--sp5); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp4) var(--gap); }
 html:root #sheet .s-facts + .s-p { margin-top: var(--sp6); }
+/* Three facts take a third of the text each; two or four stand in two columns, the second on the middle of the page. */
+@media (min-width: 861px) {
+  html:root #sheet .s-facts:is(:not(:has(> :nth-child(3))), :has(> :nth-child(4))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html:root #sheet :is(.s-meta, .s-facts) dd { overflow-wrap: anywhere; }
+}
 /* Next projects: three small square tiles in the middle of the page, two columns each, title and category under them. */
 .s-more3 { padding-block: 0 calc(var(--sp6) + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 861px) {
@@ -2239,12 +2265,12 @@ const sheet = $("sheet"), bg = [document.querySelector("header.top"), $("top"), 
 let cur = -1, opener = null;
 // The works the sheet steps through, fixed when it opens: the filtered set if the opened work is in it, else all.
 let walk = [];
-// Escapes text for HTML and keeps a number with its unit of length, and a range ("1.5–2"), on one line.
-const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/(\d) (?=m\b|m\/s\b)/g, "$1\u00a0").replace(/(\d)–(?=\d)/g, "$1–\u2060");
+// Escapes text for HTML and keeps a number with its unit of length, a range ("1.5–2") and "e-bike" on one line.
+const ebike = t => t.replace(/\b(e-)(?=bike)/gi, "$1\u2060");
+const esc = t => ebike(String(t)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/(\d) (?=m\b|m\/s\b)/g, "$1\u00a0").replace(/(\d)–(?=\d)/g, "$1–\u2060");
 /* Sheet figures and rows. A figure is [file under img/, width, height, caption, alt, on white]; the first one
    of a sheet loads at once, the rest lazily. A row's images share one height (each grows with its aspect
-   ratio); it starts on column 1 (w 12) or on column 4 with the text (w 9), and snap() narrows it by whole
-   columns when it would be taller than the screen. */
+   ratio); it stands in the middle of the page, and snap() sets how many columns it takes. */
 /* Picture edits, by picture: in the gallery, ar (new width/height), sp (grid columns spanned), z, x, y (crop: zoom
    and the point it zooms into, in %), hide; on project pages the same, with w (width of the picture's row in
    columns) in place of sp. */
@@ -2310,44 +2336,46 @@ function row(o) {
   const ri = ROWS.push(o) - 1, f = glEd ? o.f : o.f.filter(x => !edOf("pages", x[0]).hide);
   if (!f.length) return `<div class="s-row" data-r="${ri}" hidden></div>`;
   const rw = Math.max(0, ...o.f.map(x => edOf("pages", x[0]).w || 0)), full = !rw && !!o.full;
-  const w = rw ? (rw === 12 ? 12 : rw > 6 ? 7 : 4) : full || !o.w || o.w === 12 ? 12 : 7;
-  const sum = f.reduce((s, x) => s + (edOf("pages", x[0]).ar || x[1] / x[2]), 0), s = w === 12 ? 1 : 6;
+  const sum = f.reduce((s, x) => s + (edOf("pages", x[0]).ar || x[1] / x[2]), 0);
+  const kind = rw ? (rw === 12 ? "large" : rw > 6 ? "wide" : "square") : kindOf(o, sum);
   const mh = Math.min(...f.map(x => x[2]));
   // How wide a figure is shown, for the browser to pick a file: its share of the row on desktops and tablets;
   // on phones the whole width, or its share of a pair.
   const vw = x => `${Math.max(1, Math.round(x))}vw`, ar = ([p, iw, ih]) => edOf("pages", p).ar || iw / ih;
-  const fig = grp => x => figure(x, `${full && o.fin ? `(min-width: 2000px) ${vw(8 / 12 * ar(x) / sum * 100)}, (min-width: 1280px) ${vw(10 / 12 * ar(x) / sum * 100)}, ` : ""}(min-width: 861px) ${vw(w / 12 * ar(x) / sum * 100)}, (min-width: 600px) ${vw(ar(x) / sum * 100)}, ${vw(ar(x) / grp.reduce((s, y) => s + ar(y), 0) * 100)}`);
+  const fig = grp => x => figure(x, `${[2000, 1280, 861].map(W => `(min-width: ${W}px) ${vw(spans(kind, W)[0] / 12 * ar(x) / sum * 100)}`).join(", ")}, (min-width: 600px) ${vw(ar(x) / sum * 100)}, ${vw(ar(x) / grp.reduce((s, y) => s + ar(y), 0) * 100)}`);
   const figs = f.length === 4 ? `<div class="pr">${f.slice(0, 2).map(fig(f.slice(0, 2))).join("")}</div><div class="pr">${f.slice(2).map(fig(f.slice(2))).join("")}</div>` : f.map(x => fig([x])(x)).join("");
-  return `<div class="s-row r${f.length}${full && sum >= 1 ? " s-full" : ""}${full && o.fin ? " s-fin" : ""}${o.hero ? ` s-hero${f.length > 1 ? " s-pair" : ""}` : ""}"${rw ? ' data-fix="1"' : ""}${o.f.some(x => READ.has(x[0])) ? ' data-read="1"' : ""} data-r="${ri}" data-s="${s}" data-k="${w}" data-sum="${sum.toFixed(4)}" data-mh="${mh}" data-n="${f.length - 1}" style="${o.hero ? `--hp:${o.hero};` : ""}--sum:${sum.toFixed(3)};--n:${f.length - 1};grid-column:${s} / span ${w}">${figs}</div>`;
+  return `<div class="s-row r${f.length}${full && sum >= 1 ? " s-full" : ""}${full && o.fin ? " s-fin" : ""}${o.hero ? ` s-hero${f.length > 1 ? " s-pair" : ""}` : ""}" data-r="${ri}" data-k="${kind}" data-sum="${sum.toFixed(4)}" data-mh="${mh}" data-n="${f.length - 1}" style="${o.hero ? `--hp:${o.hero};` : ""}--sum:${sum.toFixed(3)};--n:${f.length - 1}">${figs}</div>`;
 }
-/* Three widths for a row of pictures: the page (columns 1-12), the text column (6-12) or, for upright pictures,
-   four columns or three from the same edge. The row's shape decides (--sum, the proportions of its pictures added
-   up); only a very short window, or a file too small for the width, moves a row one step down. The opening row always
-   takes the page. The finals stand in the middle of it, on ten columns, and on eight where the window is very wide
-   (2000px and more), so that no picture after the first is blown up to the size of a large monitor; there the rows of
-   Process keep to the text column too. An upright row taller than the window goes two columns in. Tablets run every row
-   across the page; phones stack them. */
+/* Every row of pictures stands in the middle of the page, on the same axis as the text. How many columns it takes, widest
+   first, by the row's kind and the window: below 1280px, from 1280px, from 2000px. Large rows are the opening picture, the
+   finals and drawings to be read; the rows of Process go by their shape (--sum, the proportions of the pictures added up)
+   and stay smaller than the finals. So no picture is blown up to the size of a large monitor. A short window, or a file
+   too small for the width, moves a row one step down. Tablets run every row across the page; phones stack them. */
+const SPANS = {
+  large: [[12, 10, 8], [10, 8, 6], [8, 6, 4]],
+  wide: [[12, 10, 8, 6], [8, 6, 4], [6, 4]],
+  square: [[6, 4], [6, 4], [4, 3]],
+  tall: [[4, 3], [4, 3], [3, 2]],
+  slim: [[4, 3], [3], [2]],
+};
+const kindOf = (o, sum) => o.hero || o.fin || o.f.some(x => READ.has(x[0])) ? "large" : sum >= 1.7 ? "wide" : sum >= 0.95 ? "square" : sum >= 0.62 ? "tall" : "slim";
+const spans = (kind, W) => SPANS[kind][W >= 2000 ? 2 : W >= 1280 ? 1 : 0];
 function snap() {
   if (sheet.hidden) return;
-  const narrow = innerWidth <= 860, stack = innerWidth < 600, big = innerWidth >= 2000, vh = document.documentElement.clientHeight;
+  const narrow = innerWidth <= 860, stack = innerWidth < 600, vh = document.documentElement.clientHeight;
   sheet.querySelectorAll(".s-row[data-k]").forEach(r => {
     const g = parseFloat(getComputedStyle(r.parentElement).columnGap) || 16, col = (r.parentElement.clientWidth - 11 * g) / 12;
-    const sum = +r.dataset.sum, n = +r.dataset.n, mh = +r.dataset.mh, full = r.classList.contains("s-full"), mid = r.classList.contains("s-fin");
-    const wide = k => k * col + (k - 1) * g, high = k => (wide(k) - n * g) / sum;
-    let k = 12, s = 1, max = "none";
-    if (mid && !narrow) {
-      const set = big ? [8, 6, 4] : innerWidth >= 1280 ? [10, 8, 6] : [12, 10, 8];
-      k = set.find(k => high(k) <= vh * (sum < 1.4 ? .9 : 1.15) && wide(k) <= (mh * sum + n * g) * 1.5) || set[set.length - 1];
-      s = (12 - k) / 2 + 1;
-    } else if (!full && !narrow) {
-      const set = r.dataset.fix ? [+r.dataset.k] : r.dataset.k === "12" && (sum >= 1.7 || r.dataset.read) ? big ? [7, 4] : [12, 7, 4] : sum >= 0.95 ? [7, 4] : sum >= 0.62 ? [4] : [3];
-      k = set.find(k => high(k) <= vh * 1.15 && wide(k) <= (mh * sum + n * g) * 1.5) || set[set.length - 1];
-      s = k === 12 ? 1 : 6;
+    const sum = +r.dataset.sum, n = +r.dataset.n, mh = +r.dataset.mh, hero = r.classList.contains("s-hero"), full = r.classList.contains("s-full"), fin = r.classList.contains("s-fin");
+    const wide = k => k * col + (k - 1) * g, high = k => (wide(k) - n * g) / sum, set = spans(r.dataset.k, innerWidth);
+    let k = 12, max = "none";
+    if (!narrow) {
+      k = hero ? set[0] : set.find(k => high(k) <= vh * (fin && sum < 1.4 ? .9 : 1.15) && wide(k) <= (mh * sum + n * g) * 1.5) || set[set.length - 1];
+      if (k % 2) max = `${wide(k++)}px`;
     } else if (!full && !stack) {
       while (k > 4 && high(k) > vh - 220) k--;
       max = `${Math.round(mh * sum + n * g)}px`;
     }
-    r.style.gridColumn = `${s} / span ${k}`; r.style.maxWidth = max;
+    r.style.gridColumn = `${narrow ? 1 : 7 - k / 2} / span ${k}`; r.style.maxWidth = max;
   });
 }
 // Long form: each chapter (a hairline, number, title, first paragraph, facts) and its flow of rows and later
@@ -2400,7 +2428,7 @@ function fill(i) {
   const meta = (w.meta || [["Year", w.y], ["Images", nImgs(w)]]).filter(([dt]) => dt !== "Category");
   $("s-dl").innerHTML = meta.map(([dt, dd]) => `<div><dt>${esc(dt)}</dt><dd>${esc(dd)}</dd></div>`).join("");
   $("s-eye").textContent = [w.c, ...(w.also || [])].join(" · ");
-  const intro = (w.intro || w.d || "").replace(/(\d) (?=m\b)/g, "$1 ");
+  const intro = ebike(w.intro || w.d || "").replace(/(\d) (?=m\b)/g, "$1 ");
   $("s-d").textContent = intro; $("s-d").hidden = !intro;
   // Contents: in the opening spread and in the bar's chapter menu.
   const chl = w.chapters || [];
@@ -4131,7 +4159,8 @@ pageTop(gl, "gallery"); pageTop(ab, "about");
   const set = () => {
     // On phones the window grows as the browser's bars go, and only innerHeight follows it.
     const h = el.offsetHeight, left = page ? box.scrollHeight - innerHeight - scrollY : box.scrollHeight - box.clientHeight - box.scrollTop;
-    const v = h ? Math.round(Math.min(1, Math.max(0, left / h)) * 100) / 100 : 0;
+    // The browser rounds a page's height, so its last pixel cannot always be reached.
+    const v = h && left > 1 ? Math.round(Math.min(1, left / h) * 100) / 100 : 0;
     if (v !== was) el.style.opacity = was = v;
   };
   (page ? window : box).addEventListener("scroll", set, { passive: true }); addEventListener("resize", set);
