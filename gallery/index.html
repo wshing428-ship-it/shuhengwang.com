@@ -840,18 +840,37 @@ html:root #ab .cv-e p, html:root #ab .cv-e .v { color: var(--body); }
   html:root #ab .s-ch h3 { margin-bottom: var(--sp4); }
 }
 @media (min-width: 600px) and (max-width: 860px) { html:root #ab .s-meta { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* The foot of the window: what scrolls under it goes out softly into the page, white, or black on the gallery's wall.
-   Over the last stretch of a page the script takes the fade back, so that the last lines stand clear. In Space the room
-   itself does the same as it is drawn (VEIL). */
-:root { --ft: var(--sp8); --veil: 255 255 255; }
+/* The foot of the window: what scrolls under it goes out of focus little by little, as behind frosted glass, under a
+   breath of the page's own white, or black on the gallery's wall. Each layer starts a little lower than the one before it,
+   blurs a little more and sees what that one has done, so that no step shows. Over the last stretch of a page the script
+   lets the glass sink out of the window, so that the last lines stand clear. It reaches a little under the edge, where a
+   screen that is scaled up would leave one row of sharp dots. In Space the glass lies between the room and
+   its words, and the room gives the white itself as it is drawn (VEIL). The gallery's glass is lower, so that the windows
+   at rest in Space stay clear of it. */
+:root { --ft: var(--sp8); --veil: 255 255 255; --haze: .7; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --haze: 1; } }
+.gl { --ft: 72px; }
 .gl:not(.lt) { --veil: 0 0 0; }
-.ft, .gs.flat::after { height: var(--ft); pointer-events: none;
-  background: linear-gradient(to top, rgb(var(--veil)), rgb(var(--veil) / .729) 10%, rgb(var(--veil) / .512) 20%, rgb(var(--veil) / .343) 30%, rgb(var(--veil) / .216) 40%, rgb(var(--veil) / .125) 50%, rgb(var(--veil) / .064) 60%, rgb(var(--veil) / .027) 70%, rgb(var(--veil) / .008) 80%, rgb(var(--veil) / .001) 90%, rgb(var(--veil) / 0)); }
-.ft { position: sticky; bottom: 0; z-index: 1; flex: none; margin-top: calc(-1 * var(--ft)); opacity: 0; transition: opacity .2s linear; }
+.ft { position: sticky; bottom: 0; z-index: 1; flex: none; height: var(--ft); margin-top: calc(-1 * var(--ft)); overflow: hidden; pointer-events: none; }
+.ft i, .ft::after { position: absolute; inset: auto 0 -3px; transform: translateY(calc((1 - var(--up, 0)) * var(--ft))); transition: transform .2s linear; }
+.ft i { -webkit-mask-image: linear-gradient(to top, #000 40%, rgb(0 0 0 / .93) 50%, rgb(0 0 0 / .74) 60%, rgb(0 0 0 / .5) 70%, rgb(0 0 0 / .26) 80%, rgb(0 0 0 / .07) 90%, transparent);
+  mask-image: linear-gradient(to top, #000 40%, rgb(0 0 0 / .93) 50%, rgb(0 0 0 / .74) 60%, rgb(0 0 0 / .5) 70%, rgb(0 0 0 / .26) 80%, rgb(0 0 0 / .07) 90%, transparent); }
+.ft i:nth-child(1) { height: 100%; -webkit-backdrop-filter: blur(.8px); backdrop-filter: blur(.8px); }
+.ft i:nth-child(2) { height: 76%; -webkit-backdrop-filter: blur(1.8px); backdrop-filter: blur(1.8px); }
+.ft i:nth-child(3) { height: 52%; -webkit-backdrop-filter: blur(3.5px); backdrop-filter: blur(3.5px); }
+.ft i:nth-child(4) { height: 29%; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@media (max-width: 860px) {
+  .ft i:nth-child(3) { -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px); }
+  .ft i:nth-child(4) { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+}
+.ft::after { content: ""; height: 100%; }
+.ft::after, .gs.flat::after { background: linear-gradient(to top, rgb(var(--veil) / var(--haze)), rgb(var(--veil) / calc(var(--haze) * .729)) 10%, rgb(var(--veil) / calc(var(--haze) * .512)) 20%, rgb(var(--veil) / calc(var(--haze) * .343)) 30%, rgb(var(--veil) / calc(var(--haze) * .216)) 40%, rgb(var(--veil) / calc(var(--haze) * .125)) 50%, rgb(var(--veil) / calc(var(--haze) * .064)) 60%, rgb(var(--veil) / calc(var(--haze) * .027)) 70%, rgb(var(--veil) / calc(var(--haze) * .008)) 80%, rgb(var(--veil) / calc(var(--haze) * .001)) 90%, rgb(var(--veil) / 0)); }
 body > .ft { position: fixed; inset: auto 0 0; z-index: 4; margin: 0; }
 .gl .ft { z-index: 3; }
-.gl.sp:not(.gs-hand) .ft { visibility: hidden; }
-.gs.flat::after { content: ""; position: absolute; inset: auto 0 0; z-index: 40; }
+.gl.sp:not(.gs-hand) .ft { --up: 1 !important; position: fixed; inset: auto 0 0; z-index: 0; margin: 0; }
+.gl.sp:not(.gs-hand) .ft::after { display: none; }
+.gs.flat::after { content: ""; position: absolute; inset: auto 0 0; z-index: 40; height: var(--ft); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .ft i, .ft::after { transition: none; } }
 /* Tab and the arrow keys bring things up clear of it. */
 html, .sheet { scroll-padding-bottom: var(--ft); }
 @media (prefers-contrast: more) { .ft, .gs.flat::after { display: none; } }
@@ -3153,8 +3172,8 @@ const space = (() => {
   /* Drawing: each window is one rectangle with its bar, title, light, picture, edge and shadow worked out per pixel. */
   let gx = null, pw = null, pd = null, pl = null, pm = null, va = null, vl = null, lb = null, U = {}, V = {}, UL = {}, UM = {}, sheetT = null, rows = {}, tints = {}, flat = false, lost = false;
   // Towards the top of the screen everything fades into the room, so that the header's words stay readable. uS: tone, strength, height, scale.
-  // Towards the foot it does too, as on every page of the site (.ft): uW, how far up that reaches.
-  const VEIL = "\n  o.rgb = mix(o.rgb, vec3(uS.x) * o.a, uS.y * (1. - smoothstep(82., 126., (uS.z - gl_FragCoord.y) / uS.w)));\n  { float f = max(0., 1. - gl_FragCoord.y / uW); o.rgb = mix(o.rgb, vec3(uS.x) * o.a, f * f * f); }";
+  // Towards the foot it pales a little too, under the same glass as on every page of the site (.ft): uW, how far up that reaches.
+  const VEIL = "\n  o.rgb = mix(o.rgb, vec3(uS.x) * o.a, uS.y * (1. - smoothstep(82., 126., (uS.z - gl_FragCoord.y) / uS.w)));\n  { float f = max(0., 1. - gl_FragCoord.y / uW); o.rgb = mix(o.rgb, vec3(uS.x) * o.a, .7 * f * f * f); }";
   const BOX = `
 float box(vec2 q, vec2 b, float r) { q = abs(q) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }`;
   const VW = `#version 300 es
@@ -4135,17 +4154,17 @@ function pageGo(t, a) {
 }
 pageTop(gl, "gallery"); pageTop(ab, "about");
 
-/* The foot of the window (.ft): the fade is whole while there is more to come, goes over the last stretch of a page and is
+/* The foot of the window (.ft): the glass is up while there is more to come, sinks over the last stretch of a page and is
    not there at all where a page fits its window. */
 [document.documentElement, sheet, ab, gl].forEach(box => {
   const page = box === document.documentElement, el = document.createElement("div"); let was = 0;
-  el.className = "ft"; el.setAttribute("aria-hidden", "true"); (page ? document.body : box).append(el);
+  el.className = "ft"; el.innerHTML = "<i></i>".repeat(4); el.setAttribute("aria-hidden", "true"); (page ? document.body : box).append(el);
   const set = () => {
     // On phones the window grows as the browser's bars go, and only innerHeight follows it.
     const h = el.offsetHeight, left = page ? box.scrollHeight - innerHeight - scrollY : box.scrollHeight - box.clientHeight - box.scrollTop;
     // The browser rounds a page's height, so its last pixel cannot always be reached.
     const v = h && left > 1 ? Math.round(Math.min(1, left / h) * 100) / 100 : 0;
-    if (v !== was) el.style.opacity = was = v;
+    if (v !== was) el.style.setProperty("--up", was = v);
   };
   (page ? window : box).addEventListener("scroll", set, { passive: true }); addEventListener("resize", set);
   if ("ResizeObserver" in window) { const o = new ResizeObserver(set); [box, ...(page ? [$("top"), $("contact")] : box.children)].forEach(x => { if (x !== el) o.observe(x); }); }
