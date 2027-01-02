@@ -674,8 +674,7 @@ html.gl-ed .gl-wall a .cap .t::before { content: attr(data-mark); color: #ffb86b
 .ed-bar .hint { color: #8c8c8c; }
 .ed-bar textarea { width: 100%; height: 90px; background: #000; color: #f0f0f0; border: 1px solid #333; border-radius: 6px; font: 12px/1.4 var(--mono); padding: 8px; }
 html.gl-ed .gl .s-body, html.gl-ed .sheet .s-body { padding-bottom: 300px; }
-/* VI v2: project sheet, laid out after the rules in VI.md. One 12-column grid: headings on columns 1-5, reading
-   text on 6-12, pictures on the full width (1-12) or on the text column. Pictures have 12px corners (8px on phones). */
+/* Project sheet, laid out after the rules in VI.md, on one 12-column grid. Pictures have 12px corners (8px on phones). */
 html:root {
   --body: #4a4a4a; --r: 12px;
   --t-h1: clamp(34px, 3.6vw, 60px); --t-h2: clamp(22px, 1.95vw, 32px); --t-meta: clamp(13px, .95vw, 15px); --t-eye: clamp(12px, .85vw, 13px);
@@ -690,18 +689,26 @@ html:root {
 @media (max-width: 860px) { html:root { --sp5: 24px; --sp6: 32px; --sp7: 48px; --sp8: 72px; } }
 @media (max-width: 599px) { html:root { --r: 8px; --t-h1: 32px; --t-h2: 22px; } }
 html:root #sheet .s-body { padding-top: 8px; padding-bottom: var(--sp8); }
-/* Opening: the picture, the category and title, the facts in four columns, the intro beside the contents. */
+/* Opening: the picture, the category and title, the facts in four columns, the intro, the contents in the same columns. */
 html:root #sheet .s-open { align-items: start; }
-/* One axis: the text (--mid), the pictures of Process around it (--row), the finals around those (--pic), each a step wider
-   than the last. Only titles keep to the left edge, and the opening picture takes the whole width. A very wide window sets
-   the three two columns narrower. Tablets and phones run every row across the page. */
-html:root #sheet { --edge: 1 / span 3; --mid: 4 / span 6; --row: 1 / -1; --pic: 1 / -1; }
+/* One axis and two widths: the finals (--pic) and, a step narrower, the pictures of Process (--row). Text is always as wide
+   as the pictures it stands with: the facts and the intro as the finals, a chapter's paragraphs and facts as its pictures, a
+   caption as its picture. Only titles (--edge) keep to the left edge, and the opening picture takes the whole width. A very
+   wide window sets both widths two columns narrower. Tablets and phones run everything across the page. */
+html:root #sheet { --edge: 1 / -1; --row: 1 / -1; --pic: 1 / -1; }
 @media (min-width: 861px) { html:root #sheet { --row: 2 / span 10; } }
-@media (min-width: 1280px) { html:root #sheet { --row: 3 / span 8; --pic: 2 / span 10; } }
-@media (min-width: 2000px) {
-  html:root #sheet { --edge: 1 / span 4; --mid: 5 / span 4; --row: 4 / span 6; --pic: 3 / span 8; }
-  html:root #sheet .s-nav { grid-column: 5 / span 2; }
+@media (min-width: 1280px) {
+  html:root #sheet { --edge: 1 / span 2; --row: 3 / span 8; --pic: 2 / span 10; }
+  html:root #sheet .s-pos { grid-column: 1 / span 2; }
+  html:root #sheet .s-nav { grid-column: 3 / span 3; }
 }
+@media (min-width: 2000px) {
+  html:root #sheet { --edge: 1 / span 3; --row: 4 / span 6; --pic: 3 / span 8; }
+  html:root #sheet .s-pos { grid-column: 1 / span 3; }
+  html:root #sheet .s-nav { grid-column: 4 / span 3; }
+}
+/* The lines are long, so the text is a size larger than elsewhere on the site. */
+@media (min-width: 600px) { html:root #sheet { --t-read: clamp(16px, calc(10.4px + .42vw), 21px); --t-lede: clamp(18px, calc(6px + 1.05vw), 30px); } }
 html:root #sheet .s-open > .s-row.s-hero { grid-row: 1; margin-top: 0; }
 html:root #sheet .s-head { grid-column: 1 / span 10; grid-row: 2; margin-top: var(--sp7); }
 html:root #sheet .s-eye { color: var(--mute); font-size: var(--t-eye); margin-bottom: var(--sp3); }
@@ -711,26 +718,23 @@ html:root #sheet .s-meta { grid-column: var(--pic); grid-row: 3; margin-top: var
 html:root #sheet :is(.s-meta, .s-facts) div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp1); align-content: start; padding-right: 16px; }
 html:root #sheet :is(.s-meta, .s-facts) dt { color: var(--mute); font-size: var(--t-eye); }
 html:root #sheet :is(.s-meta, .s-facts) dd { color: var(--body); font-size: var(--t-meta); line-height: 1.45; text-wrap: pretty; }
-html:root #sheet .s-intro { grid-column: var(--mid); grid-row: 4; margin-top: var(--sp7); font-size: var(--t-lede); line-height: 1.45; letter-spacing: -0.01em; max-width: 36em; }
-html:root #sheet .s-toc { grid-column: var(--edge); grid-row: 4; margin-top: var(--sp7); padding-top: calc((var(--t-lede) - var(--t-base)) * (.725 + var(--bl))); }
-/* The four columns of facts are as wide as the finals: the second starts and the third ends with the text. The word
-   Process keeps to the edge, its contents start with the finals. */
-@media (min-width: 1280px) {
-  html:root #sheet .s-toc { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); }
-  html:root #sheet .s-toc ol { grid-column: 2 / -1; }
+html:root #sheet .s-intro { grid-column: var(--pic); grid-row: 4; margin-top: var(--sp7); font-size: var(--t-lede); line-height: 1.45; letter-spacing: -0.01em; max-width: none; }
+/* The contents: the word Process at the left edge, the chapters in the four columns of the facts. */
+html:root #sheet .s-toc { grid-column: 1 / -1; grid-row: 5; margin-top: var(--sp6); }
+@media (min-width: 861px) {
+  html:root #sheet .s-toc { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp2) var(--gap); }
+  html:root #sheet .s-toc h3 { grid-column: 1 / -1; }
+  html:root #sheet .s-toc ol { grid-column: var(--pic); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp1) var(--gap); margin: 0; }
+  html:root #sheet .s-toc li { margin-left: -8px; }
 }
-@media (min-width: 1280px) and (max-width: 1999.98px) {
-  html:root #sheet .s-meta { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-  html:root #sheet .s-meta > div { grid-column: span 3; }
-  html:root #sheet .s-meta > div:is(:nth-child(4n), :nth-child(4n + 1)) { grid-column: span 2; }
-}
-@media (min-width: 2000px) { html:root #sheet .s-toc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { html:root #sheet .s-toc h3 { grid-column: 1 / span 1; } }
 /* Pictures: rows, frames and captions. */
 html:root #sheet .s-flow > .s-row:first-child { margin-top: var(--sp7); }
 html:root #sheet .s-row { gap: var(--gap); grid-column: var(--pic); }
 html:root #sheet .s-row.s-w1 { grid-column: var(--row); }
 html:root #sheet .s-row.s-w3 { grid-column: 1 / -1; }
-@media (min-width: 861px) { html:root #sheet .s-row.s-w2 { grid-column: var(--mid); } }
+@media (min-width: 861px) { html:root #sheet .s-row.s-w2 { grid-column: 4 / span 6; } }
+@media (min-width: 2000px) { html:root #sheet .s-row.s-w2 { grid-column: 5 / span 4; } }
 html:root #sheet .s-row + .s-row { margin-top: var(--sp5); }
 html:root #sheet .s-row figure { gap: var(--sp2); }
 html:root #sheet .s-row :is(.im, .vid) { position: relative; overflow: hidden; border-radius: var(--r); }
@@ -747,10 +751,10 @@ html:root #sheet .s-row .tr > :is(img, video) { transform: scale(var(--z)); }
   html:root #sheet .s-hero:not(.s-pair) :is(.im, .vid) { aspect-ratio: max(var(--ar), 1.7778); }
   html:root #sheet .s-hero:not(.s-pair) :is(img, video) { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: var(--hp); }
 }
-html:root #sheet .s-row figcaption { font-size: var(--t-cap); line-height: 1.5; color: var(--mute); max-width: 92ch; }
+html:root #sheet .s-row figcaption { font-size: var(--t-cap); line-height: 1.5; color: var(--mute); max-width: none; }
 html:root #sheet .s-row figcaption b { margin-right: 6px; font-weight: 400; color: var(--fg); }
-/* Process and its chapters: a hairline, the number and title at the left edge, the text in the middle with its first
-   line on the title's baseline. */
+/* Process and its chapters: a hairline, the number and title at the left edge, beside them the text with its first line on
+   the title's baseline. Where the margin is too narrow for a title, it stands over the text. */
 html:root #sheet .s-proc { margin-top: var(--sp8); padding-top: var(--sp3); }
 html:root #sheet .s-ptog { font-size: var(--t-h2); font-weight: 300; letter-spacing: -0.015em; height: auto; line-height: 1.18; }
 html:root #sheet .s-ptog .num { font-family: var(--mono); font-size: var(--t-note); letter-spacing: 0.01em; }
@@ -758,16 +762,16 @@ html:root #sheet .s-ch { margin-top: var(--sp8); padding-top: var(--sp3); border
 html:root #sheet .s-pbody > .s-ch:first-child { margin-top: var(--sp6); padding-top: 0; border-top: 0; }
 html:root #sheet .s-ch h3 { grid-column: var(--edge); display: grid; gap: var(--sp2); padding-right: 24px; font-size: var(--t-h2); font-weight: 300; line-height: 1.18; letter-spacing: -0.015em; }
 html:root #sheet .s-ch h3 .mono { font-size: var(--t-note); letter-spacing: 0.01em; }
-html:root #sheet .s-p { grid-column: var(--mid); max-width: 38em; color: var(--body); line-height: 1.62; }
+html:root #sheet .s-p { grid-column: var(--row); max-width: none; color: var(--body); line-height: 1.62; }
 html:root #sheet .s-ch > .s-p:nth-child(2) { padding-top: calc(var(--t-note) * 1.18 + var(--sp2) + (var(--t-h2) * 1.18 - var(--t-read) * 1.62) / 2 + (var(--t-h2) - var(--t-read)) * var(--bl)); }
 html:root #sheet .s-p + .s-p { margin-top: var(--sp3); }
 html:root #sheet .s-p + .s-row, html:root #sheet .s-facts + .s-row { margin-top: var(--sp6); }
 html:root #sheet .s-row + .s-p { margin-top: var(--sp7); }
-html:root #sheet .s-facts { grid-column: var(--mid); margin-top: var(--sp5); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp4) var(--gap); }
+html:root #sheet .s-facts { grid-column: var(--row); margin-top: var(--sp5); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp4) var(--gap); }
 html:root #sheet .s-facts + .s-p { margin-top: var(--sp6); }
-/* Three facts take a third of the text each; two or four stand in two columns, the second on the middle of the page. */
-@media (min-width: 861px) {
-  html:root #sheet .s-facts:is(:not(:has(> :nth-child(3))), :has(> :nth-child(4))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* One to four facts share the width evenly; on phones they stand two by two. */
+@media (min-width: 600px) {
+  html:root #sheet .s-facts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   html:root #sheet :is(.s-meta, .s-facts) dd { overflow-wrap: anywhere; }
 }
 /* Next projects: three small square tiles in the middle of the page, two columns each, title and category under them. */
@@ -795,10 +799,13 @@ html:root #sheet .s-facts + .s-p { margin-top: var(--sp6); }
 @media (max-width: 860px) {
   html:root #sheet :is(.s-head, .s-intro, .s-toc, .s-ch h3, .s-p, .s-facts) { grid-column: 1 / -1; }
   html:root #sheet .s-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html:root #sheet .s-toc { grid-row: 5; margin-top: var(--sp6); padding-top: 0; }
+}
+@media (max-width: 1279.98px) {
   html:root #sheet .s-ch h3 { padding-right: 0; margin-bottom: 0; }
   html:root #sheet .s-ch > .s-p:nth-child(2) { padding-top: 0; margin-top: var(--sp3); }
 }
+/* A title of several lines runs on beside the facts and does not push them down. */
+@media (min-width: 1280px) { html:root #sheet .s-ch h3 { grid-row: 1 / span 2; } }
 @media (max-width: 599px) {
   html:root #sheet .s-row { gap: var(--sp5); }
   html:root #sheet .s-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2281,8 +2288,8 @@ let cur = -1, opener = null;
 // The works the sheet steps through, fixed when it opens: the filtered set if the opened work is in it, else all.
 let walk = [];
 // Escapes text for HTML and keeps a number with its unit of length, a range ("1.5–2") and "e-bike" on one line.
-const ebike = t => t.replace(/\b(e-)(?=bike)/gi, "$1\u2060");
-const esc = t => ebike(String(t)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/(\d) (?=m\b|m\/s\b)/g, "$1\u00a0").replace(/(\d)–(?=\d)/g, "$1–\u2060");
+const ebike = t => t.replace(/\b(e-(?=bike)|clip-(?=on\b))/gi, "$1\u2060");
+const esc = t => ebike(String(t)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/(\d) (?=m\b|m\/s\b)/g, "$1\u00a0").replace(/(\w)–(?=\w)/g, "$1–\u2060");
 /* Sheet figures and rows. A figure is [file under img/, width, height, caption, alt, on white]; the first one
    of a sheet loads at once, the rest lazily. A row's images share one height (each grows with its aspect
    ratio); it stands in the middle of the page and is as wide as every other row of its kind. */
@@ -2347,8 +2354,7 @@ document.addEventListener("click", e => {
 });
 /* Rows of pictures stand in the middle of the page, on the same axis as the text. Rows of one kind are all equally wide,
    whatever their pictures, and the height follows: the finals (0, --pic in the styles), the rows of Process a step
-   narrower (1, --row), a row set to the text's width in the edit mode (2, --mid), and the opening picture across the
-   page (3). COLS gives the same widths in columns, for the browser to pick a file: below 1280px, from 1280px, from
+   narrower (1, --row), a row set narrower still in the edit mode (2), and the opening picture across the page (3). COLS gives the same widths in columns, for the browser to pick a file: below 1280px, from 1280px, from
    2000px. */
 const COLS = [[12, 10, 8], [10, 8, 6], [6, 6, 4], [12, 12, 12]];
 function row(o) {
@@ -4013,7 +4019,7 @@ function glBar() {
   const pr = on => `aria-pressed="${on}"`;
   const size = sec === "gallery"
     ? `<span class="k">大小</span>${[1, 2].map(v => `<button type="button" data-a="sp" data-v="${v}" ${pr((e.sp || spDef(f)) === v)}>${v} 格宽</button>`).join("")}<span class="hint">（网格里占几列）</span>`
-    : `<span class="k">行宽</span>${[["原样", 0], ["终稿图的宽度", 12], ["过程图的宽度", 7], ["正文的宽度", 4]].map(([l, v]) => `<button type="button" data-a="w" data-v="${v}" ${pr((e.w || 0) === v)}>${l}</button>`).join("")}<span class="hint">（这张图所在的一整行一起变）</span>`;
+    : `<span class="k">行宽</span>${[["原样", 0], ["终稿图的宽度", 12], ["过程图的宽度", 7], ["再窄一档", 4]].map(([l, v]) => `<button type="button" data-a="w" data-v="${v}" ${pr((e.w || 0) === v)}>${l}</button>`).join("")}<span class="hint">（这张图所在的一整行一起变）</span>`;
   edB.innerHTML = top + `
   <div class="row"><span class="nm">${sec === "gallery" ? "Gallery" : "项目页"} · ${esc(w ? w.t : "")} · ${esc(f)}</span><button type="button" data-a="reset">还原这张</button>
     <button type="button" data-a="hide" class="warn">${e.hide ? "恢复这张" : "删掉这张"}</button></div>
