@@ -688,9 +688,9 @@ html:root {
 html:root #sheet .s-body { padding-top: 8px; padding-bottom: var(--sp8); }
 /* Opening: the picture, the category and title, the facts in four columns, the intro beside the contents. */
 html:root #sheet .s-open { align-items: start; }
-/* One axis: the text (--mid), the pictures of Process around it (--row), the opening picture and the finals around those
-   (--pic), each a step wider than the last, and only titles at the left edge. A very wide window sets them all two columns
-   narrower. Tablets and phones run every row across the page. */
+/* One axis: the text (--mid), the pictures of Process around it (--row), the finals around those (--pic), each a step wider
+   than the last. Only titles keep to the left edge, and the opening picture takes the whole width. A very wide window sets
+   the three two columns narrower. Tablets and phones run every row across the page. */
 html:root #sheet { --edge: 1 / span 3; --mid: 4 / span 6; --row: 1 / -1; --pic: 1 / -1; }
 @media (min-width: 861px) { html:root #sheet { --row: 2 / span 10; } }
 @media (min-width: 1280px) { html:root #sheet { --row: 3 / span 8; --pic: 2 / span 10; } }
@@ -709,8 +709,8 @@ html:root #sheet :is(.s-meta, .s-facts) dt { color: var(--mute); font-size: var(
 html:root #sheet :is(.s-meta, .s-facts) dd { color: var(--body); font-size: var(--t-meta); line-height: 1.45; text-wrap: pretty; }
 html:root #sheet .s-intro { grid-column: var(--mid); grid-row: 4; margin-top: var(--sp7); font-size: var(--t-lede); line-height: 1.45; letter-spacing: -0.01em; max-width: 36em; }
 html:root #sheet .s-toc { grid-column: var(--edge); grid-row: 4; margin-top: var(--sp7); padding-top: calc((var(--t-lede) - var(--t-base)) * (.725 + var(--bl))); }
-/* The four columns of facts are as wide as the pictures: the second starts and the third ends with the text. The word
-   Process keeps to the edge, its contents start with the pictures. */
+/* The four columns of facts are as wide as the finals: the second starts and the third ends with the text. The word
+   Process keeps to the edge, its contents start with the finals. */
 @media (min-width: 1280px) {
   html:root #sheet .s-toc { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); }
   html:root #sheet .s-toc ol { grid-column: 2 / -1; }
@@ -725,6 +725,7 @@ html:root #sheet .s-toc { grid-column: var(--edge); grid-row: 4; margin-top: var
 html:root #sheet .s-flow > .s-row:first-child { margin-top: var(--sp7); }
 html:root #sheet .s-row { gap: var(--gap); grid-column: var(--pic); }
 html:root #sheet .s-row.s-w1 { grid-column: var(--row); }
+html:root #sheet .s-row.s-w3 { grid-column: 1 / -1; }
 @media (min-width: 861px) { html:root #sheet .s-row.s-w2 { grid-column: var(--mid); } }
 html:root #sheet .s-row + .s-row { margin-top: var(--sp5); }
 html:root #sheet .s-row figure { gap: var(--sp2); }
@@ -2326,14 +2327,15 @@ document.addEventListener("click", e => {
   if (off) v.pause(); else { v.preload = "auto"; v.play().catch(() => {}); }
 });
 /* Rows of pictures stand in the middle of the page, on the same axis as the text. Rows of one kind are all equally wide,
-   whatever their pictures, and the height follows: the opening picture and the finals (0, --pic in the styles), the rows
-   of Process a step narrower (1, --row), and a row set to the text's width in the edit mode (2, --mid). COLS gives the
-   same widths in columns, for the browser to pick a file: below 1280px, from 1280px, from 2000px. */
-const COLS = [[12, 10, 8], [10, 8, 6], [6, 6, 4]];
+   whatever their pictures, and the height follows: the finals (0, --pic in the styles), the rows of Process a step
+   narrower (1, --row), a row set to the text's width in the edit mode (2, --mid), and the opening picture across the
+   page (3). COLS gives the same widths in columns, for the browser to pick a file: below 1280px, from 1280px, from
+   2000px. */
+const COLS = [[12, 10, 8], [10, 8, 6], [6, 6, 4], [12, 12, 12]];
 function row(o) {
   const ri = ROWS.push(o) - 1, f = glEd ? o.f : o.f.filter(x => !edOf("pages", x[0]).hide);
   if (!f.length) return `<div class="s-row" data-r="${ri}" hidden></div>`;
-  const rw = Math.max(0, ...o.f.map(x => edOf("pages", x[0]).w || 0)), k = rw ? (rw === 12 ? 0 : rw > 6 ? 1 : 2) : o.full ? 0 : 1;
+  const rw = Math.max(0, ...o.f.map(x => edOf("pages", x[0]).w || 0)), k = rw ? (rw === 12 ? 0 : rw > 6 ? 1 : 2) : o.hero ? 3 : o.full ? 0 : 1;
   // How wide a figure is shown, for the browser to pick a file: its share of the row on desktops and tablets;
   // on phones the whole width, or its share of a pair.
   const vw = x => `${Math.max(1, Math.round(x))}vw`, ar = ([p, iw, ih]) => edOf("pages", p).ar || iw / ih, sum = f.reduce((s, x) => s + ar(x), 0);
