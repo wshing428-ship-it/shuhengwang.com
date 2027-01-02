@@ -1997,6 +1997,10 @@ const wallSrc = w => `img/wall/${w.code}.jpg`;
 const wallSizes = "(min-width: 1024px) calc(25vw - 20px), (min-width: 600px) calc((100vw - 64px) / 3), calc((100vw - 44px) / 2)";
 // The average colour of each cover: its frame holds that colour until the picture arrives.
 const TINT = { DUN: "#77645c", CLF: "#403a33", WND: "#241f1e", OMI: "#1c1c1c", CHG: "#6d6864", RLQ: "#24211b", PRC: "#242723", MYC: "#282729", SPC: "#c5c8d6", RSP: "#35302a" };
+// The three projects at the end of a page are small squares. Each work has a square picture of its own (img/next/), with one
+// thing whole in it and even air round it: a cover cut to a square in the middle would lose its edges.
+const nextSrc = w => `img/next/${w.code}.jpg`;
+const NTINT = { DUN: "#6e5a4d", CLF: "#272726", WND: "#837c73", OMI: "#181818", CHG: "#9e958f", RLQ: "#252721", PRC: "#d4d4d4", MYC: "#3d3c3c", SPC: "#b0b2c1", RSP: "#717b80" };
 // A picture 1600px wide or more has a 1200px copy beside it (name-1200.jpg) for small screens and small frames.
 const SMALL = 1200, hasSmall = iw => iw >= 1600;
 const pad = n => String(n).padStart(2, "0");
@@ -2102,7 +2106,7 @@ const lrObs = () => new IntersectionObserver((es, o) => {
     const el = e.target;
     if (el.dataset.lr === "b") blocks([el], base + Math.min(k++, 8) * 70); else { lines(el, base + Math.min(k, 8) * 70); k += 2; }
   });
-}, { rootMargin: "0px 0px -6% 0px" });
+}, { rootMargin: "0px 0px -24px 0px" });   // a few pixels: the last line of a page stands close to the foot of the window
 const lrPage = RV ? lrObs() : null, lrSheet = RV ? lrObs() : null, lrAb = RV ? lrObs() : null;
 // kind "l": line by line; "b": as a block.
 function lrWatch(io, els, kind) {
@@ -2451,7 +2455,7 @@ function fill(i) {
   // Three works follow: first those of the filtered set in order, then the rest of the site.
   const nx = [...list.slice(k + 1), ...list.slice(0, k), ...WORKS.map((x, j) => ({ ...x, i: (i + 1 + j) % WORKS.length })).map(x => ({ ...WORKS[x.i], i: x.i }))]
     .filter((x, j, a) => x.i !== i && a.findIndex(y => y.i === x.i) === j).slice(0, 3);
-  $("s-mg").innerHTML = nx.map(x => `<a class="s-nt" href="${href(SLUGS[x.i])}" draggable="false" data-i="${x.i}"><span class="ph"${TINT[x.code] ? ` style="--tint:${TINT[x.code]}"` : ""}><img src="${wallSrc(x)}" alt="" loading="lazy" decoding="async"></span><span class="cp"><b>${esc(x.t)}</b><span>${esc([x.c, ...(x.also || [])].join(" · "))}</span></span></a>`).join("");
+  $("s-mg").innerHTML = nx.map(x => `<a class="s-nt" href="${href(SLUGS[x.i])}" draggable="false" data-i="${x.i}"><span class="ph"${NTINT[x.code] ? ` style="--tint:${NTINT[x.code]}"` : ""}><img src="${nextSrc(x)}" alt="" loading="lazy" decoding="async"></span><span class="cp"><b>${esc(x.t)}</b><span>${esc([x.c, ...(x.also || [])].join(" · "))}</span></span></a>`).join("");
   fx(sheet);
   [$("s-prev"), $("s-next")].forEach(b => b.disabled = !many);
   sheet.scrollTop = 0;
