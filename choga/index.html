@@ -456,17 +456,6 @@ footer .f2 { grid-column: 4 / span 6; display: flex; gap: 6px; flex-wrap: wrap; 
   .menu { animation: none; }
 }
 
-/* Folded process: final pictures come first; the chapters wait under one word that opens them. */
-.s-proc { margin-top: 160px; padding-top: 14px; border-top: 1px solid var(--line); }
-.s-proc > *, .s-pbody > * { grid-column: 1 / -1; min-width: 0; }
-.s-ptog { justify-self: start; font-size: var(--t-lede); font-weight: 500; letter-spacing: -0.012em; height: auto; min-height: 30px; gap: 14px; }
-.s-ptog .num { font-family: var(--mono); font-size: var(--t-note); font-weight: 400; }
-.s-ptog .ic { transform: rotate(45deg); transition: transform .15s; }
-.s-ptog[aria-expanded="true"] .ic { transform: rotate(225deg); }
-.s-pbody > .s-ch:first-child { margin-top: 72px; }
-@media (max-width: 860px) { .s-proc { margin-top: 112px; } .s-pbody > .s-ch:first-child { margin-top: 56px; } }
-@media (prefers-reduced-motion: reduce) { .s-ptog .ic { transition: none; } }
-
 /* Quiet layer: no three-letter codes and few hairlines.
    These rules come last and are written as html:root, which gives each one more weight than the matching rule above. */
 /* 1. Tokens: soft hairlines. --mute already sits at the contrast floor for small text on white. */
@@ -751,11 +740,11 @@ html:root #sheet .s-row figcaption { font-size: var(--t-cap); line-height: 1.5; 
 html:root #sheet .s-row figcaption b { margin-right: 6px; font-weight: 400; color: var(--fg); }
 /* Process and its chapters: a hairline, the number and title at the left edge, beside them the text with its first line on
    the title's baseline. Where the margin is too narrow for a title, it stands over the text. */
-html:root #sheet .s-proc { margin-top: var(--sp8); padding-top: var(--sp3); }
-html:root #sheet .s-ptog { font-size: var(--t-h2); font-weight: 300; letter-spacing: -0.015em; height: auto; line-height: 1.18; }
-html:root #sheet .s-ptog .num { font-family: var(--mono); font-size: var(--t-note); letter-spacing: 0.01em; }
+html:root #sheet .s-proc { margin-top: var(--sp8); padding-top: var(--sp3); border-top: 1px solid var(--line); }
+html:root #sheet .s-proc > * { grid-column: 1 / -1; min-width: 0; }
+html:root #sheet .s-ph { font-size: var(--t-h2); font-weight: 300; line-height: 1.18; letter-spacing: -0.015em; }
 html:root #sheet .s-ch { margin-top: var(--sp8); padding-top: var(--sp3); border-top: 1px solid var(--line); align-items: start; }
-html:root #sheet .s-pbody > .s-ch:first-child { margin-top: var(--sp6); padding-top: 0; border-top: 0; }
+html:root #sheet .s-ph + .s-ch { margin-top: var(--sp6); padding-top: 0; border-top: 0; }
 html:root #sheet .s-ch h3 { grid-column: var(--edge); display: grid; gap: var(--sp2); padding-right: 24px; font-size: var(--t-h2); font-weight: 300; line-height: 1.18; letter-spacing: -0.015em; }
 html:root #sheet .s-ch h3 .mono { font-size: var(--t-note); letter-spacing: 0.01em; }
 html:root #sheet .s-p { grid-column: var(--row); max-width: none; color: var(--body); line-height: 1.62; }
@@ -1968,7 +1957,7 @@ const WORKS = [
 ];
 const CATS = ["All works", ...new Set(WORKS.map(w => w.c))];
 // Final pictures and films, shown first on each sheet right after the hero, row by row. They leave the
-// chapters, which sit folded under Process until a reader opens them.
+// chapters, which follow them under Process.
 const FIN = {
   DUN: [["ug6p/form-11"], ["ug6p/form-12"], ["ug6p/form-13", "ug6p/form-14"], ["ug6/U02"], ["ug6p/form-15", "ug6p/form-16"], ["ug6p/form-10"]],
   CLF: [["ug6p/cliff-11"], ["ug6p/cliff-13", "ug6/U04"], ["ug6p/cliff-10"], ["ug6p/cliff-15"]],
@@ -2123,8 +2112,8 @@ function sheetText() {
   n += lines($("s-sub"), 120 + n * 80);
   lines($("s-d"), 200 + n * 80);
   blocks([$("s-eye"), ...$("s-dl").children, $("s-toc")], 420, 60);
-  lrWatch(lrSheet, sheet.querySelectorAll(".s-ch h3, .s-p"), "l");
-  lrWatch(lrSheet, sheet.querySelectorAll(".s-facts, .s-proc .s-ptog, .s-mh, .s-nt .cp"), "b");
+  lrWatch(lrSheet, sheet.querySelectorAll(".s-ph, .s-ch h3, .s-p"), "l");
+  lrWatch(lrSheet, sheet.querySelectorAll(".s-facts, .s-mh, .s-nt .cp"), "b");
 }
 function abText() {
   lrAb?.disconnect();
@@ -2413,7 +2402,7 @@ function longForm(w) {
       <h3 id="${id}-t" tabindex="-1"><span class="mono m num">${ch.n}</span><span>${esc(ch.title)}</span></h3>
       <p class="s-p">${esc(ch.text[0])}</p>${facts}${flow}</section>`;
   }).join("");
-  h += `<section class="s-proc g12" aria-label="Process"><button class="pill s-ptog" id="s-ptog" type="button" aria-expanded="false" aria-controls="s-pbody"><span>Process</span><span class="m num">${pad(w.chapters.length)}</span><span class="arr" aria-hidden="true"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9.5 4.5v5h-5"/></svg></span></button><div class="s-pbody g12" id="s-pbody" hidden>${chs}</div></section>`;
+  h += `<section class="s-proc g12" aria-labelledby="s-ph"><h3 class="s-ph" id="s-ph">Process</h3>${chs}</section>`;
   return h;
 }
 // Short form: the images in equal-height pairs (an odd count opens with one alone, so no sheet ends on a lone
@@ -2464,7 +2453,7 @@ function fill(i) {
   let hold = 0, still = 0;
   const pin = () => { if (sheet.hidden || cur !== i) return; if (sheet.scrollTop) { sheet.scrollTop = 0; still = 0; } else still++; if (++hold < 30 && still < 3) requestAnimationFrame(pin); };
   requestAnimationFrame(pin);
-  chs = []; chOn = null; $("s-chap").classList.remove("on"); $("s-chn").textContent = $("s-cht").textContent = "";
+  chs = [...sheet.querySelectorAll(".s-ch")]; chOn = null; $("s-chap").classList.remove("on"); $("s-chn").textContent = $("s-cht").textContent = "";
   if (!sheet.hidden) { syncChap(); wireVids(); sheetRise(); sheetText(); arrive(sheet.querySelector(".s-body")); }
 }
 /* Chapter in view: the last chapter whose title has passed a reading line a quarter of the way down the
@@ -2496,18 +2485,8 @@ sheet.addEventListener("scroll", () => { if (!chRaf) chRaf = requestAnimationFra
 addEventListener("resize", () => { if (!chRaf) chRaf = requestAnimationFrame(syncChap); });
 /* Going to a chapter: the sheet scrolls until its hairline sits a little under the bar (and under the
    chapter pill's band on tablets and phones), smoothly unless motion is reduced, and focus moves to its title. */
-// Process opens or folds; while it is folded no chapter is in view and the bar shows no chapter.
-function proc(open) {
-  const b = $("s-ptog"), body = $("s-pbody"); if (!b || open === !body.hidden) return;
-  body.hidden = !open; b.setAttribute("aria-expanded", open);
-  chs = open ? [...body.querySelectorAll(".s-ch")] : []; chOn = null;
-  if (!open) { $("s-chap").classList.remove("on"); chMenu(false); }
-  fx(body); wireVids(); sheetRise(); syncChap();
-}
-$("s-imgs").addEventListener("click", e => { if (e.target.closest("#s-ptog")) proc($("s-pbody").hidden); });
 function goChap(n) {
   const c = $("ch-" + n); if (!c) return;
-  proc(true);
   const bar = sheet.querySelector(".s-bar"), band = innerWidth <= 860 ? 46 : 0;
   const top = c.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop - bar.offsetHeight - band - 24;
   sheet.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
