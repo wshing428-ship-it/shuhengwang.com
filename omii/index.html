@@ -524,6 +524,7 @@ html:root .ab .s-ch { border-top: 1px solid var(--line); padding-top: 14px; }
 /* Text that arrives line by line moves word by word (the script wraps the words while it plays), and text
    waiting to come into view is hidden until it does (.lq). */
 .lr-w { display: inline-block; }
+.lr { white-space: nowrap !important; } /* text-wrap on a text of its own would let it wrap */
 .lq { opacity: 0; }
 @media print { .lq { opacity: 1; } }
 /* Gallery: every work's hero and final pictures on one wall, uncropped, top-aligned in rows of eight (six, four,
@@ -596,8 +597,11 @@ html:root .gl-view .pill:hover { opacity: 1; }
 .gs-t dl { display: grid; gap: 1px; margin: 0; }
 .gs-t dl div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
 .gs-t dt { color: var(--mute); } .gs-t dd { margin: 0; }
-/* The room is paler still behind the words. */
-.gs-t::before { content: ""; position: absolute; inset: -8px -10px; z-index: -1; background: #fff; opacity: .78; filter: blur(7px); }
+/* Behind the words lies a pane of the same glass with soft edges. --o pales the two one by one, for the same reason (.hd). */
+.gs-t > a, .gs-t::before { opacity: var(--o, 1); }
+.gs-t::before { content: ""; position: absolute; inset: -22px; z-index: -1; pointer-events: none; background: rgb(255 255 255 / var(--pane, .5)); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  --e: transparent, rgb(0 0 0 / .5) 11px, #000 22px, #000 calc(100% - 22px), rgb(0 0 0 / .5) calc(100% - 11px), transparent;
+  -webkit-mask: linear-gradient(to right, var(--e)), linear-gradient(var(--e)); -webkit-mask-composite: source-in; mask: linear-gradient(to right, var(--e)), linear-gradient(var(--e)); mask-composite: intersect; }
 .gs-t.one a { grid-template-columns: minmax(0, 1fr); } .gs-t.one a > * { grid-column: 1; max-width: none; } .gs-t.one a > p { margin-top: 9px; } .gs-t.one a > dl { display: none; }
 @media (max-width: 860px) { .gs-t a { grid-template-columns: minmax(0, 1fr); } .gs-t a > div, .gs-t a > p { grid-column: 1; max-width: none; } .gs-t a > p { margin-top: 9px; } .gs-t a > dl { display: none; } }
 /* A little about each picture held, in its bar after the name. */
@@ -837,13 +841,13 @@ html:root #ab .cv-e p, html:root #ab .cv-e .v { color: var(--body); }
    its words, and the room gives the white itself as it is drawn (VEIL). The gallery's glass is lower, so that the windows
    at rest in Space stay clear of it. */
 :root { --ft: var(--sp8); --veil: 255 255 255; --haze: .7; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --haze: 1; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --haze: 1; --pane: .8; } }
 .gl { --ft: 72px; }
 .gl:not(.lt) { --veil: 0 0 0; }
 .ft { position: sticky; bottom: 0; z-index: 1; flex: none; height: var(--ft); margin-top: calc(-1 * var(--ft)); overflow: hidden; pointer-events: none; }
 .ft i, .ft::after { position: absolute; inset: auto 0 -3px; transform: translateY(calc((1 - var(--up, 0)) * var(--ft))); transition: transform .2s linear; }
-.ft i { -webkit-mask-image: linear-gradient(to top, #000 40%, rgb(0 0 0 / .93) 50%, rgb(0 0 0 / .74) 60%, rgb(0 0 0 / .5) 70%, rgb(0 0 0 / .26) 80%, rgb(0 0 0 / .07) 90%, transparent);
-  mask-image: linear-gradient(to top, #000 40%, rgb(0 0 0 / .93) 50%, rgb(0 0 0 / .74) 60%, rgb(0 0 0 / .5) 70%, rgb(0 0 0 / .26) 80%, rgb(0 0 0 / .07) 90%, transparent); }
+.ft i, .hd i { -webkit-mask-image: linear-gradient(var(--to, to top), #000 40%, rgb(0 0 0 / .93) 50%, rgb(0 0 0 / .74) 60%, rgb(0 0 0 / .5) 70%, rgb(0 0 0 / .26) 80%, rgb(0 0 0 / .07) 90%, transparent);
+  mask-image: linear-gradient(var(--to, to top), #000 40%, rgb(0 0 0 / .93) 50%, rgb(0 0 0 / .74) 60%, rgb(0 0 0 / .5) 70%, rgb(0 0 0 / .26) 80%, rgb(0 0 0 / .07) 90%, transparent); }
 .ft i:nth-child(1) { height: 100%; -webkit-backdrop-filter: blur(.8px); backdrop-filter: blur(.8px); }
 .ft i:nth-child(2) { height: 76%; -webkit-backdrop-filter: blur(1.8px); backdrop-filter: blur(1.8px); }
 .ft i:nth-child(3) { height: 52%; -webkit-backdrop-filter: blur(3.5px); backdrop-filter: blur(3.5px); }
@@ -859,12 +863,25 @@ body > .ft { position: fixed; inset: auto 0 0; z-index: 4; margin: 0; }
 .gl.sp:not(.gs-hand) .ft { --up: 1 !important; position: fixed; inset: auto 0 0; z-index: 0; margin: 0; }
 .gl.sp:not(.gs-hand) .ft::after { display: none; }
 .gs.flat::after { content: ""; position: absolute; inset: auto 0 0; z-index: 40; height: var(--ft); pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .ft i, .ft::after { transition: none; } }
+/* The same glass the other way up at the top of Space, between the room and the header's words; the room gives the white
+   here too. It ends where the windows at rest begin. Each layer pales by itself on the way in and out, because inside
+   something half transparent the glass would not blur. */
+.hd { --to: to bottom; display: none; }
+.gl.sp:not(.gs-hand) .hd { display: block; position: fixed; inset: 0 0 auto; z-index: 0; pointer-events: none; }
+.gl.sp .gs.flat ~ .hd { display: none; }
+.hd i { position: absolute; inset: -3px 0 auto; animation: fade .5s; transition: opacity .3s; }
+.hd i:nth-child(1) { height: 135px; -webkit-backdrop-filter: blur(1.4px); backdrop-filter: blur(1.4px); }
+.hd i:nth-child(2) { height: 125px; -webkit-backdrop-filter: blur(3.8px); backdrop-filter: blur(3.8px); }
+.hd i:nth-child(3) { height: 115px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.gs.dim ~ .hd i { opacity: 0; }
+/* What is small and grey in the header is a shade darker over the glass. */
+.gl.sp .gl-head { --mute: var(--body); }
+@media (prefers-reduced-motion: reduce) { .ft i, .ft::after, .hd i { animation: none; transition: none; } }
 /* Tab and the arrow keys bring things up clear of it. */
 html, .sheet { scroll-padding-bottom: var(--ft); }
 @media (prefers-contrast: more) { .ft, .gs.flat::after { display: none; } }
 @media (forced-colors: active) { .ft, .gs.flat::after { display: none; } }
-@media print { .ft, .gs.flat::after { display: none; } }
+@media print { .ft, .hd, .gs.flat::after { display: none; } }
 </style>
 <noscript><style>html[data-deep] body > header.top, html[data-deep] #top, html[data-deep] #contact { visibility: visible; animation: none; }</style></noscript>
 </head>
@@ -952,6 +969,7 @@ html, .sheet { scroll-padding-bottom: var(--ft); }
     <div class="gl-wall" id="gl-wall"></div>
   </div>
   <div class="gs" id="gs" role="group" aria-label="Pictures" hidden></div>
+  <div class="hd" aria-hidden="true"><i></i><i></i><i></i></div>
 </div>
 <div class="ed-bar" id="ed-bar" role="region" aria-label="Edit pictures" hidden></div>
 
@@ -2046,35 +2064,68 @@ function rise(io, els, quiet) {
    Sheet titles play when a sheet opens or turns; the rest plays once, as it first comes into view (the
    script marks it .lq until then). None of it under reduced motion or on the browser's own Back or Forward. */
 const TE = "cubic-bezier(.23, .98, .56, 1)";
+// Every word of a text in a span of its own, with the number of its line. Measured first, so that the lines break where they
+// do in the plain text, after a hyphen too; while the font is still on its way they are left to break as they will.
+function perWord(el) {
+  const txt = [], ws = [], rg = document.createRange(), box = (c, a, b) => { rg.setStart(c, a); rg.setEnd(c, b); return rg.getClientRects(); };
+  let part = 0, was = -1, ln = -1, top = -1e9;   // part: what lies between two breaks of the text's own, a <br> or the edge of a block
+  const walk = n => n.childNodes.forEach(c => {
+    if (c.nodeType === 3 && c.data.trim()) txt.push([c, part]);
+    if (c.nodeType !== 1 || c.matches("svg")) return;
+    const own = c.matches("br") || !/^inline/.test(getComputedStyle(c).display) ? 1 : 0; part += own; walk(c); part += own;
+  });
+  walk(el);
+  const turn = r => { if (!r || r.top <= top + r.height * 0.5) return false; ln++; top = r.top; return true; };
+  const cut = txt.map(([c, q]) => {
+    const out = []; let i = 0;
+    c.data.split(/(\s+)/).forEach(p => {
+      if (p.trim()) {
+        const r = box(c, i, i + p.length); let a = 0, br = turn(r[0]) && was === q, l = ln; was = q;
+        for (let k = 1; r.length > 1 && k < p.length; k++) if (turn(box(c, i + k, i + k + 1)[0])) { out.push([p.slice(a, k), l, br]); a = k; br = true; l = ln; }
+        out.push([p.slice(a), l, br]);
+      } else if (p) out.push([p]);
+      i += p.length;
+    });
+    return out;
+  });
+  const firm = ln >= 0 && document.fonts.status === "loaded";
+  txt.forEach(([c], n) => {
+    const fr = document.createDocumentFragment();
+    cut[n].forEach(([t, l, br]) => {
+      if (l === undefined) { fr.append(t); return; }
+      if (br && firm) fr.append(document.createElement("br"));
+      const w = document.createElement("span"); w.className = "lr-w"; w.textContent = t; fr.append(w); ws.push([w, Math.max(l, 0)]);
+    });
+    c.replaceWith(fr);
+  });
+  el.classList.toggle("lr", firm);
+  return ws;
+}
 function lines(el, delay = 0) {
   if (!el) return 0;
   const tok = el._lr = (el._lr || 0) + 1;
   el.classList.remove("lq");
   if (!RV || hush || el.hidden || !el.animate || !el.textContent.trim()) return 0;
-  if (el._lrHtml != null && el.querySelector(".lr-w")) el.innerHTML = el._lrHtml;
-  const html = el._lrHtml = el.innerHTML, ws = [];
-  const walk = n => [...n.childNodes].forEach(c => {
-    if (c.nodeType === 1) { if (!c.matches("svg")) walk(c); return; }
-    if (c.nodeType !== 3 || !c.data.trim()) return;
-    const fr = document.createDocumentFragment();
-    c.data.split(/(\s+)/).forEach(p => {
-      if (!p) return;
-      if (!p.trim()) { fr.append(p); return; }
-      const s = document.createElement("span"); s.className = "lr-w"; s.textContent = p; fr.append(s); ws.push(s);
+  const plain = () => { el.innerHTML = el._lrHtml; el.classList.remove("lr"); }, here = () => el._lr === tok && el.querySelector(".lr-w");
+  if (el._lrHtml != null && el.querySelector(".lr-w")) plain();
+  el._lrHtml = el.innerHTML;
+  let last = null;
+  const play = at => {
+    const ws = perWord(el);
+    ws.forEach(([w, l]) => {
+      last = w.animate([{ opacity: 0, transform: "translateY(0.9em)" }, { opacity: 1, transform: "none" }],
+        { duration: 1300, delay: delay + Math.min(l, 12) * 80, easing: TE, fill: "backwards" });
+      if (at) last.startTime = at;
     });
-    c.replaceWith(fr);
-  });
-  walk(el);
-  let ln = -1, top = -1e9, last = null;
-  ws.forEach(w => {
-    const r = w.getBoundingClientRect();
-    if (r.top > top + r.height * 0.5) { ln++; top = r.top; }
-    last = w.animate([{ opacity: 0, transform: "translateY(0.9em)" }, { opacity: 1, transform: "none" }],
-      { duration: 1300, delay: delay + Math.min(ln, 12) * 80, easing: TE, fill: "backwards" });
-  });
-  // Once the words have arrived the text goes back to plain markup.
-  last?.finished.then(() => { if (el._lr === tok && el.contains(ws[0])) el.innerHTML = html; }).catch(() => {});
-  return ln + 1;
+    // Once the words have arrived the text goes back to plain markup.
+    const done = () => { if (el._lr === tok && el.contains(ws[0][0])) plain(); };
+    last.finished.then(done, done);
+    return ws[ws.length - 1][1] + 1;
+  };
+  const n = play();
+  // The font has come while they arrive: the same again with its own lines, from where they are.
+  if (document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (here()) { const at = last.startTime; plain(); play(at); } });
+  return n;
 }
 function blocks(els, delay = 0, step = 90) {
   let k = 0;
@@ -3154,9 +3205,9 @@ const space = (() => {
 
   /* Drawing: each window is one rectangle with its bar, title, light, picture, edge and shadow worked out per pixel. */
   let gx = null, pw = null, pd = null, pl = null, pm = null, va = null, vl = null, lb = null, U = {}, V = {}, UL = {}, UM = {}, sheetT = null, rows = {}, tints = {}, flat = false, lost = false;
-  // Towards the top of the screen everything fades into the room, so that the header's words stay readable. uS: tone, strength, height, scale.
+  // Towards the top of the screen everything fades into the room, under glass (.hd), so that the header's words stay readable. uS: tone, strength, height, scale.
   // Towards the foot it pales a little too, under the same glass as on every page of the site (.ft): uW, how far up that reaches.
-  const VEIL = "\n  o.rgb = mix(o.rgb, vec3(uS.x) * o.a, uS.y * (1. - smoothstep(82., 126., (uS.z - gl_FragCoord.y) / uS.w)));\n  { float f = max(0., 1. - gl_FragCoord.y / uW); o.rgb = mix(o.rgb, vec3(uS.x) * o.a, .7 * f * f * f); }";
+  const VEIL = "\n  o.rgb = mix(o.rgb, vec3(uS.x) * o.a, uS.y * (1. - smoothstep(62., 130., (uS.z - gl_FragCoord.y) / uS.w)));\n  { float f = max(0., 1. - gl_FragCoord.y / uW); o.rgb = mix(o.rgb, vec3(uS.x) * o.a, .7 * f * f * f); }";
   const BOX = `
 float box(vec2 q, vec2 b, float r) { q = abs(q) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }`;
   const VW = `#version 300 es
@@ -3291,7 +3342,7 @@ void main() {
   function draw() {
     if (flat) { drawFlat(); return; }
     if (!gx || lost) return;
-    const g = gx, w = cv.width, h = cv.height, R = w / vw, S = [tone.v, .94 * veil, h, R];
+    const g = gx, w = cv.width, h = cv.height, R = w / vw, S = [tone.v, .9 * veil, h, R];
     g.viewport(0, 0, w, h); g.clearColor(tone.v, tone.v, tone.v, 1); g.clear(g.COLOR_BUFFER_BIT);
     if (dots > .004) {
       const D = cam.c - WALL, s = F / D, gap = 31, x0 = cam.x + look.x - cx / s, y0 = cam.y + look.y - cy / s;
@@ -3733,9 +3784,9 @@ void main() {
     // The first light sets out from the picture clicked once the line is there; from: the picture the last one came from.
     tie.row = plan.row; tie.from = how || reduce ? was ? lamp : null : undefined; tie.run = Math.max(now + .9, ...links.map(l => still || l.out ? 0 : l.at + l.d + .3));
     el.style.width = T.w + "px"; el.classList.toggle("on", still); el.style.visibility = "";
-    if (how === "back") el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 620, easing: "ease-out", fill: "backwards" });
+    if (how === "back") both(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 620, easing: "ease-out", fill: "backwards" });
     else if (!still) {
-      el.animate([{ opacity: 0 }, { opacity: .78 }], { duration: 520, delay: 360, easing: "ease-out", fill: "backwards", pseudoElement: "::before" });
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 360, easing: "ease-out", fill: "backwards", pseudoElement: "::before" });
       const at0 = 460; [...el.querySelectorAll("[data-l]")].forEach((q, n) => lines(q, at0 + n * 80)); blocks([...el.querySelectorAll("[data-b] > *")], at0 + 160, 70);
     }
     tabs();
@@ -3775,8 +3826,10 @@ void main() {
   function quiet(t, now1) {
     const x = t.txt; if (!x) return; x.el.style.pointerEvents = "none"; x.el.removeAttribute("aria-live");
     if (now1 || reduce || !x.el.animate) { x.el.remove(); return; }
-    x.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-out", fill: "forwards" }).finished.then(() => x.el.remove()).catch(() => x.el.remove());
+    both(x.el, [{ opacity: 0 }], { duration: 170, easing: "ease-out", fill: "forwards" }).finished.then(() => x.el.remove()).catch(() => x.el.remove());
   }
+  // The words and the glass behind them.
+  const both = (el, k, o) => { el.animate(k, { ...o, pseudoElement: "::before" }); return el.firstElementChild.animate(k, o); };
   function talk() {
     const t = tie && tie.txt, R = devicePixelRatio || 1, n = v => Math.round(v * R) / R;
     if (t) {
@@ -3786,7 +3839,7 @@ void main() {
     }
     route(); tags(n);
     if (!t) return;
-    if (t.foot) { const o = 1 - ss(.1, .9, (t.Y + t.H - vh + 6) / t.H); if (o !== t.o) { t.o = o; t.el.style.opacity = o < 1 ? o.toFixed(3) : ""; t.el.style.pointerEvents = o < .3 ? "none" : ""; } }
+    if (t.foot) { const o = 1 - ss(.1, .9, (t.Y + t.H - vh + 6) / t.H); if (o !== t.o) { t.o = o; t.el.style.setProperty("--o", o.toFixed(3)); t.el.style.pointerEvents = o < .3 ? "none" : ""; } }
     t.el.style.transform = `translate(${n(t.X)}px,${n(t.Y)}px)` + (t.s && t.s !== 1 ? ` scale(${t.s.toFixed(4)})` : "");
   }
 
